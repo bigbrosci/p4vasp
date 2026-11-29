@@ -100,7 +100,7 @@ class ExportImageDialog:
         self.copy_command.connect('clicked', self.on_copy_command)
         command_row.pack_start(self.copy_command, False, False, 0)
         self.refresh = Gtk.Button(label='Refresh preview')
-        self.save = Gtk.Button(label='Export PNG…')
+        self.save = Gtk.Button(label='Export PNG+Script')
         actions.pack_start(self.refresh, True, True, 0); actions.pack_start(self.save, True, True, 0)
         outer.pack_start(actions, False, False, 0)
         self.refresh.connect('clicked', lambda *args: self.start())

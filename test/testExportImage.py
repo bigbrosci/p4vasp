@@ -55,10 +55,11 @@ def main():
         control.swin = lambda: window
         xml = XML(str(ROOT/'data/glade2/swincontrol.glade'), 'applet_frame')
         button = xml.get_widget('foto_button')
-        assert button.get_label() == 'Export PNG'
+        assert button.get_label() == 'Export PNG+Script'
         button.connect('clicked', control.on_foto_button_clicked_handler)
         button.emit('clicked')
         dialog = control.image_export_dialog
+        assert dialog.save.get_label() == "Export PNG+Script"
         pump_until(lambda: not dialog.busy)
         assert dialog.preview.get_pixbuf() is not None, dialog.status.get_text()
         assert dialog.width.get_value_as_int() == 800

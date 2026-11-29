@@ -4,7 +4,7 @@ Last updated: 2026-11-29. This is a repository navigation and handoff document. 
 
 ## PNG 自动保存重放脚本（2026-11-29）
 
-- 结构 PNG 对话框每次导出同时保存同目录命令脚本、视图预设和几何快照。保留 Copy command。macOS arm64 实际 GTK 保存和含空格文件名的 Bash 脚本逐字节重放通过，7 预设和 10 GTK 测试通过。Windows 未实测。
+- 结构 PNG 对话框每次导出同时保存同目录命令脚本、视图预设和几何快照。工具栏和保存按钮标为 Export PNG+Script，保留 Copy command。macOS arm64 实际 GTK 保存和含空格文件名的 Bash 脚本逐字节重放通过，7 预设和 10 GTK 测试通过。Windows 未实测。
 
 ## 结构图片导出默认 800 px 与共价半径（2026-11-29）
 
