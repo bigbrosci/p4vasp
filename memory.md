@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 主结构视图默认缩放 2×（2026-11-29）
+
+- `StructureView` 首次载入采用原适配比例的 2 倍，覆盖启动、Show、Control、Build、Measure 和独立 Cairo 结构视图；Home 适配仍为 1×。macOS arm64 实际 Measure/Show/Control/Build、相机传递和 Home 检查通过，已查看截图；10 GTK、59 基础、语法/diff 通过。Windows 未重建。
+
 ## 结构工具栏覆盖启动／独立窗口／Measure（2026-11-29）
 
 - 启动、Show、Control、Build 和 Structure → Window 的几何视图都提供共享图标；启动的高级操作先切入主窗口 Show 并保留视角/选择。Measure 显示基本视角、缩放、晶胞可见性和背景工具。

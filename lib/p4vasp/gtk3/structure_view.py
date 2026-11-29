@@ -36,6 +36,7 @@ class StructureView(ModeView):
         self.owner=owner;self.pointer=None;self.box=None
         self.editable=editable
         super().__init__()
+        self.default_zoom=2.
         self.set_can_focus(True)
         self.add_events(Gdk.EventMask.ENTER_NOTIFY_MASK|Gdk.EventMask.LEAVE_NOTIFY_MASK|Gdk.EventMask.KEY_PRESS_MASK)
         self.connect('enter-notify-event',self.enter)

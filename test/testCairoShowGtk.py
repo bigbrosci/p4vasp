@@ -49,6 +49,7 @@ with tempfile.TemporaryDirectory() as directory:
     window=owner.swin;control=frame.embedded_applet
     assert isinstance(window,CairoStructureWindow) and window._legacy is None
     assert window.view_tools.get_mapped()
+    assert window.view.zoom==2
     zoom=window.view.zoom
     window.view_tools.get_children()[1].get_nth_item(1).emit('clicked')
     assert window.view.zoom>zoom
@@ -77,6 +78,7 @@ with tempfile.TemporaryDirectory() as directory:
         getattr(oracle,name)();getattr(window.navigator,name)()
         assert all(abs(window.view.rotation[i][j]-oracle.getRotMatElement(i,j))<1e-12 for i in range(3) for j in range(3)),name
     control.on_top_button_clicked_handler(None);control.on_home_button_clicked_handler(None)
+    assert window.view.zoom==1
     control.csadj1.set_value(2);pump();assert window.view.repeats==(2,1,1)
     control.csadj1.set_value(1);control.sss_adj.set_value(1.5);pump()
     assert window.view.radius_factor==.75

@@ -36,7 +36,7 @@ class ModeView(Gtk.DrawingArea):
         self.repeat_limit=5;self.centered_images=False;self.wrap_positions=True
         self.repeats=(1,1,1);self.show_cell=True;self.indices=[];self.offsets=[];self.cell_edges=[]
         self.rotation=_multiply(_show_rotation(.3,0),_show_rotation(0,-.4))
-        self.pan=(0.,0.,0.);self.zoom=1.;self.drag=None
+        self.pan=(0.,0.,0.);self.zoom=1.;self.default_zoom=1.;self.drag=None
         self.set_tooltip_text('Show controls: left drag rotates; Ctrl + left drag spins; middle drag pans; right drag horizontally zooms. Scroll also zooms. Read-only preview.')
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK|Gdk.EventMask.BUTTON_RELEASE_MASK|
                         Gdk.EventMask.POINTER_MOTION_MASK|Gdk.EventMask.SCROLL_MASK|Gdk.EventMask.SMOOTH_SCROLL_MASK)
@@ -48,11 +48,12 @@ class ModeView(Gtk.DrawingArea):
         self.connect('scroll-event',self.scroll)
 
     def set_data(self,data):
-        self.data=data;self.positions=data['positions'];self.zoom=1.
+        self.data=data;self.positions=data['positions']
         self.constrained=set(data.get('constrained', ()))
         self.radii,self.colors=display_values(data['symbols'],data['radii'],data['colors'])
         self.ball_radii=[ball_radius(symbol,radius) for symbol,radius in zip(data['symbols'],self.radii)]
         self.set_repeats((1,1,1))
+        self.zoom=self.default_zoom
 
     def set_repeats(self,repeats):
         indices,offsets,points,edges=geometry(self.data['positions'],self.data['cell'],repeats,max_repeat=self.repeat_limit,centered=self.centered_images,wrap=self.wrap_positions)

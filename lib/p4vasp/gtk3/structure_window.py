@@ -216,7 +216,9 @@ class CairoStructureWindow:
         self.controller.system=self.owner.system
         self.controller._source=structure
         self.controller.updateSystem()
-        if self._needs_initial_fit and self.view.data:self.view.fit()
+        if self._needs_initial_fit and self.view.data:
+            self.view.fit()
+            self.view.zoom=self.view.default_zoom
         self._needs_initial_fit=False
         self.updateStructure()
         if self._legacy_visible:self._legacy.setStructure(structure)

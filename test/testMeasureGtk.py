@@ -58,6 +58,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     window.resize(900,650)
     initial = frame.embedded_applet
     pump(lambda: initial.view.get_mapped() and initial.view.get_allocated_width() > 300)
+    assert initial.view.zoom==2
     assert initial.view_tools.get_mapped()
     first=initial.view_tools.get_children()[0].get_nth_item(0)
     rotation=initial.view.rotation
@@ -75,6 +76,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     measure = frame.embedded_applet
     assert measure.window is None
     assert measure.view_tools.get_mapped()
+    assert measure.model_view.zoom==2
     zoom=measure.model_view.zoom
     measure.view_tools.get_children()[1].get_nth_item(1).emit('clicked')
     assert measure.model_view.zoom>zoom
