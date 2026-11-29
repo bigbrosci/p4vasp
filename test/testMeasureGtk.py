@@ -58,6 +58,12 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     window.resize(900,650)
     initial = frame.embedded_applet
     pump(lambda: initial.view.get_mapped() and initial.view.get_allocated_width() > 300)
+    assert initial.view_tools.get_mapped()
+    first=initial.view_tools.get_children()[0].get_nth_item(0)
+    rotation=initial.view.rotation
+    first.emit('clicked')
+    assert initial.view.rotation!=rotation
+    initial.view.rotation=rotation
     pick(initial.view, 0)
     pick(initial.view, 1)
     assert selection().getAtoms() == [0,1]
@@ -68,6 +74,11 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
          frame.embedded_applet.model_view.get_mapped())
     measure = frame.embedded_applet
     assert measure.window is None
+    assert measure.view_tools.get_mapped()
+    zoom=measure.model_view.zoom
+    measure.view_tools.get_children()[1].get_nth_item(1).emit('clicked')
+    assert measure.model_view.zoom>zoom
+    measure.model_view.zoom=zoom
     assert measure.model_view.get_toplevel() is window
     assert measure.treeview.get_toplevel() is window
     model_x,_ = measure.model_view.translate_coordinates(window,0,0)
@@ -98,6 +109,11 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     pump(lambda: isinstance(frame.embedded_applet, StructurePreviewApplet))
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
+    startup=frame.embedded_applet
+    startup.view_tools.get_children()[0].get_nth_item(6).emit('clicked')  # Orthographic
+    pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
+    assert frame.model_owner.swin.view.get_toplevel() is window
+    assert selection().getAtoms()==[0,1,2,3]
 
     def click(applet):
         frame.xml.get_widget('astart p4vasp.applet.'+applet+'.'+applet).emit('clicked')

@@ -175,7 +175,7 @@
 		  <property name="visible">True</property>
 		  <property name="label" translatable="yes">Open</property>
 		  <property name="use_underline">True</property>
-		  <property name="stock_id">gtk-open</property>
+		  <property name="icon_name">document-open</property>
 		  <property name="visible_horizontal">True</property>
 		  <property name="visible_vertical">True</property>
 		  <property name="is_important">False</property>
@@ -242,7 +242,7 @@
                   <property name="visible">True</property>
                   <property name="label">INCAR</property>
                   <property name="tooltip">Generate an INCAR file using Q-robot presets and the loaded geometry</property>
-                  <property name="stock_id">gtk-edit</property>
+                  <property name="icon">qcommit.png</property>
                   <property name="visible_horizontal">True</property>
                   <property name="visible_vertical">True</property>
                 </widget>
@@ -273,7 +273,7 @@
                   <property name="visible">True</property>
                   <property name="label">Vibrations</property>
                   <property name="tooltip">Frequency modes, animation, thermochemistry and displaced POSCAR</property>
-                  <property name="stock_id">gtk-media-play</property>
+                  <property name="icon">fwd_i.png</property>
                   <property name="visible_horizontal">True</property>
                   <property name="visible_vertical">True</property>
                 </widget>
@@ -299,7 +299,7 @@
                   <property name="visible">True</property>
                   <property name="label">Models</property>
                   <property name="tooltip">Model building and editable element data</property>
-                  <property name="stock_id">gtk-index</property>
+                  <property name="icon">cube_i.png</property>
                 </widget>
               </child>
 

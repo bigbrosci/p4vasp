@@ -351,6 +351,9 @@ class MeasureApplet(Applet,SelectionListener):
         self.model_hint.set_margin_start(8)
         self.model_hint.set_margin_bottom(6)
         model_box=self.xml.get_widget("model_box")
+        from p4vasp.gtk3.structure_window import PreviewViewControls
+        self.view_tools=PreviewViewControls(self.model_view).createTools()
+        model_box.pack_start(self.view_tools,False,False,0)
         model_box.pack_start(self.model_view,True,True,0)
         model_box.pack_start(self.model_hint,False,False,0)
         model_box.show_all()

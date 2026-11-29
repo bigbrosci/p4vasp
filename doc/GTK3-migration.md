@@ -920,3 +920,11 @@ toolbars above the canvas, with GTK overflow menus for narrow panes. Show,
 Control, and Build use the same view buttons. Control keeps panel-specific
 pin, docking, and animation actions on the right. The shared projection buttons
 remain accessible while the dedicated perspective renderer is open.
+
+The startup viewer and the separate `Structure → Window` viewer also show these
+tools. A startup action that requires Show's full window interface opens the
+main-window model with its camera and selection carried over. Measure shows
+camera, zoom, cell visibility and background tools beside its read-only model.
+The main application toolbar loads its Open icon by theme name and uses
+bundled icons for INCAR, Vibrations, and Models. It avoids the legacy GTK
+stock-icon pixbuf fallback.

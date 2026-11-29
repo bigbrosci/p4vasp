@@ -48,6 +48,11 @@ with tempfile.TemporaryDirectory() as directory:
     owner=next(a for a in applets() if isinstance(a,StructureWindowApplet))
     window=owner.swin;control=frame.embedded_applet
     assert isinstance(window,CairoStructureWindow) and window._legacy is None
+    assert window.view_tools.get_mapped()
+    zoom=window.view.zoom
+    window.view_tools.get_children()[1].get_nth_item(1).emit('clicked')
+    assert window.view.zoom>zoom
+    window.view.zoom=zoom
     assert window.view.data is not None,window.controller.summary.get_text()
     assert initial.view.constrained==window.view.constrained=={0,1}
     assert window.view.ball_radii==expected_radii

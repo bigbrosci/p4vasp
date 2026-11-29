@@ -58,12 +58,23 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     )
 
     @classmethod
-    def createViewTools(cls,owner):
-        """Reuse the existing Glade icons and Control callbacks beside the hosted model."""
+    def createViewTools(cls,owner,*,preview=False,promote=None):
+        """Reuse the existing Glade icons and Control callbacks beside a model."""
         from gi.repository import GdkPixbuf
         from p4vasp.util import loadGlade
         controller=cls()
         controller.model_owner=owner
+        if preview:
+            controller.swin=lambda:owner.swin
+        window_tools=('ortho_button','persp_button','cuc_button','tuc_button','foto_button')
+
+        def open_show_action(widget,handler):
+            full_owner=promote()
+            if full_owner is not None:
+                full_controller=cls()
+                full_controller.model_owner=full_owner
+                getattr(full_controller,handler)(widget)
+
         sources=[loadGlade('swincontrol.glade',name) for name in ('toolbar1','toolbar2')]
         tools=gtk.Gtk.Box(orientation=gtk.Gtk.Orientation.VERTICAL)
         for names in cls.VIEW_TOOLS:
@@ -71,6 +82,9 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                                     icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR)
             tools.pack_start(toolbar,False,False,0)
             for name in names:
+                needs_window=preview and name in window_tools
+                if needs_window and promote is None:
+                    continue
                 source=next(source for source in sources if source.get_widget(name) is not None)
                 item=source.get_widget(name)
                 image=item.get_icon_widget()
@@ -83,7 +97,11 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 item.get_parent().remove(item)
                 toolbar.insert(item,-1)
                 signal=f'on_{name}_clicked'
-                source.signal_connect(signal,getattr(controller,signal+'_handler'))
+                handler=signal+'_handler'
+                if needs_window:
+                    source.signal_connect(signal,lambda widget,handler=handler:open_show_action(widget,handler))
+                else:
+                    source.signal_connect(signal,getattr(controller,handler))
         return tools
 
     def __init__(self):

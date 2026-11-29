@@ -115,6 +115,36 @@ class WindowHandle:
         else:surface.write_to_png(str(path))
 
 
+class PreviewViewControls:
+    """Camera and display controls for previews without a Show window."""
+    def __init__(self,view):
+        self.view=view
+        self.navigator=Navigator(self)
+
+    def redraw(self):
+        self.view.queue_draw()
+
+    def fitToStructure(self):
+        if self.view.data:
+            self.view.fit()
+            self.redraw()
+
+    def setBackground(self,*color):
+        self.view.background=color
+        self.redraw()
+
+    def setCellColor(self,*color):
+        self.view.cell_color=color
+        self.redraw()
+
+    def showCell(self,value):
+        self.view.set_cell_visible(value)
+
+    def createTools(self,*,promote=None):
+        from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
+        return StructureWindowControlApplet.createViewTools(SimpleNamespace(swin=self),preview=True,promote=promote)
+
+
 class CairoStructureWindow:
     def __init__(self,owner,x=0,y=0,w=500,h=400,title='p4vasp Structure',atomtypes=None,*,embedded=False):
         self.owner=owner;self.atomtypes=atomtypes;self.structure=None;self.visible=True
@@ -126,7 +156,7 @@ class CairoStructureWindow:
         self.arrows_drawer=SimpleNamespace(red=.5,green=1.,blue=.5,arrow_radius=.1,arrowhead_radius=.2,arrowhead_length=.2)
         self.embedded=embedded
         self.controller=ShowController(self)
-        panel=self.controller.createPanel()
+        panel=self.controller.createPanel(include_view_tools=False)
         if embedded:
             self.widget=panel
         else:
@@ -135,11 +165,10 @@ class CairoStructureWindow:
             self.widget.connect('delete-event',self.closed)
             self.widget.connect('focus-in-event',self.activated)
         self.view=self.controller.view;self.view.repeat_limit=10;self.view.centered_images=True;self.view.wrap_positions=False;self.win=WindowHandle(self)
-        if embedded:
-            from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
-            self.view_tools=StructureWindowControlApplet.createViewTools(owner)
-            panel.pack_start(self.view_tools,False,False,0)
-            panel.reorder_child(self.view_tools,0)
+        from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
+        self.view_tools=StructureWindowControlApplet.createViewTools(owner)
+        panel.pack_start(self.view_tools,False,False,0)
+        panel.reorder_child(self.view_tools,0)
         self.view.connect_after('draw',self.draw_arrows)
         self.widget.show_all()
     def activated(self,*_):
@@ -290,11 +319,8 @@ class CairoStructureWindow:
         self._legacy.setArrowsScale(self._arrow_scale);self._legacy.showCell(self.view.show_cell)
         self._legacy.setBackground(*self.getBackground())
         drawer=self.structure_drawer;self._legacy.setCellColor(drawer.cell_red,drawer.cell_green,drawer.cell_blue)
-        if self.embedded:
-            self.view.set_no_show_all(True)
-            self.view.hide()
-        else:
-            self.widget.hide()
+        self.view.set_no_show_all(True)
+        self.view.hide()
         self._legacy_visible=True;self.owner.swin=self._legacy
         from p4vasp import msg
         msg().status('Volume/perspective uses the dedicated OpenGL renderer; ordinary Show uses Cairo.')
@@ -311,7 +337,7 @@ class CairoStructureWindow:
             camera=([[legacy.navigator.getRotMatElement(i,j) for j in range(4)] for i in range(4)],legacy.navigator.getZoom())
             legacy.win.hide()
         self._legacy_visible=False;self._perspective=False;self.owner.swin=self
-        if self.embedded:self.view.set_no_show_all(False)
+        self.view.set_no_show_all(False)
         self.widget.show_all();self.owner.updateSeq()
         if camera and self.view.data:
             matrix,zoom=camera

@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构工具栏覆盖启动／独立窗口／Measure（2026-11-29）
+
+- 启动、Show、Control、Build 和 Structure → Window 的几何视图都提供共享图标；启动的高级操作先切入主窗口 Show 并保留视角/选择。Measure 显示基本视角、缩放、晶胞可见性和背景工具。
+- 用户提交的根目录 `error` 是 WSL `p4v POSCAR` 启动段错误，最后打印 GTK stock 工具栏弃用提示。主工具栏移除该 stock pixbuf 回退，改用主题/现有资源；日志无原生调用栈，崩溃根因和修复状态尚未在 WSL 确认。macOS arm64 实际启动/Measure/Show/Control/Build 和独立窗口通过，查看截图，34 applet、10 GTK、59 基础及 XML/语法/diff 通过。Windows 未重建。
+
 ## 视图工具移到模型上方（2026-11-29）
 
 - Show／Control／Build 共用左侧模型上方两排视图图标，复用 `swincontrol.glade` 与已有回调。窄窗使用 GTK 溢出菜单；右栏保留固定体系、停靠、动画及原参数。专用透视窗口打开后，主窗口仍可点击正交按钮回到 Cairo。

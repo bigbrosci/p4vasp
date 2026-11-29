@@ -16,15 +16,26 @@ class StructurePreviewApplet(Applet,SelectionListener):
         self.required=['INITIAL_STRUCTURE']
         self._source=None
 
-    def createPanel(self):
+    def createPanel(self,*,include_view_tools=True):
         self.panel=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=5)
         self.view=StructureView(self);self.view.set_hexpand(True);self.view.set_vexpand(True)
+        if include_view_tools:
+            from p4vasp.gtk3.structure_window import PreviewViewControls
+            self.view_tools=PreviewViewControls(self.view).createTools(promote=self.openShow)
+            self.panel.pack_start(self.view_tools,False,False,0)
         self.panel.pack_start(self.view,True,True,0)
         self.summary=Gtk.Label(xalign=0);self.summary.set_margin_start(8)
         self.summary.set_margin_bottom(5);self.summary.set_line_wrap(True)
         self.panel.pack_start(self.summary,False,False,0)
         self.panel.show_all()
         return self.panel
+
+    def openShow(self):
+        from p4vasp.applet import getAppletFrame
+        frame=getAppletFrame()
+        if frame is not None and frame.embedded_applet is self:
+            frame.openModelAction(None,'p4vasp.applet.StructureWindowApplet.StructureWindowApplet')
+            return frame.model_owner
 
     def notifyAtomSelection(self,sel,origin):
         if self.panel is None:return
