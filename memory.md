@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构保存、撤销与重做（2026-11-29）
+
+- 主 GTK 窗口和独立 Cairo 结构窗口支持 Ctrl+S、Ctrl+Z、Ctrl+Shift+Z。每个打开的体系保留五次已提交的初始结构修改。结构视图、Build 与其他结构编辑面板共用记录。Build 的原始 POSCAR 文本在离开编辑区、切换表格或保存时提交；文本焦点内的撤销和重做只作用于文本。
+- 入口为 `p4v.py`、`gtk3/structure_shortcuts.py` 和 `structure_history.py`；结构副本保留可写 XML 的 selective dynamics 数组。macOS arm64 通过实际 GTK 事件验证保存、结构撤销/重做、体系隔离、删除恢复与 Build 文本输入。Linux/Windows 未验收；独立原生 OpenGL 的键盘入口未验证。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## STM 主窗口同窗布局（2026-11-29）
 
 - STM 工具栏在主窗口左侧打开 Cairo 交互表面和相机图标、右侧复用 stmcontrol.glade。Cairo 对原生计算完成的高度／恒流切面作有限采样，原生 PARCHG、统计和平滑继续计算。Electronic → STM Window 保留专用 OpenGL 窗口。修复 SWIG 逐步读入调用 next() 及文件/锁释放。

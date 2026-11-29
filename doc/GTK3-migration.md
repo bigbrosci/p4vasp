@@ -799,6 +799,18 @@ exercise in testEmbeddedStructureEditing.py: actual GTK events and File menu,
 chooser OK, POSCAR re-read, coordinate/constraint checks and deletion to empty.
 
 
+### Structure save and undo shortcuts (2026-11-29)
+
+The main GTK window and standalone Cairo structure window register Ctrl+S
+with the existing File → Save system as chooser. Ctrl+Z and Ctrl+Shift+Z
+use a five-edit history attached to each system’s INITIAL_STRUCTURE.
+Startup/Show, Build, Move, Rotate, Lattice, Multiply Cell and sub-Z-matrix
+edits record committed snapshots.
+Restoring a snapshot refreshes the structure views and Build table.
+Focused editable GTK fields use local text history. Build’s raw POSCAR text
+commits on focus loss, switching to the table, or saving. The embedded startup
+and Measure/Build GTK integration tests exercise the chooser and both histories.
+
 ### Cairo Show with compatible Control (2026-11-26)
 
 StructureWindowApplet creates gtk3.structure_window.CairoStructureWindow for

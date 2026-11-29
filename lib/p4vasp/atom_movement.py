@@ -145,10 +145,12 @@ def handle_event(event, repository):
     rotating = getattr(event, 'index', 0) == 1
     deleting = getattr(event, 'index', 0) == 2
     direction = (event.dx, event.dy, event.dz)
+    from p4vasp.structure_history import structure_edit
     try:
-        center = rotate_selected(structure, indices, direction) if rotating else None
-        if deleting:changed=delete_selected(structure,indices,event.dx)
-        else:changed = center is not None if rotating else move_selected(structure, indices, direction)
+        with structure_edit(owner.system,structure):
+            center = rotate_selected(structure, indices, direction) if rotating else None
+            if deleting:changed=delete_selected(structure,indices,event.dx)
+            else:changed = center is not None if rotating else move_selected(structure, indices, direction)
     except ValueError as error:
         msg().status(str(error))
         return

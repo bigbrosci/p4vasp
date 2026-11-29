@@ -21,6 +21,7 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 
+from p4vasp.structure_history import structure_edit
 from p4vasp.util import ParseException
 from p4vasp import *
 from p4vasp.matrix import *
@@ -93,10 +94,12 @@ class LatticeApplet(Applet):
 
     def on_apply_button_clicked_handler(self,*arg):
         b1,b2,b3 = self.getCell()
-        s=self.getCurrentStructure()
-        s.basis[0]=b1
-        s.basis[1]=b2
-        s.basis[2]=b3
+        system=getCurrentSystemPM()
+        structure=self.getCurrentStructure()
+        with structure_edit(system, structure):
+            structure.basis[0]=b1
+            structure.basis[1]=b2
+            structure.basis[2]=b3
         self.in_apply=True
         systemlist().notifySystemChanged()
         self.in_apply=False

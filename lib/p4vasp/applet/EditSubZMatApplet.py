@@ -23,6 +23,7 @@
 
 
 from math import *
+from p4vasp.structure_history import record_structure_edit
 from p4vasp.store import *
 from p4vasp.applet.Applet import *
 from p4vasp.Selection import Selection,selection,SelectionListener
@@ -203,6 +204,7 @@ class EditSubZMatApplet(Applet,SelectionListener):
     def on_d3_entry_activate_handler(self,*arg):
         self.changePositions()
 
+    @record_structure_edit
     def changePositions(self):
         sel=self.sel
         if len(sel)==0:

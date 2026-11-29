@@ -21,6 +21,7 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 
+from p4vasp.structure_history import record_structure_edit, structure_edit
 from p4vasp.util import ParseException
 from p4vasp import *
 from p4vasp.store import *
@@ -143,6 +144,8 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.gladefile="builder.glade"
         self.gladename="applet_frame"
         self.noselflag=0
+        self.no_coord_upd=0
+        self.text_dirty=False
 #    self.gladename="None"
 
 #  def notifyAtomSelection(self,sel,origin):
@@ -152,6 +155,11 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
 #      for x in sel.getAtoms():
 #        print "x",x
 #        self.treeselect.select_path((x,))
+    def setSystem(self, system):
+        if not self.pin_status and system is not self.system:
+            self.text_dirty = False
+        super().setSystem(system)
+
     def updateSystem(self,x=None):
         self.updateStructure()
     def updateStructure(self):
@@ -159,8 +167,9 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
 #    print "a"
 #    print self.getCurrentStructure().basis
         s=self.getCurrentStructure()
+        self.no_coord_upd=1
         if s is not None:
-            self.no_coord_upd=1
+            self.selective_button.set_active(s.isSelective())
             if s.isCarthesian():
                 self.carthesian_button.set_active(True)
             else:
@@ -172,7 +181,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
                 self.updateTableModel()
                 self.treeview.show_all()
 #       self.model.setStructure(s)
-            else:
+            elif not self.text_dirty:
                 self.textview.get_buffer().set_text(s.toString())
         else:
             if self.table_button.get_active():
@@ -182,7 +191,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
                 self.updateTableModel()
                 self.treeview.show_all()
 #       self.model.setStructure(s)
-            else:
+            elif not self.text_dirty:
                 self.textview.get_buffer().set_text("")
 #    systemlist().notifySystemChanged()
         self.no_coord_upd=0
@@ -245,6 +254,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.treeview,self.treeviewscrolled=self.make_treeview(self.model,self.xml.get_widget("treeview"))
         self.table_editor.pack_start(self.treeviewscrolled,True,True,0)
         self.textview.get_buffer().connect("changed",self.on_textbuff_changed_handler)
+        self.textview.connect("focus-out-event", self.on_textview_focus_out)
         for i in range(3):
             for j in range(3):
                 self.xml.get_widget("a%d%d"%(i+1,j+1)).connect("activate",self.edited_b_h,i,j)
@@ -271,23 +281,27 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         p4vasp.Selection.selection().setSelection(l)
         p4vasp.Selection.selection().notify(self)
         self.noselflag=0
+    @record_structure_edit
     def edited_b_h(self,w,i,j):
 #    print "e",i,j
         s=self.model.getStructure()
         s.basis[i][j]=float(eval(w.get_text()))
         systemlist().notifySystemChanged()
+    @record_structure_edit
     def edited_h(self,renderer,path,txt,model,column):
 #    print "edited",path,txt,column
         s=model.getStructure()
         if s:
             s[int(path)][column]=float(eval(txt))
         systemlist().notifySystemChanged()
+    @record_structure_edit
     def edited_spec_h(self,renderer,path,txt,model):
 #    print "edited",path,txt,column
         s=model.getStructure()
         if txt is not None and len(strip(txt)) and strip(txt).isalpha():
             s.info.getRecordForAtom(int(path)).element=txt
         systemlist().notifySystemChanged()
+    @record_structure_edit
     def toggled_h(self,renderer,path,model,column):
 #    print "toggled",path,column
         s=model.getStructure()
@@ -381,74 +395,74 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         return view,scrolled
 
     def textview2struct(self):
-#    print "before tv2s",len(self.getCurrentStructure())
+        if not self.text_dirty:
+            return True
+        structure = self.getCurrentStructure()
+        if structure is None:
+            return False
+        buffer = self.textview.get_buffer()
+        text = buffer.get_text(*buffer.get_bounds(), True)
+        parsed = Structure()
         try:
-            b=self.textview.get_buffer()
-            t=b.get_text(b.get_start_iter(),b.get_end_iter(),True)
-            s=Structure()
-            s.parse(t)
-            self.getCurrentStructure().setStructure(s)
-
-            self.no_coord_upd=1
-            if s.isCarthesian():
-                self.carthesian_button.set_active(True)
-            else:
-                self.direct_button.set_active(True)
-#      systemlist().notifySystemChanged()
-        except ParseException:
-            msg().error(str(sys.exc_info()[1]))
-        except:
+            parsed.parse(text)
+        except ParseException as error:
+            msg().error(str(error))
+            return False
+        except Exception:
             msg().exception()
-        else:
-            msg().status("OK")
-        self.no_coord_upd=0
-#    print "after tv2s",len(self.getCurrentStructure())
+            return False
+        with structure_edit(getCurrentSystemPM(), structure):
+            structure.setStructure(parsed)
+        self.text_dirty = False
+        systemlist().notifySystemChanged()
+        msg().status("OK")
+        return True
 
     def on_view_button_toggled_handler(self,w,*arg):
-#    print "view",self.table_button.get_active(),self.text_button.get_active()
-        if self.table_button.get_active():
-            self.textview2struct()
-            self.text_editor.hide()
-            self.table_editor.show()
-            self.updateStructure()
-            systemlist().notifySystemChanged()
-        else:
-            self.text_editor.show()
-            self.table_editor.hide()
+        if self.no_coord_upd or not w.get_active():
+            return
+        if w is self.table_button and self.text_dirty and not self.textview2struct():
+            self.text_button.set_active(True)
+            return
+        self.text_editor.set_visible(w is self.text_button)
+        self.table_editor.set_visible(w is self.table_button)
         self.updateStructure()
 
+    @record_structure_edit
     def on_coord_button_toggled_handler(self,w,*arg):
-#    print "coord",self.direct_button.get_active(),self.carthesian_button.get_active()
-        if not self.no_coord_upd:
-            if self.direct_button.get_active():
-                if self.text_button.get_active():
-                    self.textview2struct()
-                self.getCurrentStructure().setDirect()
-            else:
-                if self.text_button.get_active():
-                    self.textview2struct()
-                self.getCurrentStructure().setCarthesian()
-            self.updateStructure()
-    def on_selective_button_toggled_handler(self,w,*arg):
-        if self.text_button.get_active():
-            self.textview2struct()
-        if self.selective_button.get_active():
-            self.getCurrentStructure().setSelective(1)
+        structure = self.getCurrentStructure()
+        if self.no_coord_upd or not w.get_active() or structure is None or not self.textview2struct():
+            return
+        if self.direct_button.get_active():
+            structure.setDirect()
         else:
-            self.getCurrentStructure().setSelective(0)
-        self.updateStructure()
-#  def on_textview_update_handler(self,w,*arg):
-#    print "upd"
-#    self.textview2struct()
-    def on_textbuff_changed_handler(self,w,*arg):
-        self.textview2struct()
+            structure.setCarthesian()
+        systemlist().notifySystemChanged()
 
+    @record_structure_edit
+    def on_selective_button_toggled_handler(self,w,*arg):
+        structure = self.getCurrentStructure()
+        if self.no_coord_upd or structure is None or not self.textview2struct():
+            return
+        structure.setSelective(self.selective_button.get_active())
+        systemlist().notifySystemChanged()
+
+    def on_textbuff_changed_handler(self,w,*arg):
+        if not self.no_coord_upd:
+            self.text_dirty = True
+
+    def on_textview_focus_out(self, widget, event):
+        self.textview2struct()
+        return False
+
+    @record_structure_edit
     def on_new_specie_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.appendAtomOfNewSpecie((0.0,0.0,0.0))
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_new_atom_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         spec=self.xml.get_widget("specie_entry").get_text()
@@ -461,6 +475,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_del_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.remove(p4vasp.Selection.selection().getAtoms())
@@ -469,6 +484,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_sel_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.setSelective()
@@ -478,6 +494,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_unsel_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.setSelective()
@@ -487,24 +504,28 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_rescale_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.correctScaling()
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_cuc_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.toCenteredUnitCell()
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_tuc_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.toUnitCell()
         self.updateStructure()
         systemlist().notifySystemChanged()
 
+    @record_structure_edit
     def on_remove_duplicate_button_clicked_handler(self,w,*arg):
         s=self.getCurrentStructure()
         s.removeDuplicate()

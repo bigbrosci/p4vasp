@@ -110,6 +110,15 @@ with tempfile.TemporaryDirectory() as directory:
     event=Gdk.Event.new(Gdk.EventType.KEY_PRESS);event.keyval=Gdk.KEY_Right;event.state=0
     window.view.emit('key-press-event',event);pump()
     assert list(source[1])!=before and len(window.view.positions)==3
+    moved = list(source[1])
+    window.view.grab_focus()
+    event.keyval = Gdk.KEY_z
+    event.state = Gdk.ModifierType.CONTROL_MASK
+    assert window.widget.emit('key-press-event', event)
+    assert list(source[1]) == before
+    event.state |= Gdk.ModifierType.SHIFT_MASK
+    assert window.widget.emit('key-press-event', event)
+    assert list(source[1]) == moved
     owner.setSequenceType(owner.FINAL_SEQUENCE);pump()
     if owner.swin.view.data:
         before=source.toxml();selection().setSelection([0]);window.controller.edit('delete');assert source.toxml()==before

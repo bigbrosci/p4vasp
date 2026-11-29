@@ -1439,7 +1439,7 @@ class Structure(ToXMLHelper,Parseable,ToString):
         self.basis[2][2] = s.basis[2][2]
         self.updateRecipBasis()
         if s.selective is not None:
-            self.selective   = [x[:] for x in s.selective]
+            self.selective = VArray([x[:] for x in s.selective], t=LOGICAL_TYPE, name="selective")
         self.comment     = s.comment[:]
         try:
             self.element= s.element

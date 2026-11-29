@@ -22,6 +22,7 @@
 
 
 
+from p4vasp.structure_history import record_structure_edit
 from p4vasp.store import *
 from p4vasp.applet.Applet import *
 from p4vasp.Selection import Selection,selection
@@ -231,6 +232,7 @@ class MoveApplet(Applet):
         self.updateV()
     def on_to_entry_activate_handler(self,*arg):
         self.updateV()
+    @record_structure_edit
     def on_move_button_clicked_handler(self,*arg):
         try:
             v1=float(self.vx_entry.get_text())
@@ -262,6 +264,7 @@ class MoveApplet(Applet):
             msg().error("No system selected.")
 #    print "move",v
 
+    @record_structure_edit
     def on_copy_button_clicked_handler(self,*arg):
         try:
             v1=float(self.vx_entry.get_text())

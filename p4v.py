@@ -296,6 +296,8 @@ class Frame(SystemListListener):
         w.connect("focus_in_event", self.focus_in_event_Handler)
         w.add(self.root_widget)
         self.root_window=w
+        from p4vasp.gtk3.structure_shortcuts import StructureShortcuts
+        StructureShortcuts(w,self.show_save_system_fileselection,getCurrentSystemPM)
 
 
 #    self.createAppletTree()
@@ -519,7 +521,7 @@ class Frame(SystemListListener):
         w=self.save_system_fileselection
         p=w.get_filename()
         self.last_system_path=p
-        s=getCurrentSystemPM()
+        s=self.save_system_target
         if s is not None:
             if os.path.isdir(p):
                 try:
@@ -570,7 +572,15 @@ class Frame(SystemListListener):
         self.load_system_fileselection=xml.get_widget("load_system_fileselection")
         self.load_system_fileselection.set_filename(self.last_system_path)
         self.load_system_fileselection.show()
-    def show_save_system_fileselection(self,*arg):
+    def show_save_system_fileselection(self,*arg, target=None):
+        from p4vasp.applet.BuilderApplet import BuilderApplet
+        current=getCurrentSystemPM()
+        if target is None:
+            target=current
+        if target is current and isinstance(self.embedded_applet,BuilderApplet):
+            if not self.embedded_applet.textview2struct():
+                return
+        self.save_system_target=target
         xml=p4vasp.util.loadGlade(self.gladefile,"save_system_fileselection")
         self.connect_signals(xml)
         self.save_system_fileselection=xml.get_widget("save_system_fileselection")

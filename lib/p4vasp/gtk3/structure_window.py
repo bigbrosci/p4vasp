@@ -164,6 +164,13 @@ class CairoStructureWindow:
             self.widget.set_default_size(w,h);self.widget.add(panel)
             self.widget.connect('delete-event',self.closed)
             self.widget.connect('focus-in-event',self.activated)
+            from p4vasp.applet import getAppletFrame
+            frame=getAppletFrame()
+            if frame is not None:
+                from p4vasp.gtk3.structure_shortcuts import StructureShortcuts
+                def save():
+                    frame.show_save_system_fileselection(target=owner.system)
+                StructureShortcuts(self.widget,save,lambda:owner.system)
         self.view=self.controller.view;self.view.repeat_limit=10;self.view.centered_images=True;self.view.wrap_positions=False;self.win=WindowHandle(self)
         from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
         self.view_tools=StructureWindowControlApplet.createViewTools(owner)

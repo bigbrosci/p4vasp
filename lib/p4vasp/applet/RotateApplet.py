@@ -22,6 +22,7 @@
 
 
 
+from p4vasp.structure_history import record_structure_edit
 from p4vasp.store import *
 from p4vasp.applet.Applet import *
 from p4vasp.Selection import Selection,selection
@@ -219,6 +220,7 @@ class RotateApplet(Applet):
         self.updateV()
     def on_to_entry_activate_handler(self,*arg):
         self.updateV()
+    @record_structure_edit
     def on_rotate_button_clicked_handler(self,*arg):
         self.rotate()
     def rotate(self):

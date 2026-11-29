@@ -198,6 +198,52 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             assert structure[0][0]==2.5 and viewer.view.data['positions'][0][0]==5.
             assert selection().getAtoms()==[0,1,2,3]
             assert sidebar.treeselect.count_selected_rows()==4
+            def shortcut(shift=False):
+                event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+                event.keyval = Gdk.KEY_z
+                event.state = Gdk.ModifierType.CONTROL_MASK
+                if shift:
+                    event.state |= Gdk.ModifierType.SHIFT_MASK
+                assert window.emit('key-press-event', event)
+
+            entry = sidebar.xml.get_widget('a11')
+            initial = entry.get_text()
+            entry.grab_focus()
+            entry.set_text('9.0')
+            shortcut()
+            assert entry.get_text() == initial and structure[0][0] == 2.5
+            shortcut(shift=True)
+            assert entry.get_text() == '9.0'
+            entry.emit('activate')
+            viewer.view.grab_focus()
+            shortcut()
+            assert str(structure.basis[0][0]) == initial
+            shortcut()
+            assert structure[0][0] != 2.5
+            shortcut(shift=True)
+            assert structure[0][0] == 2.5 and viewer.view.data['positions'][0][0] == 5.
+            sidebar.text_button.set_active(True)
+            sidebar.textview.grab_focus()
+            pump()
+            buffer = sidebar.textview.get_buffer()
+            before = buffer.get_text(*buffer.get_bounds(), True)
+            draft = 'Edited comment\n' + before.split('\n', 1)[1]
+            buffer.begin_user_action()
+            buffer.set_text(draft)
+            buffer.end_user_action()
+            assert structure.comment != 'Edited comment'
+            shortcut()
+            assert buffer.get_text(*buffer.get_bounds(), True) == before
+            shortcut(shift=True)
+            assert buffer.get_text(*buffer.get_bounds(), True) == draft
+            sidebar.table_button.set_active(True)
+            assert structure.comment == 'Edited comment'
+            viewer.view.grab_focus()
+            shortcut()
+            assert structure.comment != 'Edited comment'
+            shortcut(shift=True)
+            assert structure.comment == 'Edited comment'
+            print('PASS Build entry and POSCAR draft undo isolation and shared geometry history', flush=True)
         window.check_resize()
         image=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.get_allocated_width(),window.get_allocated_height())
         window.draw(cairo.Context(image))

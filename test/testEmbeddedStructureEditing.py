@@ -9,6 +9,13 @@ def exercise(frame,preview,folder,pump):
     def key(name,state=0):
         event=Gdk.Event.new(Gdk.EventType.KEY_PRESS);event.keyval=Gdk.keyval_from_name(name);event.state=state
         return view.emit('key-press-event',event)
+    def shortcut(name, shift=False):
+        event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+        event.keyval = Gdk.keyval_from_name(name)
+        event.state = Gdk.ModifierType.CONTROL_MASK
+        if shift:
+            event.state |= Gdk.ModifierType.SHIFT_MASK
+        assert frame.root_window.emit('key-press-event', event)
     def mouse(kind,x,y,state=0):
         event=Gdk.Event.new(kind);event.window=view.get_window();event.x=x;event.y=y;event.state=state
         if kind!=Gdk.EventType.MOTION_NOTIFY:event.button=1
@@ -65,9 +72,15 @@ def exercise(frame,preview,folder,pump):
     key('Delete');assert len(source)==2 and not selection()
     assert len(view.data['positions'])==2 and 'H: 1' in preview.summary.get_text()
     assert source.selective==[[True,False,True],[True,True,False]]
-    # Exercise the actual File menu, chooser OK and Frame save callback.
+    view.grab_focus()
+    shortcut('z')
+    assert len(source) == 3 and selection().getAtoms() == [1]
+    assert source.selective[1] == [False, False, False]
+    shortcut('z', shift=True)
+    assert len(source) == 2 and len(view.data['positions']) == 2
+    # Exercise the shortcut, chooser OK and Frame save callback.
     target=folder/'edited_POSCAR'
-    frame.xml.get_widget('save_system').emit('activate');pump()
+    shortcut('s');pump()
     chooser=frame.save_system_fileselection
     chooser.set_current_folder(str(folder));chooser.set_current_name(target.name);pump()
     chooser.ok_button.clicked();pump()
@@ -79,4 +92,32 @@ def exercise(frame,preview,folder,pump):
     key('Delete');assert len(source)==2
     selection().setSelection([0,1]);selection().notify(None);key('Delete')
     assert len(source)==0 and view.data is None and not selection(), (len(source),view.data is None,list(selection()),view.box,preview.editable_source() is source)
+    shortcut('z')
+    assert len(source) == 2 and len(view.data['positions']) == 2
+    positions = []
+    for _ in range(6):
+        key('Right')
+        positions.append([tuple(p) for p in source])
+    for expected in reversed(positions[:-1]):
+        shortcut('z')
+        assert [tuple(p) for p in source] == expected
+    shortcut('z')
+    assert [tuple(p) for p in source] == positions[0]
+    shortcut('z', shift=True)
+    assert [tuple(p) for p in source] == positions[1]
+    key('Up')
+    new_positions = [tuple(p) for p in source]
+    shortcut('z', shift=True)
+    assert [tuple(p) for p in source] == new_positions != positions[1]
+    from p4vasp.SystemPM import SetupPM, systemlist
+    edited_system = preview.system
+    other = SetupPM()
+    other.INITIAL_STRUCTURE.setStructure(source)
+    systemlist().activate(other)
+    shortcut('z')
+    assert [tuple(p) for p in other.INITIAL_STRUCTURE] == new_positions
+    systemlist().activate(edited_system)
+    shortcut('z')
+    assert [tuple(p) for p in source] == positions[1]
+    print('PASS five-step per-system undo, redo, branch replacement and Ctrl+S', flush=True)
     print('PASS embedded Space/Shift-box/Escape, shared selection, arrows/rotation/Delete, camera/flags and real File/Save POSCAR',flush=True)

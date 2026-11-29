@@ -22,6 +22,7 @@
 
 
 from p4vasp import *
+from p4vasp.structure_history import structure_edit
 from p4vasp.store import *
 from p4vasp.applet.Applet import *
 from p4vasp.Structure import *
@@ -98,16 +99,17 @@ class MultiplyCellApplet(Applet):
             n3=int(self.n3e.get_text())
         except:
             msg().exception()
-        s=getCurrentSystemPM()
-        if s is None:
+        system=getCurrentSystemPM()
+        if system is None:
             msg().error("No valid system was selected.")
             return
-        s=s.INITIAL_STRUCTURE
+        s=system.INITIAL_STRUCTURE
         if s is None:
             msg().error("The selected system does not contain a valid initial structure.")
             return
-        s.setCarthesian()
-        s.replicateCell(n1,n2,n3)
+        with structure_edit(system, s):
+            s.setCarthesian()
+            s.replicateCell(n1,n2,n3)
         systemlist().notifySystemChanged()
     def on_advancedmultiply_button_clicked_handler(self,w,*arg):
 #    print "advancedmultiply"
@@ -126,15 +128,16 @@ class MultiplyCellApplet(Applet):
             n33=int(self.n33e.get_text())
         except:
             msg().exception()
-        s=getCurrentSystemPM()
-        if s is None:
+        system=getCurrentSystemPM()
+        if system is None:
             msg().error("No valid system was selected.")
             return
-        s=s.INITIAL_STRUCTURE
+        s=system.INITIAL_STRUCTURE
         if s is None:
             msg().error("The selected system does not contain a valid initial structure.")
             return
         ns=s.createMultiplied(n11,n12,n13,n21,n22,n23,n31,n32,n33)
-        s.setStructure(ns)
+        with structure_edit(system, s):
+            s.setStructure(ns)
         systemlist().notifySystemChanged()
 MultiplyCellApplet.store_profile=AppletProfile(MultiplyCellApplet,tagname="MultiplyCell")

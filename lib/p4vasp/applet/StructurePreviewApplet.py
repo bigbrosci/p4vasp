@@ -54,14 +54,16 @@ class StructurePreviewApplet(Applet,SelectionListener):
         from p4vasp.atom_movement import delete_selected,move_selected,rotate_selected
         from p4vasp.applet import applets
         from p4vasp import msg
+        from p4vasp.structure_history import structure_edit
         if self.panel is None or self.system is None or self.view.data is None:return
         source=self.editable_source()
         if source is None:return
         indices=selection().getAtoms()
         try:
-            if operation=='delete':changed=delete_selected(source,indices,len(source))
-            elif operation=='move':changed=move_selected(source,indices,direction)
-            else:changed=rotate_selected(source,indices,direction) is not None
+            with structure_edit(self.system,source):
+                if operation=='delete':changed=delete_selected(source,indices,len(source))
+                elif operation=='move':changed=move_selected(source,indices,direction)
+                else:changed=rotate_selected(source,indices,direction) is not None
         except ValueError as error:
             msg().status(str(error));return
         if not changed:return
