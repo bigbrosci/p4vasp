@@ -2,7 +2,7 @@
 from io import StringIO
 import unittest
 
-from p4vasp.adsorption import build_adsorption, substrate_site
+from p4vasp.adsorption import build_adsorption, build_dual_adsorption, substrate_site
 from p4vasp.Structure import Structure, physical_geometry
 
 
@@ -72,6 +72,31 @@ class TestAdsorption(unittest.TestCase):
                     self.assertAlmostEqual(actual, target)
         with self.assertRaisesRegex(ValueError, 'distinct substrate atoms'):
             build_adsorption(species, slab, [0], range(5), 2)
+
+    def test_dual_binding_rigid_pair_alignment(self):
+        species = read(ADSORBATE)
+        slab = read("Dual sites\n1\n10 0 0\n0 10 0\n0 0 15\nCu\n4\nCartesian\n"
+                   "1 1 2\n1 3 2\n2.6 1 2\n2.6 3 2\n")
+        result, mismatch = build_dual_adsorption(species, slab, [0, 1], [[0, 1], [2, 3]], 2)
+        self.assertAlmostEqual(mismatch, 0)
+        for point, expected in zip(result.positions[4:], ((1., 2., 4.), (2.6, 2., 4.))):
+            for actual, target in zip(point, expected):
+                self.assertAlmostEqual(actual, target)
+        result, mismatch = build_dual_adsorption(species, slab, [0, 1], [[0], [1]], 2)
+        self.assertAlmostEqual(mismatch, .2)
+        self.assertAlmostEqual(result[4][1], 1.2)
+        self.assertAlmostEqual(result[5][1], 2.8)
+        with self.assertRaisesRegex(ValueError, 'distinct'):
+            build_dual_adsorption(species, slab, [0, 0], [[0], [1]], 2)
+
+    def test_dual_binding_antiparallel(self):
+        species = read(ADSORBATE)
+        slab = read("Opposite sites\n1\n10 0 0\n0 10 0\n0 0 15\nCu\n2\nCartesian\n"
+                   "1 1 3.6\n1 1 2\n")
+        result, mismatch = build_dual_adsorption(species, slab, [0, 1], [[0], [1]], 2)
+        self.assertAlmostEqual(mismatch, 0)
+        self.assertAlmostEqual(result[2][2], 5.6)
+        self.assertAlmostEqual(result[3][2], 4.)
 
     def test_centroid_and_input_validation(self):
         species, slab = read(ADSORBATE), read(SUBSTRATE)

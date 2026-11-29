@@ -832,6 +832,10 @@ the selected anchor centroid to the chosen site centroid plus a normal offset
 toward +c. The site label follows the number of distinct valid substrate indices.
 One defines top, two bridge, three threefold hollow, and four fourfold hollow.
 Placement retains the substrate cell and input selective dynamics flags.
+Dual binding captures A1 and B1 individually and A2 and B2 as site selections.
+Each successful capture clears that preview’s selection. The rigid placement
+aligns the ordered pair vectors and offsets their midpoints along the normal.
+A spacing mismatch is shown as the displacement per anchor.
 Run test/testAdsorption.py and test/testAdsorptionGtk.py for geometry and GTK checks.
 
 ### Cairo Show with compatible Control (2026-11-26)

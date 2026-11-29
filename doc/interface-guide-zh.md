@@ -670,6 +670,8 @@ Surface新增 **Center／Bottom**：Center几何居中，Bottom将最低原子�
 3. 填写距离（Å）并点击 **Place species**。程序沿基底 a×b 法线朝 +c 的一侧放置，保持吸附物的空间方向与基底晶胞。多个锚定原子使用几何中心。该距离是两个选定中心之间的法向距离。
 4. 左上、左下和右下预览均可用鼠标旋转／平移／缩放，用方向键移动选中原子、Shift＋方向键旋转，或 Delete 删除。预览获得焦点时，Ctrl+Z／Ctrl+Shift+Z 撤销或重做该预览中的编辑。改变输入或放置参数后，重新点击 **Place species**。右下可将当前结果保存为 POSCAR。输出保留 selective dynamics；放置后需检查原子间距和真空，再进行科学计算。
 
+右上 **Single binding** 使用上述单锚点／单个位点流程。选择 **Dual binding** 后，在吸附物预览中分别选一个原子并点击 **Get A1**、**Get B1**。在基底预览中分别选 1–4 个原子并点击 **Get A2**、**Get B2**。每次成功捕获后清除对应预览的选择。点击 **Place species** 后，吸附物刚性旋转，使 A1→B1 与 A2→B2 同向，并将两锚点的中点放在两位点中点上方指定距离。两组间距不同时，界面显示每端距目标的偏差。
+
 ### DOS的pymatgen分析（2026-11-22）
 
 原DOS+bands和Local DOS绘图保留。DOS图在左，右侧d-band analysis默认直接显示，可拖动分隔线调整宽度、小窗口滚动；可按元素/原子及s/p/d/f轨道、自旋、相对EF窗口计算中心、标准差宽度、窗口填充度及Hilbert upper edge，复制/独占CSV导出。支持DOSCAR投影或vasprun.xml，缺投影/SOC等明确拒绝；缺pymatgen不影响旧绘图。计算通过统一科学环境独立进程，可取消，换源清理旧结果；详见[分析操作与科学定义](dos-analysis-zh.md)。

@@ -114,6 +114,35 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(page.substrate.structure) == 1 and page.site.get_text() == ''
     assert page.result.structure is None
 
+    page.load_structure(page.substrate, Structure(str(slab)))
+    page.dual_mode.set_active(True)
+    dual = page.binding_fields.get_visible_child()
+    assert page.binding_fields.get_visible_child_name() == 'dual'
+    page.species.view.set_selection([0, 1])
+    dual.get_child_at(2, 0).clicked()
+    assert not page.a1.get_text() and 'exactly one' in page.status.get_text()
+    for row, (panel, picked, field, expected) in enumerate((
+        (page.species, [0], page.a1, '0'),
+        (page.species, [1], page.b1, '1'),
+        (page.substrate, [0, 1], page.a2, '0, 1'),
+        (page.substrate, [1], page.b2, '1'),
+    )):
+        panel.view.set_selection(picked)
+        button = dual.get_child_at(2, row)
+        button.clicked()
+        assert field.get_text() == expected and not panel.view.selected.getAtoms()
+    page.build_button.clicked()
+    assert page.result.structure is not None and page.save_button.get_sensitive()
+    assert 'Spacing differs' in page.status.get_text()
+    pump()
+    assert page.save_button.get_mapped()
+    image = cairo.ImageSurface(cairo.FORMAT_ARGB32, window.get_allocated_width(), window.get_allocated_height())
+    window.draw(cairo.Context(image))
+    image.write_to_png('/tmp/p4vasp-dual-binding.png')
+    page.single_mode.set_active(True)
+    assert page.binding_fields.get_visible_child_name() == 'single'
+    assert page.a2.get_text() == '0, 1'
+
     assert molecule.read_text() == ADSORBATE and slab.read_text() == SUBSTRATE
     assert selection().getAtoms() == [9]
     print('PASS Models adsorption layout, files, independent picking, placement, view editing and POSCAR save', flush=True)
