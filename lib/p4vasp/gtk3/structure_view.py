@@ -32,8 +32,9 @@ def structure_data(source):
 
 
 class StructureView(ModeView):
-    def __init__(self,owner):
+    def __init__(self,owner,*,editable=True):
         self.owner=owner;self.pointer=None;self.box=None
+        self.editable=editable
         super().__init__()
         self.set_can_focus(True)
         self.add_events(Gdk.EventMask.ENTER_NOTIFY_MASK|Gdk.EventMask.LEAVE_NOTIFY_MASK|Gdk.EventMask.KEY_PRESS_MASK)
@@ -41,7 +42,10 @@ class StructureView(ModeView):
         self.connect('leave-notify-event',self.leave)
         self.connect('key-press-event',self.key)
         self.connect('focus-out-event',self.cancel_drag)
-        self.set_tooltip_text('X marks atoms with one or more fixed coordinates. Space toggles the atom under the pointer; Shift + left drag toggles atoms in a box; Esc clears. Delete removes selected atoms. Arrows move; Shift + arrows rotate. Left drag rotates, Ctrl + left spins, middle pans, right drag/scroll zooms.')
+        tooltip='X marks atoms with one or more fixed coordinates. Space toggles the atom under the pointer; Shift + left drag toggles atoms in a box; Esc clears. Left drag rotates, Ctrl + left spins, middle pans, right drag/scroll zooms.'
+        if editable:
+            tooltip+=' Delete removes selected atoms. Arrows move; Shift + arrows rotate.'
+        self.set_tooltip_text(tooltip)
 
     def enter(self,widget,event):
         self.grab_focus();self.pointer=(event.x,event.y);return False
@@ -109,6 +113,7 @@ class StructureView(ModeView):
                 if i not in self.hidden and (px-x)**2+(py-y)**2<=radius**2:hits.append((z,i))
             if hits:self.toggle([max(hits)[1]])
             return True
+        if not self.editable:return False
         shift=bool(event.state&Gdk.ModifierType.SHIFT_MASK)
         if name=='Delete' and not shift:
             self.owner.edit('delete');return True

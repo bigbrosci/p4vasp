@@ -29,7 +29,8 @@ from p4vasp.Structure import *
 from p4vasp.SystemPM import *
 from p4vasp import gtk3 as gtk
 from p4vasp.gtk3 import gobject
-from p4vasp.gtk3 import pango
+from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3.structure_view import StructureView, structure_data
 from p4vasp.Selection import selection, SelectionListener
 
 class DistanceTreeModel(gtk.GenericTreeModel):
@@ -59,7 +60,7 @@ class DistanceTreeModel(gtk.GenericTreeModel):
         return path[0]
     def on_get_value(self, node, column):
         '''returns the value stored in a particular column for the node'''
-        if node>=len(self.sel) or column>len(self.sel):
+        if node>=len(self.sel) or column>=self.on_get_n_columns():
             return "<span background=\"#ffffff\" foreground=\"#333333\">?</span>"
         if column>0:
             i,nx,ny,nz=self.sel[node]
@@ -88,7 +89,7 @@ class DistanceTreeModel(gtk.GenericTreeModel):
         return None
     def on_iter_children(self, node):
         '''returns the first child of this node'''
-        if node == None: # top of tree
+        if node is None and self.sel: # top of tree
             return 0
         return None
     def on_iter_has_child(self, node):
@@ -110,7 +111,7 @@ class ZMatTreeModel(DistanceTreeModel):
     def on_get_value(self, node, column):
         '''returns the value stored in a particular column for the node'''
 #        print "zmat",node,column,len(self.s)
-        if node>=len(self.sel) or column>len(self.sel):
+        if node>=len(self.sel) or column>=self.on_get_n_columns():
             return "<span background=\"#ffffff\" foreground=\"#333333\">?</span>"
         if column>0:
             if node==0:
@@ -195,6 +196,7 @@ class ZMatTreeModel(DistanceTreeModel):
 
 class MeasureApplet(Applet,SelectionListener):
     menupath=["Structure","Measure"]
+    showmode=Applet.EMBEDDED_ONLY_MODE
 
     ZMAT_TYPE=1
     DIST_TYPE=2
@@ -203,84 +205,93 @@ class MeasureApplet(Applet,SelectionListener):
         Applet.__init__(self)
         self.gladefile="measure.glade"
         self.gladename="applet_frame"
-#    self.gladename="None"
         self.showtype=self.ZMAT_TYPE
         self.step=None
-
+        self.measure_structure=None
 
     def notifyAtomSelection(self, sel,origin):
-        self.updateSystem()
+        if self.panel is not None:
+            self.model_view.queue_draw()
+            self.updateTable()
 
     def setSystem(self,s):
-#    print "setSystem"
-#    if s is not None:
-#      print "URL",s.URL
+        if s is not self.system:
+            self.step=None
+            if self.system is not None:
+                selection().setSelection([])
+                selection().notify(self)
         self.system=s
-        if s is not None:
-            self.system.require(self.required,self.updateSystem)
         self.updateSystem()
 
     def updateSystem(self,x=None):
-#    print "updateSystem"
-#    if self.system is not None:
-#      print "URL",self.system.URL
+        if self.panel is None or not hasattr(self,'model_view'):
+            return
         self.createStructureItems()
+        self.updateModel()
+
+    def updateModel(self):
+        source=self.getCurrentStructure()
+        self.measure_structure=None
+        self.model_view.data=None
+        self.model_view.cancel_drag()
+        self.model_hint.set_text('Open a structure to measure.')
+        if source is not None and len(source):
+            try:
+                data=structure_data(source)
+                self.model_view.set_data(data)
+                # Use the same physical positions and cell as the model.
+                structure=Structure(source)
+                structure.setCarthesian()
+                for i,position in enumerate(data['positions']):
+                    structure[i]=Vector(position)
+                for i,vector in enumerate(data['cell']):
+                    structure.basis[i]=Vector(vector)
+                structure.scaling=[1.]
+                self.measure_structure=structure
+                self.model_hint.set_text('Point at an atom and press Space to select it. Esc clears the selection.')
+            except (ValueError, TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError) as error:
+                self.model_view.data=None
+                self.model_hint.set_text('Preview unavailable: '+str(error))
         self.updateTable()
 
     def updateTable(self,x=None):
-        # The applet UI is initialized before p4v attaches the active
-        # system.  Do not try to build measurement rows from a None
-        # structure during that short initialization window.
-        s=self.getCurrentStructure()
-        if s is None:
-            return
+        s=self.measure_structure
+        sel=tuple(item for item in selection() if s is not None and 0<=item[0]<len(s))
         if self.showtype==self.DIST_TYPE:
-            self.showDistances(s,selection())
+            self.showDistances(s,sel)
         else:
-            self.showZMat(s,selection())
+            self.showZMat(s,sel)
 
     def createStructureItems(self):
-        omenu = self.structureopt
-        if omenu is None:
-            return None
         menu=gtk.Menu()
-        omenu.set_menu(menu)
-        omenu.show()
-        self.step=-1
-
+        options=[]
         if self.system is not None:
             if self.system.INITIAL_STRUCTURE is not None:
-                item=gtk.MenuItem("Initial positions")
-                item.connect("activate",self.on_structureitem_clicked_handler,-1)
-                menu.append(item)
-                item.show()
-#       print "initial"
+                options.append(('Initial positions',-1))
             if self.system.FINAL_STRUCTURE is not None:
-                item=gtk.MenuItem("Final positions")
-                item.connect("activate",self.on_structureitem_clicked_handler,-2)
-                menu.append(item)
-                item.show()
-#       print "final"
+                options.append(('Final positions',-2))
             seq=self.system.STRUCTURE_SEQUENCE_L
             if seq is not None:
-                for i in range(len(seq)):
-                    item=gtk.MenuItem("step %3d"%(i+1))
-                    item.connect("activate",self.on_structureitem_clicked_handler,i)
-                    menu.append(item)
-                    item.show()
-#          print "step",i
-        else:
-            msg().status("No system")
+                options.extend((f'Step {i+1}',i) for i in range(len(seq)))
+        steps=[step for _,step in options]
+        if self.step not in steps:
+            self.step=steps[0] if steps else None
+        for label,step in options:
+            item=gtk.MenuItem(label)
+            item.connect("activate",self.on_structureitem_clicked_handler,step)
+            menu.append(item)
+            item.show()
+        self.structureopt.set_menu(menu)
+        self.structureopt.set_history(steps.index(self.step) if steps else -1)
+        self.structureopt.set_sensitive(bool(steps))
 
     def showDistances(self,s,sel):
         view=self.treeview
-        s=Structure(s)
-        s.setCarthesian()
         view.set_model(DistanceTreeModel(s,sel))
         for x in self.treeview.get_columns():
             view.remove_column(x)
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("#", renderer, markup=0)
+        column = gtk.TreeViewColumn("Atom (1-based)", renderer, markup=0)
         view.append_column(column)
         renderer = gtk.CellRendererText()
         for i in range(len(sel)):
@@ -291,26 +302,24 @@ class MeasureApplet(Applet,SelectionListener):
 
     def showZMat(self,s,sel):
         view=self.treeview
-        s=Structure(s)
-        s.setCarthesian()
         view.set_model(ZMatTreeModel(s,sel))
         for x in self.treeview.get_columns():
             view.remove_column(x)
 
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("#", renderer, markup=0)
+        column = gtk.TreeViewColumn("Atom (1-based)", renderer, markup=0)
         view.append_column(column)
 
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("distance", renderer, markup=1)
+        column = gtk.TreeViewColumn("Distance (Å)", renderer, markup=1)
         view.append_column(column)
 
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("angle", renderer, markup=2)
+        column = gtk.TreeViewColumn("Angle (°)", renderer, markup=2)
         view.append_column(column)
 
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("dihedral", renderer, markup=3)
+        column = gtk.TreeViewColumn("Dihedral (°)", renderer, markup=3)
         view.append_column(column)
 
         view.show()
@@ -336,6 +345,20 @@ class MeasureApplet(Applet,SelectionListener):
 
     def initUI(self):
         self.view_box=self.xml.get_widget("view_box")
+        self.model_view=StructureView(self,editable=False)
+        self.model_view.wrap_positions=False
+        self.model_hint=Gtk.Label(xalign=0,wrap=True,max_width_chars=28)
+        self.model_hint.set_margin_start(8)
+        self.model_hint.set_margin_bottom(6)
+        model_box=self.xml.get_widget("model_box")
+        model_box.pack_start(self.model_view,True,True,0)
+        model_box.pack_start(self.model_hint,False,False,0)
+        model_box.show_all()
+        split=self.xml.get_widget("measure_split")
+        split.set_wide_handle(True)
+        for child in (split.get_child1(),split.get_child2()):
+            split.child_set_property(child,'resize',True)
+            split.child_set_property(child,'shrink',False)
         # A placeholder model is needed because initUI() runs before
         # setSystem(); updateTable() replaces it once the structure exists.
         self.model=DistanceTreeModel(Structure(),[])
@@ -360,7 +383,17 @@ class MeasureApplet(Applet,SelectionListener):
     def on_structureitem_clicked_handler(self,item,step):
         if step != self.step:
             self.step=step
-            self.updateTable()
+            self.updateModel()
+
+    def close_applet_handler(self,*arg):
+        from p4vasp.applet import applets, getAppletFrame
+        frame=getAppletFrame()
+        selected=list(selection())
+        super().close_applet_handler(*arg)
+        if frame is not None:
+            applets().activate(applets().factory.create('p4vasp.applet.StructurePreviewApplet.StructurePreviewApplet'))
+            selection().setSelection(selected)
+            selection().notify(None)
 
     def on_show_toggled_handler(self,*arg):
         if self.zmat_button.get_active():

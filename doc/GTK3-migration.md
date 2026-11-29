@@ -887,3 +887,14 @@ view, ordinary Show, Surface preview, and vibration preview.
 The shared startup/Show footer groups selected zero-based structure atom
 indices by element, with ascending indices and periodic image duplicates
 collapsed to the original atom. Overall element counts remain visible.
+
+### Embedded Structure Measure (2026-11-29)
+
+`Structure → Measure` uses the GTK3 adapter for the horizontal pane in
+`measure.glade`. The left read-only StructureView shares selection with the
+existing Z-matrix and distance tables on the right. The structure/frame chooser
+updates both panes, and changing the selection updates the table without
+resetting the camera or frame. The table uses the physical positions and cell
+of the displayed structure, including POSCAR scaling. Measurement rows retain
+their one-based indices and periodic offsets. Back to model restores the
+startup viewer and selection.

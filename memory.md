@@ -1,6 +1,11 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-11-28. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## Structure → Measure 同窗分栏（2026-11-29）
+
+- `MeasureApplet` 与 `measure.glade` 在主窗口用 GtkPaned 分栏：左侧可交互只读结构预览，右侧 Z-matrix/两两距离。保留进入前的选择，选原子即时更新；帧选择同步两边，测量使用模型的实际缩放坐标与晶胞。Back to model 保留选择返回结构。表格保留 1 基行号和周期偏移。
+- macOS arm64 合成 CONTCAR 从启动实际选择两个原子、菜单进入、左右布局、实时选取到四原子、切换帧/表、距离/角度/二面角、返回及原文件核对通过。已查看 /tmp/p4vasp-measure-split.png；34 applet、10 GTK、58 基础、Show 回归、XML/语法/diff 通过。Windows 未重建或验收。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
 
 ## 选中原子显示零基索引（2026-11-28）
 
