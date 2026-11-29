@@ -88,12 +88,9 @@ class ExportImageDialog:
         self.status = Gtk.Label(label=''); self.status.set_line_wrap(True)
         box.pack_start(self.status, False, False, 0)
         actions = Gtk.Box(spacing=8)
-        self.save_recipe = Gtk.CheckButton(label='Save reusable command, view preset and structure snapshot')
-        self.save_recipe.set_active(True)
-        box.pack_start(self.save_recipe, False, False, 0)
         self.command_entry = Gtk.Entry()
         self.command_entry.set_editable(False)
-        self.command_entry.set_placeholder_text('Export PNG to generate a reusable command')
+        self.command_entry.set_placeholder_text('Export PNG to save its replay script beside the image')
         self.command_entry.set_tooltip_text('Last successful export command uses the structure snapshot and view preset; replace its input for batch export.')
         command_row = Gtk.Box(spacing=8)
         command_row.pack_start(self.command_entry, True, True, 0)
@@ -131,7 +128,7 @@ class ExportImageDialog:
     def start(self, output=None):
         if self.busy or not self.alive: return
         try:
-            capture_recipe = bool(output) and self.save_recipe.get_active()
+            capture_recipe = output is not None
             captured = snapshot(self.get_window(), with_recipe=capture_recipe)
             if capture_recipe:
                 state, base, display = captured
@@ -179,7 +176,7 @@ class ExportImageDialog:
         if error:
             self.status.set_text('Export failed: '+error)
         elif saved:
-            self.status.set_text('Saved: '+target+('\nView preset, structure snapshot and command saved alongside PNG.' if cmd else ''))
+            self.status.set_text('Saved: '+target+('\nReplay script, view preset and structure snapshot saved alongside the PNG.' if cmd else ''))
             self.command_entry.set_text(cmd or '')
             self.copy_command.set_sensitive(bool(cmd))
         else:

@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## PNG 自动保存重放脚本（2026-11-29）
+
+- 结构 PNG 对话框每次导出同时保存同目录命令脚本、视图预设和几何快照。保留 Copy command。macOS arm64 实际 GTK 保存和含空格文件名的 Bash 脚本逐字节重放通过，7 预设和 10 GTK 测试通过。Windows 未实测。
+
 ## 结构图片导出默认 800 px 与共价半径（2026-11-29）
 
 - PNG 对话框默认宽度 800 px，高度随视口比例；CLI 无尺寸参数时为 800×800。导出球体优先使用元素库共价半径（H 0.32 Å、Cu 1.17 Å），缺失时回退显示半径；棍状模型连接点仍随键半径。原先读取的显示半径将 H 2.0 Å 与 Cu 0.72 Å 用作球体，造成反差。预设尺寸字段仍可覆盖默认值。

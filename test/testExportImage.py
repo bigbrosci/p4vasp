@@ -89,14 +89,19 @@ def main():
         dialog.on_copy_command()
         clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
         assert clipboard.wait_for_text() == command
-        # Companion saving can be disabled; no extra files are written.
-        dialog.save_recipe.set_active(False)
-        plain = str(Path(folder)/'plain.png')
-        dialog.start(plain)
+        # A second export always saves a runnable script beside the image.
+        second = Path(folder)/'second image.png'
+        dialog.start(str(second))
         pump_until(lambda: not dialog.busy)
-        assert sorted(p.name for p in Path(folder).glob('plain.png*')) == ['plain.png']
-        assert not dialog.copy_command.get_sensitive()
-        dialog.save_recipe.set_active(True)
+        script = second.with_name('command_for_second image.sh')
+        assert script.is_file() and dialog.copy_command.get_sensitive()
+        assert Path(str(second)+'.POSCAR').is_file()
+        assert Path(str(second)+'.view.json').is_file()
+        second_bytes = second.read_bytes()
+        second.unlink()
+        replay = subprocess.run(['bash',str(script)],cwd=ROOT,env=env,capture_output=True,text=True,timeout=30)
+        assert replay.returncode == 0, replay.stderr
+        assert second.read_bytes() == second_bytes
         # Perspective uses the native frustum and keeps the viewport aspect ratio.
         window.navigator.setPerspective(1)
         perspective = snapshot(window)

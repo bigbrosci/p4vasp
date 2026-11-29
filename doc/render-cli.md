@@ -116,7 +116,7 @@ p4v POSCAR -o quick.png --renderer fast --quality 1
 已有 PNG 仍需确认覆盖，无效文件名/目录会保留窗口供修改。成功选择后，该导出面板记住上次目录。
 Linux 和 Windows 共用此实现；已有 Windows 便携版需要重新打包后才包含修复。
 
-GUI 导出默认勾选 **Save reusable command, view preset and structure snapshot**。成功后，面板显示最后一次成功导出的命令，点击 **Copy command** 可复制。PNG 旁同时保存：
+GUI 每次导出 PNG 时都保存重放脚本与其所需文件。成功后，面板显示最后一次成功导出的命令，点击 **Copy command** 可复制。PNG 旁同时保存：
 
 | 文件示例 / File | 用途 / Purpose |
 | --- | --- |
@@ -124,9 +124,9 @@ GUI 导出默认勾选 **Save reusable command, view preset and structure snapsh
 | `model.png.view.json` | 相机矩阵、缩放、平移、投影、窗口比例、重复/隐藏及图片设置 / Camera, repetitions/hidden indices and render options |
 | `command_for_model.sh`（Windows 为 `.ps1`） | 可复制运行的完整命令 / Complete replay command |
 
-配套文件若已存在，会采用 `.replay-2` 等新前缀，不覆盖既有文件。取消勾选可仅保存 PNG。几何快照用于图片复现，不保存计算设置或选择性动力学标记。
+配套文件若已存在，会采用 `.replay-2` 等新前缀，不覆盖既有文件。几何快照用于图片复现，不保存计算设置或选择性动力学标记。
 
-The checkbox is enabled by default. Copy the last successful export command from the panel, or read its `command_for_<image-name>.sh` script later. Existing companions are preserved with a new replay suffix. Uncheck the option to save only a PNG. The snapshot contains rendering geometry, not calculation settings or selective-dynamics flags.
+Every GUI PNG export saves its replay files alongside the image. Copy the last successful export command from the panel, or read its `command_for_<image-name>.sh` script later. Existing companions are preserved with a new replay suffix. The snapshot contains rendering geometry, not calculation settings or selective-dynamics flags.
 
 生成的命令优先使用当前 checkout 的绝对 `p4v.sh` 路径，确保从其他目录运行时也能找到程序；已有 `p4v` 别名时可以简写为：
 
