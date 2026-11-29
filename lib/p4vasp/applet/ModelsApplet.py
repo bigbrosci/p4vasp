@@ -1,4 +1,4 @@
-"""Lazy single-atom, molecular, bulk, surface and element-data pages."""
+"""Lazy single-atom, molecular, bulk, surface, adsorption and element-data pages."""
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.single_atom import SingleAtomPage
@@ -22,10 +22,10 @@ class ModelsApplet(Applet):
         self.gladename = 'applet_frame'
 
     def initUI(self):
-        self.notebook = Gtk.Notebook()
+        self.notebook = Gtk.Notebook(scrollable=True)
         self._page_contents = {}
         self._page_hosts = {}
-        for index, title in enumerate(('single atom', 'gas phase', 'bulk', 'surface', 'p4vasp data')):
+        for index, title in enumerate(('single atom', 'gas phase', 'bulk', 'surface', 'adsorption', 'p4vasp data')):
             if index == 0:
                 page = SingleAtomPage()
                 self.single_atom_page = page
@@ -58,6 +58,12 @@ class ModelsApplet(Applet):
             content = SurfacePage(lambda: getattr(self._page_contents.get(2), 'result', None))
             self.surface_page = content
         elif index == 4:
+            from p4vasp.gtk3.adsorption import AdsorptionPage
+            content = AdsorptionPage(
+                lambda: getattr(self._page_contents.get(1), 'molecule', None),
+                lambda: getattr(self._page_contents.get(3), 'result', None))
+            self.adsorption_page = content
+        elif index == 5:
             content = ElementTable(self.store, self.parent_window, message)
             self.element_table = content
         else:

@@ -24,6 +24,8 @@
 
 
 from collections import UserDict, UserList
+import math
+
 from collections import *
 from string import *
 from sys import *
@@ -1590,3 +1592,23 @@ class Structure(ToXMLHelper,Parseable,ToString):
                 setCartesian()
         else:
             raise RuntimeError("Bad Structure.scaling: %s"%str(scaling))
+
+
+def physical_geometry(source):
+    """Return positions and cell in Cartesian angstrom, applying POSCAR scaling."""
+    structure = Structure(source)
+    structure.setCarthesian()
+    scale = list(structure.scaling)
+    if len(scale) == 1 and math.isfinite(scale[0]) and scale[0] != 0:
+        factor = scale[0]
+        if factor < 0:
+            volume = structure.getCellVolume()
+            if not math.isfinite(volume) or volume <= 0:
+                raise ValueError("Invalid POSCAR cell volume.")
+            factor = (abs(factor) / volume) ** (1 / 3)
+        scale = [factor] * 3
+    if len(scale) != 3 or any(not math.isfinite(value) or value <= 0 for value in scale):
+        raise ValueError("Invalid POSCAR scale.")
+    positions = [[value * factor for value, factor in zip(point, scale)] for point in structure]
+    cell = [[value * factor for value, factor in zip(vector, scale)] for vector in structure.basis]
+    return positions, cell

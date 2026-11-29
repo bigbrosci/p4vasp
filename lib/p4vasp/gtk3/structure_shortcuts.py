@@ -89,7 +89,11 @@ class StructureShortcuts:
         if self.editor is not None and window.get_focus() is self.editor:
             self.edit_text(shift)
             return True
-        changed = restore_structure(self.system(), redo=shift)
+        local_history = getattr(window.get_focus(), 'restore_local_structure', None)
+        if local_history is None:
+            changed = restore_structure(self.system(), redo=shift)
+        else:
+            changed = local_history(redo=shift)
         if shift:
             msg().status('Structure edit redone.' if changed else 'No structure edit to redo.')
         else:

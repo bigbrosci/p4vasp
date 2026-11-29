@@ -58,7 +58,7 @@ class ModelsLazyTest(unittest.TestCase):
                         tabs.set_current_page(2)
                         bulk = applet.bulk_page
                         bulk.name.set_text('Si')
-                        tabs.set_current_page(4)
+                        tabs.set_current_page(5)
                         table = applet.element_table
                         editor=table.open_element('H')
                         editor.fields[2].set_text('1.02');editor.save_button.clicked()
@@ -82,7 +82,7 @@ class ModelsLazyTest(unittest.TestCase):
                             Gtk.main_iteration_do(False)
                         self.assertTrue(bulk.get_mapped())
                         window.get_pixbuf().savev('/tmp/p4vasp-models-lazy-bulk.png', 'png', [], [])
-                        tabs.set_current_page(4)
+                        tabs.set_current_page(5)
                         self.assertIs(applet.element_table, table)
                         self.assertIsNone(table.editor)
                         self.assertEqual(table.data.rows[0][2], '1.02')

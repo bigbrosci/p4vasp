@@ -63,8 +63,8 @@ with tempfile.TemporaryDirectory() as temporary:
     models=ModelsApplet();models.store=applet.store
     window.add(models.createPanel());models.initUI();window.show_all()
     notebook=models.notebook
-    assert [notebook.get_tab_label_text(notebook.get_nth_page(i)) for i in range(notebook.get_n_pages())]==['single atom','gas phase','bulk','surface','p4vasp data']
-    notebook.set_current_page(4)
+    assert [notebook.get_tab_label_text(notebook.get_nth_page(i)) for i in range(notebook.get_n_pages())]==['single atom','gas phase','bulk','surface','adsorption','p4vasp data']
+    notebook.set_current_page(5)
     while Gtk.events_pending(): Gtk.main_iteration()
     table=models.element_table
     properties=table.open_element('H')
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as temporary:
     for _ in range(20):
         while Gtk.events_pending():Gtk.main_iteration()
         time.sleep(.01)
-    assert notebook.get_current_page()==4 and len(table.buttons)==118
+    assert notebook.get_current_page()==5 and len(table.buttons)==118
     assert table.grid.get_allocation().height>100
     for button in table.buttons.values():
         x,y=button.translate_coordinates(table.grid,0,0)

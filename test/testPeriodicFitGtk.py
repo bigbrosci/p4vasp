@@ -37,7 +37,7 @@ def main():
         ns['startApplet'](None,'p4vasp.applet.ModelsApplet.ModelsApplet',frame);pump()
         models=frame.embedded_applet
         models.store=ResourceStore(ROOT,folder/'backups',user_root=folder/'profile')
-        models.notebook.set_current_page(4);pump()
+        models.notebook.set_current_page(5);pump()
         page=models.element_table
         def check():
             assert len(page.buttons)==118
@@ -82,7 +82,7 @@ def main():
         window.unmaximize();window.resize(640,480);pump(.8);check()
         page.buttons['H'].clicked();assert page.symbol=='H'
         page.atom_dialog.response(Gtk.ResponseType.CANCEL)
-        models.notebook.set_current_page(4);pump();page=models.element_table;check()
+        models.notebook.set_current_page(5);pump();page=models.element_table;check()
         assert not (folder/'profile').exists(),'Layout checks must not save user settings'
         print('PASS full-frame initial/resize/maximize/restore: both periodic pages fit all 118 tiles; editing/selection preserved',flush=True)
 

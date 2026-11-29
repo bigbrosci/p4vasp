@@ -1,5 +1,6 @@
 """Editable startup canvas; frequency ModeView remains display-only."""
 import math
+from p4vasp.Structure import physical_geometry
 from p4vasp.gtk3 import Gtk,Gdk
 from p4vasp.gtk3.mode_view import ModeView
 from p4vasp.Selection import selection
@@ -7,34 +8,26 @@ from p4vasp.Selection import selection
 
 def structure_data(source):
     """Make a Cartesian rendering copy and retain its selective dynamics flags."""
-    from p4vasp.Structure import Structure
     from p4vasp.util import getAtomtypes
     from p4vasp.viewer_style import display_radius
 
-    structure=Structure();structure.setStructure(source);structure.setCarthesian()
-    scale=list(structure.scaling)
-    if len(scale)==1 and math.isfinite(scale[0]) and scale[0]!=0:
-        factor=scale[0] if scale[0]>0 else (abs(scale[0])/structure.getCellVolume())**(1./3.)
-        scale=[factor]*3
-    if len(scale)!=3 or any(not math.isfinite(s) or s<=0 for s in scale):
-        raise ValueError('Invalid POSCAR scale')
-    positions=[[p[j]*scale[j] for j in range(3)] for p in structure]
-    cell=[[v[j]*scale[j] for j in range(3)] for v in structure.basis]
-    symbols=[str(structure.info.getRecordForAtom(i).element).strip() for i in range(len(structure))]
+    positions, cell = physical_geometry(source)
+    symbols=[str(source.info.getRecordForAtom(i).element).strip() for i in range(len(source))]
     table=getAtomtypes();radii=[];colors=[]
     for symbol in symbols:
         record=table.getRecordForElement(symbol)
         radii.append(display_radius(record) if record is not None else .7)
         colors.append([record.red,record.green,record.blue] if record is not None else [1.,1.,1.])
-    constrained = {i for i, flags in enumerate(structure.selective) if not all(flags)} if structure.isSelective() else set()
+    constrained = {i for i, flags in enumerate(source.selective) if not all(flags)} if source.isSelective() else set()
     return dict(symbols=symbols, positions=positions, cell=cell, radii=radii,
                 colors=colors, constrained=constrained)
 
 
 class StructureView(ModeView):
-    def __init__(self,owner,*,editable=True):
+    def __init__(self,owner,*,editable=True,selected=None):
         self.owner=owner;self.pointer=None;self.box=None
         self.editable=editable
+        self.selected=selection() if selected is None else selected
         super().__init__()
         self.default_zoom=2.
         self.set_can_focus(True)
@@ -55,13 +48,17 @@ class StructureView(ModeView):
         self.pointer=None;return False
 
     def toggle(self,indices):
-        current=list(selection())
+        current=list(self.selected)
         for i in dict.fromkeys(indices):
             atom=(i,0,0,0)
             if atom in current:current.remove(atom)
             else:current.append(atom)
-        selection().setSelection(current);selection().notify(self.owner)
-        self.owner.notifyAtomSelection(selection(),self.owner)
+        self.set_selection(current)
+
+    def set_selection(self, atoms):
+        self.selected.setSelection(atoms)
+        self.selected.notify(self.owner)
+        self.owner.notifyAtomSelection(self.selected,self.owner)
 
     def press(self,widget,event):
         self.grab_focus();self.pointer=(event.x,event.y)
@@ -101,8 +98,7 @@ class StructureView(ModeView):
         if name=='Escape':
             if self.box is not None:self.box=None;self.queue_draw()
             else:
-                selection().setSelection([]);selection().notify(self.owner)
-                self.owner.notifyAtomSelection(selection(),self.owner)
+                self.set_selection([])
             return True
         if self.box is not None:return True
         if not self.data:return False
@@ -130,7 +126,7 @@ class StructureView(ModeView):
         if not self.data:
             cr.set_source_rgb(*self.background);cr.paint();return False
         super().on_draw(widget,cr)
-        chosen=set(selection().getAtoms())
+        chosen=set(self.selected.getAtoms())
         cr.set_source_rgb(.1,.65,1.);cr.set_line_width(2.)
         for i,p in zip(self.indices,self.display_positions()):
             if i in chosen and i not in self.hidden:

@@ -68,7 +68,7 @@ class XMLParseException:
     def __str__(self):
         return "%s (%s)"%(str(self.value),str(self.node))
 
-class ParseException:
+class ParseException(Exception):
     "This exception is thrown when parsing-error occures."
     def __init__(self,value):
         self.value = value

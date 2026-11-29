@@ -3,6 +3,7 @@ from collections import deque
 from contextlib import contextmanager
 from functools import wraps
 
+from p4vasp.Selection import selection
 from p4vasp.Structure import Structure
 
 
@@ -17,15 +18,15 @@ def _state(structure):
 
 
 class StructureHistory:
-    def __init__(self, structure):
+    def __init__(self, structure, selected=None):
         self.structure = structure
+        self.selected = selection() if selected is None else selected
         self.undo = deque(maxlen=5)
         self.redo = deque(maxlen=5)
         self.recording = False
 
     def snapshot(self):
-        from p4vasp.Selection import selection
-        return Structure(self.structure), tuple(selection())
+        return Structure(self.structure), tuple(self.selected)
 
     def record(self, before):
         if _state(before[0]) != _state(self.structure):
@@ -36,11 +37,10 @@ class StructureHistory:
         source, destination = (self.redo, self.undo) if redo else (self.undo, self.redo)
         if not source:
             return False
-        from p4vasp.Selection import selection
         destination.append(self.snapshot())
         structure, selected = source.pop()
         self.structure.setStructure(structure)
-        selection().setSelection(selected)
+        self.selected.setSelection(selected)
         return True
 
 
@@ -85,7 +85,6 @@ def restore_structure(system, *, redo=False):
     if history is None or not history.restore(redo):
         return False
     from p4vasp.applet import applets
-    from p4vasp.Selection import selection
     for applet in list(applets()):
         if getattr(applet, 'system', None) is system:
             applet.updateSystem()

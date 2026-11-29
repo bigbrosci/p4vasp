@@ -504,7 +504,7 @@ Top/Side 等视图与缩放围绕模型中心进行。手动旋转后，普通�
 ### 模型库框架
 
 从左侧 **Models** 打开模型库。此页也隐藏 System／Selection，切回编辑面板恢复。顶部横向排列五个标签页，与 Resources 的标签页样式一致：
-**single atom**、**gas phase**、**bulk**、**surface**、**p4vasp data**。点击切换，默认打开 single atom；gas phase 支持本地分子库与SMILES，bulk使用ASE生成体相，surface使用ASE生成金属模板或按输入晶胞切面。
+**single atom**、**gas phase**、**bulk**、**surface**、**adsorption**、**p4vasp data**。点击切换，默认打开 single atom；gas phase 支持本地分子库与SMILES，bulk使用ASE生成体相，surface使用ASE生成金属模板或按输入晶胞切面。
 Models 独立为左侧按钮，Database 菜单只保留 Resources；元素资料表从 Resources 移到 Models，Commit 快捷入口已移除。
 首次打开Models只创建默认单原子页；气相、bulk和元素资料表在首次点击对应标签时创建，之后复用，切换标签保留输入和未保存的元素编辑。气相页再次进入时仍刷新本地XYZ文件列表；首次进入不重复扫描。首次访问各页仍需完成该页自身加载，不代表全部计算在后台执行。
 
@@ -656,12 +656,19 @@ Show、振动预览及使用同一分子样式的气相预览中，H球半径在
 Models → surface顶部用Metal preset、Use bulk result、Open POSCAR / CIF三个按钮选择及读取来源；支持fcc/bcc常用金属面和hcp基面，也可从Bulk结果快照或POSCAR/CIF按(h k l)切面。取消选文件或无Bulk结果保留原来源。
 设置层数、面内超胞、每侧真空和固定底层，Build后预览，Save POSCAR保存POSCAR、参数/层编号JSON及Python/Bash重建脚本。
 Surface 预览、启动结构预览和普通 Show 都用 X 标记具有至少一个 F 的原子。全部 T 的原子保持原有外观。导出F/T按底部几何层生成。自定义指数以输入晶胞为准，不自动换成常规胞；
-复杂终止面和吸附物放置不在本版。参数含义、示例和限制见[ASE表面建模](ase-surface-zh.md)。
+复杂终止面需另行处理。吸附物放置在独立的 adsorption 页。参数含义、示例和限制见[ASE表面建模](ase-surface-zh.md)。
 
 
 Surface新增 **Center／Bottom**：Center几何居中，Bottom将最低原子笛卡尔z移到0.1 Å，
 保持晶胞及总真空不变。可在生成前选择或对已有结果立即切换，预览和POSCAR/JSON同步。
 侧视预览包含完整晶胞；底部0.1 Å是初始留边，不保证优化后绝不越界。参数细节见[表面建模说明](ase-surface-zh.md#5-center与bottom)。
+
+### Adsorption 吸附建模（2026-11-29）
+
+1. 打开 **Models → adsorption**。左上读入吸附物 POSCAR / XYZ，或点击 **Use gas phase**。左下读入基底 POSCAR，或点击 **Use surface result**。
+2. 在右上填写从 0 开始的锚点与位点原子编号。也可将鼠标指向原子并按空格，或 Shift＋左键框选，再点对应的 **Use selection**。单个位点选择一个原子，桥位或空心位可选多个原子并使用其几何中心。选择跨越周期边界的位点时，按预览中的实际坐标判断几何中心。
+3. 填写距离（Å）并点击 **Place species**。程序沿基底 a×b 法线朝 +c 的一侧放置，保持吸附物的空间方向与基底晶胞。多个锚定原子使用几何中心。该距离是两个选定中心之间的法向距离。
+4. 左上、左下和右下预览均可用鼠标旋转／平移／缩放，用方向键移动选中原子、Shift＋方向键旋转，或 Delete 删除。预览获得焦点时，Ctrl+Z／Ctrl+Shift+Z 撤销或重做该预览中的编辑。改变输入或放置参数后，重新点击 **Place species**。右下可将当前结果保存为 POSCAR。输出保留 selective dynamics；放置后需检查原子间距和真空，再进行科学计算。
 
 ### DOS的pymatgen分析（2026-11-22）
 

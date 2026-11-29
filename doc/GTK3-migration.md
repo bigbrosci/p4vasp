@@ -821,6 +821,17 @@ keeps coordinates and selective dynamics aligned and rebuilds contiguous
 species records for POSCAR output. One drop is one structure history entry.
 Run test/testMeasureGtk.py for the GTK drop and POSCAR roundtrip regression.
 
+### Adsorption Models workspace (2026-11-29)
+
+The lazy Models notebook adds Adsorption between Surface and p4vasp data.
+The Glade host remains unchanged. The editable species, substrate, and result
+canvases reuse StructureView with independent selections and undo histories.
+They omit the Show toolbar. The fourth quadrant contains placement controls. POSCAR scaling uses
+the same geometry conversion for rendering and placement. Placement translates
+the selected anchor centroid to the chosen site centroid plus a normal offset
+toward +c. It retains the substrate cell and input selective dynamics flags.
+Run test/testAdsorption.py and test/testAdsorptionGtk.py for geometry and GTK checks.
+
 ### Cairo Show with compatible Control (2026-11-26)
 
 StructureWindowApplet creates gtk3.structure_window.CairoStructureWindow for
