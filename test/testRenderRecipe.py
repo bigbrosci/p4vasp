@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -29,7 +30,7 @@ class RecipeTests(unittest.TestCase):
         self.data = make(self.camera,self.settings,dict(repeat=[2,1,1],hidden=[1]))
 
     def run_command(self, command):
-        env = dict(os.environ,PYTHON='/usr/bin/python3',PYTHONDONTWRITEBYTECODE='1')
+        env = dict(os.environ,PYTHON=sys.executable,PYTHONDONTWRITEBYTECODE='1')
         env.pop('DISPLAY',None); env.pop('WAYLAND_DISPLAY',None)
         return subprocess.run(shlex.split(command),env=env,capture_output=True,text=True,timeout=20)
 
@@ -57,7 +58,7 @@ class RecipeTests(unittest.TestCase):
         save_bundle(paths,self.output,self.base,self.data)
         self.assertTrue(paths[2].read_text().startswith('#!/usr/bin/env bash\n'))
         self.assertTrue(os.access(paths[2],os.X_OK))
-        env = dict(os.environ,PYTHON='/usr/bin/python3',PYTHONDONTWRITEBYTECODE='1')
+        env = dict(os.environ,PYTHON=sys.executable,PYTHONDONTWRITEBYTECODE='1')
         env.pop('DISPLAY',None); env.pop('WAYLAND_DISPLAY',None)
         result = subprocess.run(['bash',str(paths[2]),'--size','160x120'],env=env,
                                 capture_output=True,text=True,timeout=20)

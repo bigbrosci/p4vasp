@@ -22,7 +22,7 @@ No window, display server or ASE is needed. Requires NumPy and pycairo in the la
 | `--view front` | 从 +y 观察，x 向右、z 向上（与 side 相同） / Look from +y, x right, z up (same as side) |
 | `--view side` | 绕 x 轴旋转 −90°，从 +y 观察，x 向右、z 向上 / Rotate −90° about x; look from +y, x right, z up |
 | `--rotate=30x,-20y,10z` | 在预设视图之后，按书写顺序绕固定笛卡尔轴旋转，单位度、右手规则 / Apply right-handed rotations about fixed Cartesian axes in written order after the view preset |
-| `--size 1200x900` | 像素尺寸，默认 1000x1000；每边 32–8192，总计不超过 3200 万像素 / Pixel dimensions and limits |
+| `--size 1200x900` | 像素尺寸，默认 800x800；每边 32–8192，总计不超过 3200 万像素 / Pixel dimensions and limits |
 | `--radius-scale 0.5` | 原子半径倍率，默认 0.5 / Atom radius multiplier |
 | `--no-cell` | 隐藏晶胞边框，仅按原子范围适配画面 / Hide cell and fit atoms |
 | `--transparent` | 透明背景（默认） / Transparent background (default) |
@@ -42,19 +42,19 @@ p4v POSCAR -o sticks.png --model stick --bond-radius 0.08
 p4v POSCAR -o bright.png --model ball-stick --brightness 1.15 --size 1600x1200
 ```
 
-- `--model spheres`：默认球体模式，保留原有大小。Original sphere sizes (default).
+- `--model spheres`：默认球体模式，使用元素表的共价半径。Database covalent-radius spheres (default).
 - `--model ball-stick`：较小球体＋按两端元素着色的键。Smaller spheres with two-color bonds.
 - `--model stick`：棍状模型，原子位置使用与棍等半径的小球连接。Sticks with small spherical joints.
-- `--model space-filling`：使用项目半径表的较大球体；这是视觉填充模式，并非经过校准的范德华半径模型。Larger project-radius spheres, not a calibrated van der Waals model.
+- `--model space-filling`：按共价半径放大的球体。Enlarged covalent-radius spheres.
 - `--radius-scale`：所有球体模式的大小倍率；stick 模式由 `--bond-radius` 控制。Sphere size multiplier; stick joints follow bond radius.
 - `--bond-radius`：键半径，默认 0.10 Å。Bond radius in angstroms.
 - `--bond-factor`：成键距离上限为共价半径之和乘此倍率，默认 1.15；仅是显示启发式。Distance cutoff multiplier (default 1.15), a visualization heuristic.
 - `--brightness`：亮度倍率，默认 1.0；提高会逐渐截断高亮颜色。Brightness multiplier; high values clip colors.
 - `--quality 1|2|3|4`：超采样倍率，默认 2；改善球体与键边缘。工作图最多 6400 万像素，超限会提示降低质量或尺寸。Supersampling factor, default 2, limited to 64 million working pixels.
 
-默认 studio 导出采用逐像素球面光照、表面深度测试、柔和高光和超采样抗锯齿，保持透明背景。元素属性使用 `data/atomtypes.xml` 的颜色、半径和共价半径；未知元素显示为灰色，不自动成键。
+默认 studio 导出采用逐像素球面光照、表面深度测试、柔和高光和超采样抗锯齿，保持透明背景。元素颜色与共价半径优先读取项目元素库。缺少共价半径时使用显示半径；未知元素显示为灰色，不自动成键。
 
-The default studio renderer computes per-pixel surface lighting and depth, with soft highlights and supersampling. Transparency remains the default. Colors and radii come from the project table; unknown elements are gray and do not acquire automatic bonds.
+The default studio renderer computes per-pixel surface lighting and depth, with soft highlights and supersampling. Transparency remains the default. Colors and covalent radii come from the project table. Elements without a covalent radius use the display radius. Unknown elements are gray and do not acquire automatic bonds.
 
 仅连接输入文件内的原子，不自动复制周期镜像或跨晶胞连键，不显示标签。studio 对球体和圆头键逐像素求交并选择最近表面；不是 OpenGL 窗口截图。成键搜索为两两比较，超大结构可能较慢。交互模型窗口仍使用轻量原生渲染。
 

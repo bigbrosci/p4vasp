@@ -8,6 +8,7 @@ import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from p4vasp.render_recipe import DEFAULT_SIZE
 
 
 def rotations(text):
@@ -124,7 +125,7 @@ def camera_visible(point, camera):
     return -30 < point[2] < 10 if camera.get('perspective') else -30 < point[2] < 30
 
 
-def render(source, output, *, view='top', turns=(), size=(1000, 1000),
+def render(source, output, *, view='top', turns=(), size=DEFAULT_SIZE,
            radius_scale=.5, cell=True, transparent=True, force=True,
            model="spheres", brightness=1.0, bond_radius=.10, bond_factor=1.15, quality=2, material="matte", scene=None, camera=None,
            renderer="studio", cancelled=None):
@@ -146,7 +147,7 @@ def render(source, output, *, view='top', turns=(), size=(1000, 1000),
     for pos, element in zip(positions, elements):
         radius, color, cov = styles.get(element, (.7, (.6, .6, .6), 0))
         covalent.append(cov)
-        radius *= radius_scale
+        radius = (cov if cov > 0 else radius) * radius_scale
         if model == "ball-stick": radius *= .45
         if model == "stick": radius = bond_radius
         if model == "space-filling": radius *= 2
@@ -283,7 +284,7 @@ def main(argv=None):
     parser.add_argument('--preset', help='saved GUI camera/render preset JSON; explicit image options override it')
     parser.add_argument('--view', choices=('top', 'front', 'side'), help='top: look from +z; front: +y; side: +y (rotate -90 degrees about x, z up)')
     parser.add_argument('--rotate', '--rotation', type=rotations, help='right-handed rotations in order, degrees, e.g. 30x,-20y,10z; use --rotate=-30x for negative first angles')
-    parser.add_argument('--size', type=image_size, help='WIDTHxHEIGHT (default 1000x1000)')
+    parser.add_argument('--size', type=image_size, help='WIDTHxHEIGHT (default %dx%d)' % DEFAULT_SIZE)
     parser.add_argument('--radius-scale', type=positive)
     parser.add_argument('--model', choices=('spheres', 'ball-stick', 'stick', 'space-filling'))
     parser.add_argument('--renderer', choices=('studio', 'fast'),

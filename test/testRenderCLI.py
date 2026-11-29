@@ -2,10 +2,11 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 import cairo
-from p4vasp.render_cli import load_structure, rotations, transform, bond_pairs
+from p4vasp.render_cli import atom_styles, load_structure, render, rotations, transform, bond_pairs
 
 ROOT = Path(__file__).resolve().parents[1]
 POSCAR = 'Water\n1\n6 0 0\n0 6 0\n0 0 6\nO H\n1 2\nCartesian\n3 3 3\n3.76 3.59 3\n2.24 3.59 3\n'
@@ -21,7 +22,7 @@ class RenderTests(unittest.TestCase):
         self.output = self.folder / 'output image.png'
 
     def run_cli(self, *args, success=True):
-        env = dict(os.environ, PYTHON='/usr/bin/python3', PYTHONDONTWRITEBYTECODE='1')
+        env = dict(os.environ, PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1')
         env.pop('DISPLAY', None)
         env.pop('WAYLAND_DISPLAY', None)
         result = subprocess.run(['bash', str(ROOT/'p4v.sh'), str(self.source), '-o', str(self.output), *args],
@@ -40,6 +41,24 @@ class RenderTests(unittest.TestCase):
         self.run_cli('--white-background')
         surface = cairo.ImageSurface.create_from_png(str(self.output))
         self.assertEqual(bytes(surface.get_data()[:4]), b'\xff'*4)
+        self.assertEqual((surface.get_width(), surface.get_height()), (800, 800))
+
+    def test_hydrogen_and_copper_use_database_covalent_radii(self):
+        basis = [(8,0,0),(0,8,0),(0,0,8)]
+        scene = (basis, [(1,2,0),(6,2,0)], ['H','Cu'])
+        styles = atom_styles()
+        expected_ratio = styles['H'][2]/styles['Cu'][2]
+        self.assertLess(expected_ratio, 1)
+        for renderer in ('studio','fast'):
+            with self.subTest(renderer=renderer):
+                render(None, self.output, scene=scene, cell=False, renderer=renderer, size=(640,320))
+                surface = cairo.ImageSurface.create_from_png(str(self.output))
+                pixels = memoryview(surface.get_data())
+                alpha = 3 if sys.byteorder=='little' else 0
+                start = 160*surface.get_stride()+alpha
+                spans = [sum(value>127 for value in pixels[start+4*left:start+4*right:4])
+                         for left,right in ((0,320),(320,640))]
+                self.assertAlmostEqual(spans[0]/spans[1], expected_ratio, delta=.04)
 
     def test_transparent_rotated_view(self):
         self.run_cli('--transparent', '--view', 'side', '--rotate=-30x,20z', '--no-cell')
@@ -125,7 +144,7 @@ sys.meta_path.insert(0, BlockUI())
 sys.argv = ['p4v.py', sys.argv[1], '-o', sys.argv[2]]
 runpy.run_path('p4v.py', run_name='__main__')
 '''
-        result = subprocess.run(['/usr/bin/python3', '-c', code, str(self.source), str(self.output)],
+        result = subprocess.run([sys.executable, '-c', code, str(self.source), str(self.output)],
                                 cwd=ROOT, capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
 

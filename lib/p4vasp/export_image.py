@@ -3,6 +3,7 @@ import itertools
 import tempfile
 from pathlib import Path
 from threading import Event, Thread
+from p4vasp.render_recipe import DEFAULT_SIZE
 
 
 def snapshot(window, with_recipe=False):
@@ -72,7 +73,7 @@ class ExportImageDialog:
         self.material = Gtk.ComboBoxText()
         for value in ('matte', 'classic', 'glossy'): self.material.append_text(value)
         self.material.set_active(0)
-        self.width = Gtk.SpinButton.new_with_range(64, 4096, 100); self.width.set_value(1600)
+        self.width = Gtk.SpinButton.new_with_range(64, 4096, 100); self.width.set_value(DEFAULT_SIZE[0])
         self.quality = Gtk.SpinButton.new_with_range(1, 4, 1); self.quality.set_value(2)
         self.brightness = Gtk.SpinButton.new_with_range(.1, 2, .05)
         self.brightness.set_digits(2); self.brightness.set_value(1)

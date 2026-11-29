@@ -9,7 +9,8 @@ import sys
 import tempfile
 
 SCHEMA = 'p4vasp-image-view'
-DEFAULTS = dict(view='top', turns=(), size=(1000,1000), radius_scale=.5, cell=True,
+DEFAULT_SIZE = (800, 800)
+DEFAULTS = dict(view='top', turns=(), size=DEFAULT_SIZE, radius_scale=.5, cell=True,
                 transparent=True, force=True, model='spheres', brightness=1., bond_radius=.10,
                 bond_factor=1.15, quality=2, material='matte', renderer='studio')
 SETTINGS = set(DEFAULTS)-{'view','turns','force'}

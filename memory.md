@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构图片导出默认 800 px 与共价半径（2026-11-29）
+
+- PNG 对话框默认宽度 800 px，高度随视口比例；CLI 无尺寸参数时为 800×800。导出球体优先使用元素库共价半径（H 0.32 Å、Cu 1.17 Å），缺失时回退显示半径；棍状模型连接点仍随键半径。原先读取的显示半径将 H 2.0 Å 与 Cu 0.72 Å 用作球体，造成反差。预设尺寸字段仍可覆盖默认值。
+- macOS arm64 实际 GTK 保存 800×640 及命令逐字节重放通过。H/Cu 直径比例在 studio 和 fast 通过，已查看 /tmp/p4vasp-export-h-cu-800.png。15 CLI、6 Studio、7 预设、9 元素、10 GTK、59 基础及语法/diff 通过。测试子进程使用当前解释器；未重建 Windows。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## 结构图标工具栏自动换行（2026-11-29）
 
 - 共用视图工具栏按模型区实际宽度和图标请求宽度在 1／2 行间切换。GTK idle 回调在布局后移动同一批按钮，保留顺序和事件；特别窄时保留溢出菜单。macOS arm64 实际窗口 1060→720→1060 通过，已检查两种截图，独立 Show、10 GTK、59 基础、语法/diff 通过。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
