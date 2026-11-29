@@ -196,6 +196,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                         amenu.set_history(I)
                     I+=1
     def applet_activated(self,rep,a):
+        if getattr(self,'model_owner',None) and a is not self.model_owner:
+            return
         if         isinstance(a,p4vasp.applet.StructureWindowApplet.StructureWindowApplet):
             self.pin_status=a.pin_status
             self.updatePinStatusImage()
@@ -310,6 +312,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         self.swin()
 
     def getSWinApplet(self):
+        if getattr(self,'model_owner',None):
+            return self.model_owner
         return applets().getActive([p4vasp.applet.StructureWindowApplet.StructureWindowApplet,
                                     p4vasp.applet.STMWindowApplet.STMWindowApplet])
 

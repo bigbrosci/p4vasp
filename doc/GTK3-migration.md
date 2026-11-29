@@ -898,3 +898,14 @@ resetting the camera or frame. The table uses the physical positions and cell
 of the displayed structure, including POSCAR scaling. Measurement rows retain
 their one-based indices and periodic offsets. Back to model restores the
 startup viewer and selection.
+
+### Toolbar model workspace (2026-11-29)
+
+The toolbar's Show, Control and Build actions share a main-window
+`CairoStructureWindow` canvas. Show fills the content area and carries the
+Measure camera and frame back into the model. Control and Build reuse the
+`swincontrol.glade` and `builder.glade` panels respectively on the right of a
+draggable divider. Build displays and edits the initial structure. Its table
+shares selection with the model and keeps the selection during table refresh.
+`Structure → Window` remains the explicit separate model window. The specialized
+OpenGL volume and perspective controls still use their dedicated renderer.

@@ -173,18 +173,13 @@ def prepare_gui_check(args):
             owner=next(a for a in applets() if isinstance(a,StructureWindowApplet))
             assert isinstance(owner.swin,CairoStructureWindow) and owner.swin._legacy is None
             assert owner.swin.view.data['symbols']==['H']
+            assert owner is frame.model_owner and frame.embedded_applet is owner
+            assert owner.swin.widget.get_toplevel() is window
             import cairo
             widget=owner.swin.widget
             surface=cairo.ImageSurface(cairo.FORMAT_ARGB32,widget.get_allocated_width(),widget.get_allocated_height())
             widget.draw(cairo.Context(surface));surface.write_to_png(str(out/'cairo-show.png'))
-            owner.swin.widget.close()
-            for _ in range(15):
-                for _ in range(20):
-                    if not Gtk.events_pending():break
-                    Gtk.main_iteration_do(False)
-                time.sleep(.02)
-            assert owner.swin is None
-            result['checks']=['embedded startup structure','Cairo Show opens without native render window','Cairo Show closes without exiting main application']
+            result['checks']=['embedded startup structure','toolbar Show displays Cairo model in the main window']
             result.update(ok=True, width=w, height=h)
             status = 0
         except BaseException:

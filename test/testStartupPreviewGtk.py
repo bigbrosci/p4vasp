@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as name:
     surface=cairo.ImageSurface(cairo.FORMAT_ARGB32,win.get_allocated_width(),win.get_allocated_height())
     win.draw(cairo.Context(surface));surface.write_to_png('/tmp/p4vasp-startup-preview.png')
     # Show's actual toolbar action opens the native window and replaces preview.
-    frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked');pump()
+    frame.getMenuItem(['Structure','Window']).activate();pump()
     assert isinstance(frame.embedded_applet,StructureWindowControlApplet)
     assert preview.panel is None
     natives=[a for a in applets() if isinstance(a,StructureWindowApplet)]
@@ -62,13 +62,13 @@ with tempfile.TemporaryDirectory() as name:
     # Explicit Info remains available and Show does not replace another panel.
     ns['startApplet'](None,'p4vasp.applet.InfoApplet.InfoApplet',frame);pump()
     assert isinstance(frame.embedded_applet,InfoApplet)
-    frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked');pump()
+    frame.getMenuItem(['Structure','Window']).activate();pump()
     assert isinstance(frame.embedded_applet,InfoApplet)
     # Recreate the startup panel, then activate Control directly.
     natives[0].destroyApplet();pump()
     ns['startApplet'](None,'p4vasp.applet.StructurePreviewApplet.StructurePreviewApplet',frame);pump()
     preview=frame.embedded_applet
-    frame.xml.get_widget('astart p4vasp.applet.StructureWindowControlApplet.StructureWindowControlApplet').emit('clicked');pump()
+    frame.getMenuItem(['Structure','Control']).activate();pump()
     assert isinstance(frame.embedded_applet,StructureWindowControlApplet) and preview.panel is None
     assert len([a for a in applets() if isinstance(a,StructureWindowApplet)])==1
     # Empty sessions and later Open/system activation update the preview safely.

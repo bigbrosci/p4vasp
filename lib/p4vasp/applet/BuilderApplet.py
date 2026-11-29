@@ -136,7 +136,7 @@ class StructureTreeModel(gtk.GenericTreeModel):
 #    def update_all(self,l1,l2):
 #      self.foreach(self.update_all_cb,(l1,l2))
 
-class BuilderApplet(Applet):#p4vasp.Selection.SelectionListener
+class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Edit","Builder"]
     def __init__(self):
         Applet.__init__(self)
@@ -169,7 +169,7 @@ class BuilderApplet(Applet):#p4vasp.Selection.SelectionListener
                 for i in range(3):
                     for j in range(3):
                         self.xml.get_widget("a%d%d"%(i+1,j+1)).set_text(str(s.basis[i][j]))
-                self.treeview.set_model(StructureTreeModel(self))
+                self.updateTableModel()
                 self.treeview.show_all()
 #       self.model.setStructure(s)
             else:
@@ -179,13 +179,33 @@ class BuilderApplet(Applet):#p4vasp.Selection.SelectionListener
                 for i in range(3):
                     for j in range(3):
                         self.xml.get_widget("a%d%d"%(i+1,j+1)).set_text("")
-                self.treeview.set_model(StructureTreeModel(self))
+                self.updateTableModel()
                 self.treeview.show_all()
 #       self.model.setStructure(s)
             else:
                 self.textview.get_buffer().set_text("")
 #    systemlist().notifySystemChanged()
         self.no_coord_upd=0
+
+    def updateTableModel(self):
+        model=StructureTreeModel(self)
+        if not getattr(self,'model_owner',None) or not hasattr(self,'selection_handler'):
+            self.treeview.set_model(model)
+            return
+        with self.treeselect.handler_block(self.selection_handler):
+            self.treeview.set_model(model)
+        self.notifyAtomSelection(p4vasp.Selection.selection(),self)
+
+    def notifyAtomSelection(self,sel,origin):
+        if not getattr(self,'model_owner',None) or not hasattr(self,'selection_handler') or self.panel is None:
+            return
+        model=self.treeview.get_model()
+        with self.treeselect.handler_block(self.selection_handler):
+            self.treeselect.unselect_all()
+            if model is not None:
+                for index in set(sel.getAtoms()):
+                    if 0<=index<model.iter_n_children(None):
+                        self.treeselect.select_path(gtk.Gtk.TreePath.new_from_indices([index]))
 
 
     def getCurrentStructure(self):
@@ -235,7 +255,8 @@ class BuilderApplet(Applet):#p4vasp.Selection.SelectionListener
 #    self.textview.set_style(style)
         self.treeselect=self.treeview.get_selection()
         self.treeselect.set_mode(gtk.SELECTION_MULTIPLE)
-        self.treeselect.connect("changed",self.treeselect_h)
+        self.selection_handler=self.treeselect.connect("changed",self.treeselect_h)
+        self.notifyAtomSelection(p4vasp.Selection.selection(),self)
 
     def treeselect_h(self,ts):
         self.noselflag=1

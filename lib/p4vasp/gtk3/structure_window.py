@@ -84,10 +84,17 @@ class WindowHandle:
     @property
     def this(self):
         return self.owner._legacy.win.this if self.owner._legacy_visible else None
+    def toplevel(self):
+        widget=self.owner.widget.get_toplevel()
+        return widget if isinstance(widget,Gtk.Window) else None
     @property
-    def x(self):return self.owner.widget.get_position()[0]
+    def x(self):
+        window=self.toplevel()
+        return window.get_position()[0] if window else 0
     @property
-    def y(self):return self.owner.widget.get_position()[1]
+    def y(self):
+        window=self.toplevel()
+        return window.get_position()[1] if window else 0
     @property
     def w(self):return self.owner.view.get_allocated_width()
     @property
@@ -95,7 +102,9 @@ class WindowHandle:
     def redraw(self):self.owner.redraw()
     def hide(self):self.owner.hide()
     def show(self):self.owner.show()
-    def resize(self,x,y,w,h):self.owner.widget.resize(w,h)
+    def resize(self,x,y,w,h):
+        window=self.toplevel()
+        if window:window.resize(w,h)
     def saveScreenshot(self,path):
         view=self.owner.view;w,h=max(1,self.w),max(1,self.h)
         surface=cairo.ImageSurface(cairo.FORMAT_ARGB32,w,h);view.draw(cairo.Context(surface));surface.flush()
@@ -107,7 +116,7 @@ class WindowHandle:
 
 
 class CairoStructureWindow:
-    def __init__(self,owner,x=0,y=0,w=500,h=400,title='p4vasp Structure',atomtypes=None):
+    def __init__(self,owner,x=0,y=0,w=500,h=400,title='p4vasp Structure',atomtypes=None,*,embedded=False):
         self.owner=owner;self.atomtypes=atomtypes;self.structure=None;self.visible=True
         self._legacy=None;self._legacy_visible=False;self._perspective=False
         self._needs_initial_fit=True;self._radius_factor=RADIUS_FACTOR;self.multiple=(1,1,1)
@@ -115,11 +124,17 @@ class CairoStructureWindow:
         self.chgcar=None;self.dsx=self.dsy=self.dsz=2;self._arrows=None;self._arrow_scale=1.
         self.structure_drawer=Drawer(self);self.navigator=Navigator(self)
         self.arrows_drawer=SimpleNamespace(red=.5,green=1.,blue=.5,arrow_radius=.1,arrowhead_radius=.2,arrowhead_length=.2)
-        self.controller=ShowController(self);self.widget=Gtk.Window(title=title)
-        self.widget.set_default_size(w,h);self.widget.add(self.controller.createPanel())
+        self.embedded=embedded
+        self.controller=ShowController(self)
+        panel=self.controller.createPanel()
+        if embedded:
+            self.widget=panel
+        else:
+            self.widget=Gtk.Window(title=title)
+            self.widget.set_default_size(w,h);self.widget.add(panel)
+            self.widget.connect('delete-event',self.closed)
+            self.widget.connect('focus-in-event',self.activated)
         self.view=self.controller.view;self.view.repeat_limit=10;self.view.centered_images=True;self.view.wrap_positions=False;self.win=WindowHandle(self)
-        self.widget.connect('delete-event',self.closed)
-        self.widget.connect('focus-in-event',self.activated)
         self.view.connect_after('draw',self.draw_arrows)
         self.widget.show_all()
     def activated(self,*_):
@@ -138,7 +153,9 @@ class CairoStructureWindow:
     def show(self):
         self.visible=True
         if self._legacy_visible:self._legacy.show()
-        else:self.widget.show_all();self.widget.present()
+        else:
+            self.widget.show_all()
+            if not self.embedded:self.widget.present()
     def hide(self):
         self.widget.hide();self.visible=False
         if self._legacy:self._legacy.hide()

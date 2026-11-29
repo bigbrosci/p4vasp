@@ -65,6 +65,7 @@ class StructureWindowApplet(Applet,p4vasp.Selection.SelectionListener):
     def __init__(self):
         Applet.__init__(self)
         self.swin=None
+        self.hosted=False
         self.radius_factor=1.0
         self.index=0
         self.sequencetype=self.INITIAL_SEQUENCE
@@ -116,7 +117,7 @@ class StructureWindowApplet(Applet,p4vasp.Selection.SelectionListener):
             else:
                 yy=0
             from p4vasp.gtk3.structure_window import CairoStructureWindow
-            self.swin=CairoStructureWindow(self,x=xx,y=yy,w=500,h=400,title="p4vasp Structure",atomtypes=covalent_atomtypes())
+            self.swin=CairoStructureWindow(self,x=xx,y=yy,w=500,h=400,title="p4vasp Structure",atomtypes=covalent_atomtypes(),embedded=self.hosted)
             self._cairo_window=self.swin
             self.swin.setRadiusFactor(0.5*self.radius_factor)
             self.swin.structure_drawer.setBondFactor(BOND_FACTOR)

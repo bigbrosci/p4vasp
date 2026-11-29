@@ -152,6 +152,12 @@ class FrameMessageDriver(p4vasp.message.MessageDriver):
         self.logfile.close()
 
 class Frame(SystemListListener):
+    MODEL_ACTIONS = {
+        'p4vasp.applet.StructureWindowApplet.StructureWindowApplet': 'show',
+        'p4vasp.applet.StructureWindowControlApplet.StructureWindowControlApplet': 'control',
+        'p4vasp.applet.BuilderApplet.BuilderApplet': 'build',
+    }
+
     def __init__(self):
         import os
         sep=os.sep
@@ -161,6 +167,7 @@ class Frame(SystemListListener):
         self.xml=None
         self.applet_box=None
         self.embedded_applet=None
+        self.model_owner=None
         self.menubar=None
         self.root_widget=None
         self.systemitems=[]
@@ -645,7 +652,8 @@ class Frame(SystemListListener):
                     x.connect(
                         "clicked",
                         lambda widget, name=applet_name, frame=self:
-                            startApplet(widget, name, frame),
+                            frame.openModelAction(widget,name) if name in frame.MODEL_ACTIONS
+                            else startApplet(widget,name,frame),
                     )
 
     def clearEmbeddedAppletBox(self,keep=None):
@@ -661,9 +669,9 @@ class Frame(SystemListListener):
                     pass
 
     def packEmbeddedAppletPanel(self,panel):
-        self.clearEmbeddedAppletBox(panel)
         parent=panel.get_parent()
         if parent is self.applet_box:
+            self.clearEmbeddedAppletBox(panel)
             return
         if parent is not None:
             if hasattr(parent, "get_children") and panel in parent.get_children():
@@ -671,7 +679,80 @@ class Frame(SystemListListener):
                     parent.remove(panel)
                 except ValueError:
                     pass
+        self.clearEmbeddedAppletBox(panel)
         self.applet_box.pack_start(panel,True,True,0)
+
+    def openModelAction(self,widget,name):
+        from p4vasp.applet.MeasureApplet import MeasureApplet
+        from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
+
+        action=self.MODEL_ACTIONS[name]
+        previous=self.embedded_applet
+        measure=previous if isinstance(previous,MeasureApplet) else None
+        previous_view=None
+        if measure:
+            previous_view=measure.model_view
+        elif getattr(previous,'startup_preview',False):
+            previous_view=previous.view
+        if self.model_owner is None or self.model_owner.swin is None:
+            self.model_owner=StructureWindowApplet()
+            self.model_owner.hosted=True
+        owner=self.model_owner
+        applets().activate(owner)
+        viewer=owner._cairo_window
+        if viewer._legacy_visible:
+            viewer.return_to_cairo()
+        if action=='build':
+            if owner.sequencetype!=owner.INITIAL_SEQUENCE:
+                owner.setSequenceType(owner.INITIAL_SEQUENCE)
+        elif measure and measure.step is not None:
+            if measure.step<0:
+                owner.setSequenceType(owner.INITIAL_SEQUENCE if measure.step==-1 else owner.FINAL_SEQUENCE)
+            else:
+                owner.sequencetype=owner.UNDEFINED_SEQUENCE
+                owner.setIndex(measure.step)
+        if previous_view is not None and previous_view.data and viewer.view.data:
+            viewer.view.rotation=previous_view.rotation
+            viewer.view.zoom=previous_view.zoom
+            viewer.view.pan=previous_view.pan
+            viewer.redraw()
+        if action=='show':
+            self.root_window.set_focus(None)
+            model=viewer.widget
+            parent=model.get_parent()
+            if parent is not None and parent is not self.applet_box:
+                parent.remove(model)
+            if previous is not None and previous is not owner:
+                previous.destroyApplet()
+            self.packEmbeddedAppletPanel(model)
+            viewer.show()
+            self.embedded_applet=owner
+            self.updateContextControls()
+        else:
+            startApplet(widget,name,self,model_owner=owner)
+
+    def packAppletPanel(self,applet):
+        owner=getattr(applet,'model_owner',None)
+        if owner is None:
+            self.packEmbeddedAppletPanel(applet.panel)
+            return
+        Gtk=gtk.Gtk
+        viewer=owner._cairo_window
+        model=viewer.widget
+        for child in (model,applet.panel):
+            if child.get_parent() is not None:
+                child.get_parent().remove(child)
+        split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL,wide_handle=True)
+        scroll=Gtk.ScrolledWindow(min_content_width=240)
+        scroll.set_overlay_scrolling(False)
+        scroll.add(applet.panel)
+        split.pack1(model,resize=True,shrink=False)
+        split.pack2(scroll,resize=True,shrink=False)
+        split.set_position(max(250,int(self.applet_box.get_allocated_width()*.4)))
+        self.packEmbeddedAppletPanel(split)
+        scroll.show()
+        split.show()
+        if not viewer._legacy_visible:viewer.show()
 
     def updateContextControls(self):
         controls = self.xml.get_widget('table1')
@@ -681,6 +762,14 @@ class Frame(SystemListListener):
             controls.set_visible(visible)
 
     def showApplet(self,applet):
+        if applet is self.model_owner:
+            if not applet.applet_ready:
+                applet.initUI()
+                applet.applet_ready=1
+                applet.setSystem(getCurrentSystemPM())
+            return
+        if applet.showmode in [applet.EMBEDDED_MODE,applet.EMBEDDED_ONLY_MODE] and self.embedded_applet is self.model_owner:
+            self.embedded_applet=None
         if not applet.applet_ready:
             if applet.showmode in [applet.EMBEDDED_MODE,applet.EMBEDDED_ONLY_MODE]:
                 if self.embedded_applet is not None:
@@ -691,7 +780,7 @@ class Frame(SystemListListener):
                 if panel is None:
                     msg().confirm_error("Can not start applet %s"%applet.name)
                     return None
-                self.packEmbeddedAppletPanel(panel)
+                self.packAppletPanel(applet)
                 panel.show()
 #       panel.realize()
         #      page=self.notebook.page_num(panel)
@@ -721,7 +810,7 @@ class Frame(SystemListListener):
             if applet.showmode in [applet.EMBEDDED_MODE,applet.EMBEDDED_ONLY_MODE] and applet.panel is not None:
                 if self.embedded_applet is not None and id(self.embedded_applet) != id(applet):
                     self.embedded_applet.destroyApplet()
-                self.packEmbeddedAppletPanel(applet.panel)
+                self.packAppletPanel(applet)
                 self.applet_box.show_all()
                 self.embedded_applet=applet
             applet.show()
@@ -825,7 +914,10 @@ def idle_func():
                 if w.this is not None:
                     try:
                         x=list(filter(lambda x,s=w.this:x.getWindowPtr()==s,applets()))[0]
-                        x.destroyApplet()
+                        if getattr(x,'hosted',False):
+                            x._cairo_window.return_to_cairo()
+                        else:
+                            x.destroyApplet()
                     except:
                         msg().exception()
         elif c.type == cp4vasp.BE_WIN_ACTIVATE:
@@ -845,18 +937,24 @@ def idle_func():
         vbequeue.pop()
     return True
 
-def startApplet(widget,applet,frame):
+def startApplet(widget,applet,frame,model_owner=None):
 #  print "start",applet
 #  a=appletfactory().create(applet)
 #  frame.showApplet(a)
 #  applets().getActive(applet)
     try:
         a=applets().findActive(applet)
+        if a is not None and a is frame.model_owner:
+            from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
+            a=next((candidate for candidate in applets()
+                    if isinstance(candidate,StructureWindowApplet) and not candidate.hosted),None)
         was_active=a is not None
         if a is None:
             a=applets().factory.create(applet)
         if a is None:
             raise RuntimeError("Applet is not registered: %s"%applet)
+        if model_owner is not None:
+            a.model_owner=model_owner
         applets().activate(a)
         # New applets are shown by the repository append notification.
         # Existing applets need an explicit show to switch back to them.

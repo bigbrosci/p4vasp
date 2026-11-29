@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert frame is not None and frame.embedded_applet is not None, 'startup preview did not open'
     initial=frame.embedded_applet
     expected=initial.view.data.copy();expected_radii=initial.view.ball_radii[:]
-    frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked');pump()
+    frame.getMenuItem(['Structure','Window']).activate();pump()
     from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
     owner=next(a for a in applets() if isinstance(a,StructureWindowApplet))
     window=owner.swin;control=frame.embedded_applet
@@ -126,7 +126,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert control.play_flag
     window.widget.close();pump();assert owner.swin is None and owner not in applets()
     assert not control.play_flag
-    frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked');pump()
+    frame.getMenuItem(['Structure','Window']).activate();pump()
     assert any(isinstance(a,StructureWindowApplet) and isinstance(a.swin,CairoStructureWindow) for a in applets())
     print('PASS Cairo Show/common appearance, Control/nav/repeat/radius/hide/cell/arrows, screenshot/snapshot, editing, perspective return and close/reopen',flush=True)
 os._exit(0)

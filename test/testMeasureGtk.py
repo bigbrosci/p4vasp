@@ -9,7 +9,9 @@ import cairo
 from p4vasp import scheduler
 from p4vasp.applet import getAppletFrame
 from p4vasp.applet.MeasureApplet import MeasureApplet
+from p4vasp.applet.BuilderApplet import BuilderApplet
 from p4vasp.applet.StructurePreviewApplet import StructurePreviewApplet
+from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
 from p4vasp.gtk3 import Gdk, Gtk
 from p4vasp.Selection import selection
 
@@ -20,7 +22,8 @@ FIXTURE = ('Cu chain\n2\n8 0 0\n0 8 0\n0 0 8\nCu\n4\nCartesian\n'
 def pump(until=lambda: True):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
-        next(scheduler())
+        for _ in range(8):
+            next(scheduler())
         for _ in range(25):
             if not Gtk.events_pending():
                 break
@@ -92,5 +95,51 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     pump(lambda: isinstance(frame.embedded_applet, StructurePreviewApplet))
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
-    print('PASS: CONTCAR selection, in-window model and tables, live distance/angles, frame selection, and return to model',flush=True)
+
+    def click(applet):
+        frame.xml.get_widget('astart p4vasp.applet.'+applet+'.'+applet).emit('clicked')
+        pump()
+
+    frame.getMenuItem(['Structure','Measure']).activate()
+    pump(lambda: isinstance(frame.embedded_applet, MeasureApplet))
+    measure=frame.embedded_applet
+    measure.model_view.zoom=1.35
+    rotation=measure.model_view.rotation
+    click('StructureWindowApplet')
+    owner=frame.model_owner
+    viewer=owner.swin
+    assert frame.embedded_applet is owner and viewer._legacy is None
+    assert viewer.widget.get_parent() is frame.applet_box and viewer.view.get_mapped()
+    assert viewer.view.rotation==rotation and viewer.view.zoom==1.35
+    assert selection().getAtoms()==[0,1,2,3]
+    for applet_class in (StructureWindowControlApplet,BuilderApplet):
+        click(applet_class.__name__)
+        sidebar=frame.embedded_applet
+        assert isinstance(sidebar,applet_class)
+        assert viewer.view.get_toplevel() is sidebar.panel.get_toplevel() is window
+        assert viewer.view.get_mapped() and sidebar.panel.get_mapped()
+        left,_=viewer.view.translate_coordinates(window,0,0)
+        right,_=sidebar.panel.translate_coordinates(window,0,0)
+        assert left < right and viewer.view.get_allocated_width()>200
+        assert not [widget for widget in Gtk.Window.list_toplevels()
+                    if widget is not window and widget.get_visible()]
+        if isinstance(sidebar,StructureWindowControlApplet):
+            sidebar.on_top_button_clicked_handler(None)
+            assert viewer.view.rotation!=rotation
+            rotation=viewer.view.rotation
+        else:
+            structure=owner.system.INITIAL_STRUCTURE
+            sidebar.edited_h(None,'0','2.5',sidebar.model,0)
+            assert structure[0][0]==2.5 and viewer.view.data['positions'][0][0]==5.
+            assert selection().getAtoms()==[0,1,2,3]
+            assert sidebar.treeselect.count_selected_rows()==4
+        window.check_resize()
+        image=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.get_allocated_width(),window.get_allocated_height())
+        window.draw(cairo.Context(image))
+        image.write_to_png('/tmp/p4vasp-workspace-'+applet_class.__name__+'.png')
+    click('StructureWindowApplet')
+    assert frame.embedded_applet is owner and viewer.widget.get_parent() is frame.applet_box
+    assert viewer.view.rotation==rotation
+    assert path.read_text() == FIXTURE
+    print('PASS: CONTCAR Measure, in-window Show/Control/Build, shared selection and camera, and live Build edit',flush=True)
 os._exit(0)

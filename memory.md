@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 工具栏 Show／Control／Build 共用主窗口结构（2026-11-29）
+
+- Show 在主窗口全宽显示，带回 Measure 的帧、相机和选择；Control／Build 用可调分栏保留左侧模型、右侧原面板。Build 使用初始结构，模型与编辑/表选择同步。保留显式 Structure → Window 和专用透视/体数据后端。
+- macOS arm64 实际 CONTCAR Measure → Show → Control → Build → Show 测试通过，核对无额外 GTK 几何窗口、两个分栏、Control 旋转、Build 坐标编辑/选择、未写输入文件，查看了 `/tmp/p4vasp-workspace-*.png` 中两张分栏图。Show 独立窗口/原生切换、启动编辑、XDATCAR、34 applet、10 GTK、58 基础、语法/diff 通过。Windows 诊断适配工具栏 Show，未打包或验收 Windows/Linux。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## Structure → Measure 同窗分栏（2026-11-29）
 
 - `MeasureApplet` 与 `measure.glade` 在主窗口用 GtkPaned 分栏：左侧可交互只读结构预览，右侧 Z-matrix/两两距离。保留进入前的选择，选原子即时更新；帧选择同步两边，测量使用模型的实际缩放坐标与晶胞。Back to model 保留选择返回结构。表格保留 1 基行号和周期偏移。
