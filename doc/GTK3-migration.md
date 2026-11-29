@@ -829,7 +829,9 @@ canvases reuse StructureView with independent selections and undo histories.
 They omit the Show toolbar. The fourth quadrant contains placement controls. POSCAR scaling uses
 the same geometry conversion for rendering and placement. Placement translates
 the selected anchor centroid to the chosen site centroid plus a normal offset
-toward +c. It retains the substrate cell and input selective dynamics flags.
+toward +c. The site label follows the number of distinct valid substrate indices.
+One defines top, two bridge, three threefold hollow, and four fourfold hollow.
+Placement retains the substrate cell and input selective dynamics flags.
 Run test/testAdsorption.py and test/testAdsorptionGtk.py for geometry and GTK checks.
 
 ### Cairo Show with compatible Control (2026-11-26)

@@ -71,6 +71,12 @@ with tempfile.TemporaryDirectory() as directory:
         page.capture(None, panel, field)
     assert selection().getAtoms() == [9]
     assert page.species.view.selected.getAtoms() == page.substrate.view.selected.getAtoms() == [0]
+    assert page.site_label.get_text() == 'Top site'
+    page.site.set_text('0, 1')
+    assert page.site_label.get_text() == 'Bridge site'
+    page.build_button.clicked()
+    assert page.result.structure is not None
+    page.site.set_text('0')
     page.build_button.clicked()
     assert page.save_button.get_sensitive(), page.status.get_text()
     combined = page.result.structure

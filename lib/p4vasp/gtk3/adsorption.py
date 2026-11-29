@@ -5,7 +5,7 @@ import re
 
 from gi.repository import Pango
 
-from p4vasp.adsorption import build_adsorption
+from p4vasp.adsorption import build_adsorption, substrate_site
 from p4vasp.atom_movement import delete_selected, move_selected, rotate_selected
 from p4vasp.gas_phase_inputs import poscar, read_xyz, suggested_cell
 from p4vasp.gtk3 import Gtk
@@ -127,14 +127,17 @@ class AdsorptionPage(Gtk.Grid):
         self.attach(frame, 1, 0, 1, 1)
         self.anchors = self.index_controls(controls, 0, 'Anchoring atoms', self.species)
         self.site = self.index_controls(controls, 1, 'Substrate site', self.substrate)
+        self.site_label = Gtk.Label(label='Choose 1–4 distinct substrate atoms.', xalign=0, wrap=True)
+        controls.attach(self.site_label, 0, 2, 3, 1)
+        self.site.connect('changed', self.update_site_label)
         self.distance = Gtk.Entry(text='2.0', width_chars=7, max_width_chars=9)
-        controls.attach(Gtk.Label(label='Distance (Å)', xalign=0), 0, 2, 1, 1)
-        controls.attach(self.distance, 1, 2, 1, 1)
+        controls.attach(Gtk.Label(label='Distance (Å)', xalign=0), 0, 3, 1, 1)
+        controls.attach(self.distance, 1, 3, 1, 1)
         self.build_button = Gtk.Button(label='Place species')
         self.build_button.connect('clicked', self.place)
-        controls.attach(self.build_button, 0, 3, 2, 1)
+        controls.attach(self.build_button, 0, 4, 2, 1)
         self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=36, yalign=0)
-        controls.attach(self.status, 0, 4, 3, 1)
+        controls.attach(self.status, 0, 5, 3, 1)
         self.status.set_text('Enter 0-based indices or select with Space and use the selection buttons.')
         self.save_button = Gtk.Button(label='Save POSCAR')
         self.save_button.set_sensitive(False)
@@ -230,6 +233,13 @@ class AdsorptionPage(Gtk.Grid):
             return [int(token) for token in re.split(r'[\s,]+', text)] if text else []
         except ValueError as error:
             raise ValueError('Use 0-based integer indices separated by spaces or commas.') from error
+
+    def update_site_label(self, *_):
+        try:
+            site, _ = substrate_site(self.indices(self.site), len(self.substrate.structure or ()))
+            self.site_label.set_text(f'{site} site')
+        except ValueError as error:
+            self.site_label.set_text(str(error))
 
     def place(self, *_):
         try:

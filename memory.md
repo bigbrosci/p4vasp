@@ -5,6 +5,7 @@ Last updated: 2026-11-29. This is a repository navigation and handoff document. 
 ## Models 吸附建模工作区（2026-11-29）
 
 - Models 新增 adsorption 标签。左上读取吸附物 POSCAR/XYZ 或 gas phase，左下读取基底 POSCAR 或 surface 结果，右上选锚点、位点和 Å 距离，右下显示并保存结果。三个无工具栏的 StructureView 各自选择和编辑，含五步撤销/重做。放置不旋转吸附物，沿基底 a×b 法线朝 +c 平移；多个原子用几何中心，保留晶胞和 selective dynamics。
+- 位点按不同的基底原子数识别：1 顶位、2 桥位、3 三重空心位、4 四重空心位。界面即时显示类型；几何及 macOS GTK 回归通过。
 - macOS arm64 核验四格截图、POSCAR 导入/错误及输出回读、独立选择、三模型编辑和结果撤销、倾斜缩放晶胞坐标；Models/数据标签、启动/Show/Build、10 GTK、59 核心通过。未实测其他平台或运行 VASP。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
 
 ## Build 原子表拖动排序（2026-11-29）

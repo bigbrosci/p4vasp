@@ -2,7 +2,7 @@
 from io import StringIO
 import unittest
 
-from p4vasp.adsorption import build_adsorption
+from p4vasp.adsorption import build_adsorption, substrate_site
 from p4vasp.Structure import Structure, physical_geometry
 
 
@@ -54,6 +54,24 @@ class TestAdsorption(unittest.TestCase):
             self.assertAlmostEqual(actual, expected)
         self.assertAlmostEqual(saved[3][2] - saved[2][2], 1.6)
         self.assertEqual((species.toString(), slab.toString()), originals)
+
+    def test_site_types_and_positions(self):
+        species = read(ADSORBATE)
+        slab = read("Square slab\n1\n10 0 0\n0 10 0\n0 0 15\nCu\n5\nCartesian\n"
+                   "1 1 2\n5 1 2\n1 5 2\n5 5 2\n7 7 2\n")
+        for indices, name, expected in (
+            ([0, 0], 'Top', (1., 1., 4.)),
+            ([0, 1], 'Bridge', (3., 1., 4.)),
+            ([0, 1, 2], 'Threefold hollow', (7/3, 7/3, 4.)),
+            ([0, 1, 2, 3], 'Fourfold hollow', (3., 3., 4.)),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(substrate_site(indices, len(slab))[0], name)
+                result = build_adsorption(species, slab, [0], indices, 2)
+                for actual, target in zip(result[len(slab)], expected):
+                    self.assertAlmostEqual(actual, target)
+        with self.assertRaisesRegex(ValueError, 'distinct substrate atoms'):
+            build_adsorption(species, slab, [0], range(5), 2)
 
     def test_centroid_and_input_validation(self):
         species, slab = read(ADSORBATE), read(SUBSTRATE)

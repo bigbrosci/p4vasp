@@ -14,6 +14,17 @@ def centroid(points, indices, label):
     return [sum(points[index][axis] for index in indices) / len(indices) for axis in range(3)]
 
 
+def substrate_site(indices, atom_count):
+    """Classify a site by its distinct substrate atoms."""
+    indices = sorted(set(indices))
+    names = ('Top', 'Bridge', 'Threefold hollow', 'Fourfold hollow')
+    if not 1 <= len(indices) <= len(names):
+        raise ValueError("Choose 1–4 distinct substrate atoms.")
+    if any(index < 0 or index >= atom_count for index in indices):
+        raise ValueError("Select valid 0-based substrate site indices.")
+    return names[len(indices) - 1], indices
+
+
 def build_adsorption(species, substrate, anchors, site, distance):
     """Set the selected centroids apart by distance along the normal toward +c."""
     if len(species) + len(substrate) > MAX_DISPLAY_ATOMS:
@@ -26,7 +37,8 @@ def build_adsorption(species, substrate, anchors, site, distance):
     if any(not math.isfinite(value) for point in (*molecule, *slab, *cell) for value in point):
         raise ValueError("All coordinates and cell vectors must be finite.")
     anchor_center = centroid(molecule, anchors, "anchoring atom")
-    site_center = centroid(slab, site, "substrate site")
+    _, site_indices = substrate_site(site, len(slab))
+    site_center = centroid(slab, site_indices, "substrate site")
     normal = cross(cell[0], cell[1])
     length = math.hypot(*normal)
     height = dot(normal, cell[2])
