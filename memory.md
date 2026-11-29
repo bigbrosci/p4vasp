@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 桌面原子索引统一为零基（2026-11-29）
+
+- Build 表、Build 物种编号、Measure（含两两距离行列）、Move、Rotate、VAC 显示与主界面 Selection 使用零基。Local DOS 与 DOS 分析界面也用零基，兼容转换 Gen/worker、已保存曲线、原 DOS CLI 和 CSV/脚本的既有一基数据，周期平移量不变。
+- macOS arm64 实际工作区的 Build 选中行、Measure 与 Selection 输入、启动结构编辑、Show、DOSCAR GUI 与曲线编号转换通过，已查看 Build 截图。59 基础、10 GTK、34 applet、4 DOSCAR 和编译/diff 通过。Mac 当前科学环境缺 pymatgen，本轮只验证 DOS 参数映射与既有绘图，未重跑 pymatgen 数值/导出专项或构建 Windows。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## 工具栏 Show／Control／Build 共用主窗口结构（2026-11-29）
 
 - Show 在主窗口全宽显示，带回 Measure 的帧、相机和选择；Control／Build 用可调分栏保留左侧模型、右侧原面板。Build 使用初始结构，模型与编辑/表选择同步。保留显式 Structure → Window 和专用透视/体数据后端。

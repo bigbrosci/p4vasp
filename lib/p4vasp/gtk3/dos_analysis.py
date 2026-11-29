@@ -21,10 +21,10 @@ class DosAnalysis(Gtk.Frame):
         bounds.add(box);self.add(bounds)
         grid=Gtk.Grid(column_spacing=6,row_spacing=5);box.pack_start(grid,False,False,0)
         self.mode=Gtk.ComboBoxText()
-        for text in ('All atoms','Elements','Atom numbers'):self.mode.append_text(text)
+        for text in ('All atoms','Elements','Atom indices (0-based)'):self.mode.append_text(text)
         self.mode.set_active(0)
         self.selection=Gtk.Entry();self.selection.set_width_chars(12)
-        self.selection.set_placeholder_text('Fe, Ni or 1-4, 8')
+        self.selection.set_placeholder_text('Fe, Ni or 0-3, 7')
         self.selection.set_hexpand(True)
         grid.attach(self.mode,0,0,1,1);grid.attach(self.selection,1,0,1,1)
         selected=Gtk.Button(label='Use selected atoms');selected.connect('clicked',self.use_selection)
@@ -216,7 +216,7 @@ class DosAnalysis(Gtk.Frame):
         from p4vasp.Selection import selection
         atoms=sorted(set(selection().getAtoms()))
         if not atoms:self.status.set_text('No atoms selected in the structure.');return
-        self.mode.set_active(2);self.selection.set_text(', '.join(str(i+1) for i in atoms))
+        self.mode.set_active(2);self.selection.set_text(', '.join(str(i) for i in atoms))
 
     def use_line(self,*_):
         if not self.applet.lines:self.status.set_text('No projected DOS lines. Use Local DOS+bands control to add one.');return
@@ -224,7 +224,7 @@ class DosAnalysis(Gtk.Frame):
         try:
             atoms=sorted(set(line.getSelection(self.system.INITIAL_STRUCTURE)))
             if not atoms:raise ValueError('The last DOS line selects no atoms.')
-            self.mode.set_active(2);self.selection.set_text(', '.join(str(i+1) for i in atoms))
+            self.mode.set_active(2);self.selection.set_text(', '.join(str(i) for i in atoms))
             self.set_spin({1:'up',2:'down'}.get(line.spin,'both'))
             from p4vasp.dos_selection import SHELLS,F_ORBITALS
             # Legacy plot f1..f7 denote ordered VASP columns, not magnetic m labels.
@@ -244,14 +244,8 @@ class DosAnalysis(Gtk.Frame):
             request['elements']=list(dict.fromkeys(re.split(r'[\s,]+',text))) if text else []
             if not request['elements']:raise ValueError('Enter at least one element symbol.')
         if mode==2:
-            atoms=[]
-            for part in re.split(r'[\s,]+',text):
-                match=re.fullmatch(r'(\d+)(?:-(\d+))?',part)
-                if not match:raise ValueError('Use 1-based atom numbers, e.g. 1-4, 8.')
-                first=int(match[1]);last=int(match[2] or first)
-                if first<1 or last<first or last-first>100000:raise ValueError('Invalid atom range.')
-                atoms.extend(range(first,last+1))
-            request['atoms']=sorted(set(atoms))
+            from p4vasp.dos_selection import parse_atoms
+            request['atoms']=[index+1 for index in parse_atoms(text,index_base=0)]
         for key,entry in (('emin',self.emin),('emax',self.emax)):
             request[key]=float(entry.get_text()) if entry.get_text().strip() else None
         return request
@@ -278,7 +272,7 @@ class DosAnalysis(Gtk.Frame):
                 self.model.append([name,'Unavailable' if value is None else '%.3f'%value,unit])
             self.set_version(result['pymatgen_version'])
             self.status.set_text('atoms %s | %s | %s | E−EF: %.6g to %.6g eV.'%(
-                ','.join(map(str,result['atoms'])),result['orbital'],result['spin'],result['emin'],result['emax']))
+                ','.join(str(i-1) for i in result['atoms']),result['orbital'],result['spin'],result['emin'],result['emax']))
             self.status.set_tooltip_text('\n'.join([str(result['path']),result['normalization']]+result['notes']))
         self.sensitivity();self.applet.queue_plot_redraw();return False
 

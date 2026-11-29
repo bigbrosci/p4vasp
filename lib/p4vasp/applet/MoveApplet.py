@@ -197,22 +197,22 @@ class MoveApplet(Applet):
 
     def on_fromfirst_button_clicked_handler(self,*arg):
         s=self.getStructure()
-        sel=Selection(self.group_entry.get_text(),s)
+        sel=Selection(self.group_entry.get_text(),s,index_base=0)
         self.setFrom(first(s,sel))
         self.updateV()
     def on_fromlast_button_clicked_handler(self,*arg):
         s=self.getStructure()
-        sel=Selection(self.group_entry.get_text(),s)
+        sel=Selection(self.group_entry.get_text(),s,index_base=0)
         self.setFrom(last(s,sel))
         self.updateV()
     def on_fromavg_button_clicked_handler(self,*arg):
         s=self.getStructure()
-        sel=Selection(self.group_entry.get_text(),s)
+        sel=Selection(self.group_entry.get_text(),s,index_base=0)
         self.setFrom(average(s,sel))
         self.updateV()
     def on_fromcms_button_clicked_handler(self,*arg):
         s=self.getStructure()
-        sel=Selection(self.group_entry.get_text(),s)
+        sel=Selection(self.group_entry.get_text(),s,index_base=0)
         self.setFrom(cms(s,sel))
         self.updateV()
     def on_tofirst_button_clicked_handler(self,*arg):
@@ -249,7 +249,7 @@ class MoveApplet(Applet):
             if self.system.INITIAL_STRUCTURE is not None:
                 s=self.system.INITIAL_STRUCTURE
                 s.setCarthesian()
-                sel=Selection(self.group_entry.get_text(),s)
+                sel=Selection(self.group_entry.get_text(),s,index_base=0)
                 for i in sel.getAtoms():
                     if i>=0 and i<len(s):
                         s[i]=s[i]+v
@@ -280,7 +280,7 @@ class MoveApplet(Applet):
             if self.system.INITIAL_STRUCTURE is not None:
                 s=self.system.INITIAL_STRUCTURE
                 s.setCarthesian()
-                sel=Selection(self.group_entry.get_text(),s)
+                sel=Selection(self.group_entry.get_text(),s,index_base=0)
                 l=[]
                 for i in sel.getAtoms():
                     if i>=0 and i<len(s):
@@ -300,7 +300,7 @@ class MoveApplet(Applet):
     def on_getgroup_button_clicked_handler(self,*arg):
 #    print "sel",selection().encodeSimple()
         s=self.getStructure()
-        sel=selection()
+        sel=Selection(selection(),index_base=0)
         if s is None:
             self.group_entry.set_text(sel.encodeSimple())
             self.setFrom(None)

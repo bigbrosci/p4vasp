@@ -23,7 +23,7 @@ def exercise(frame,preview,folder,pump):
     x,y,z=view.project(view.display_positions()[1])
     mouse(Gdk.EventType.MOTION_NOTIFY,x,y);key('space')
     assert selection().getAtoms()==[1]
-    assert frame.selection_entry.get_text().strip()
+    assert frame.selection_entry.get_text().strip()=='1'
     assert 'Selected: H: 1' in preview.summary.get_text()
     key('space');assert not selection()
     rotation=view.rotation

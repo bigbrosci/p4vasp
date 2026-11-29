@@ -61,6 +61,8 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     pick(initial.view, 0)
     pick(initial.view, 1)
     assert selection().getAtoms() == [0,1]
+    frame.selection_entry.set_text('0 1')
+    assert selection().getAtoms() == [0,1]
     frame.getMenuItem(['Structure','Measure']).activate()
     pump(lambda: isinstance(frame.embedded_applet, MeasureApplet) and
          frame.embedded_applet.model_view.get_mapped())
@@ -75,6 +77,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert measure.treeview.get_allocated_width() >= 200
     assert selection().getAtoms() == [0,1]
     assert measure.treeview.get_model().iter_n_children(None) == 2
+    assert measure.treeview.get_model()[0][0].startswith('<b>0</b>')
     assert float(measure.treeview.get_model()[1][1]) == 2
     measure.structureopt.set_active(1)
     assert measure.step == -2
@@ -128,6 +131,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             assert viewer.view.rotation!=rotation
             rotation=viewer.view.rotation
         else:
+            assert [row[0] for row in sidebar.treeview.get_model()]==['0','1','2','3']
             structure=owner.system.INITIAL_STRUCTURE
             sidebar.edited_h(None,'0','2.5',sidebar.model,0)
             assert structure[0][0]==2.5 and viewer.view.data['positions'][0][0]==5.

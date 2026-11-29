@@ -80,7 +80,7 @@ class DistanceTreeModel(gtk.GenericTreeModel):
 
         else:
             i,nx,ny,nz=self.sel[node]
-            return "<b>%d</b> (%d %d %d)"%(i+1,nx,ny,nz)
+            return "<b>%d</b> (%d %d %d)"%(i,nx,ny,nz)
     def on_iter_next(self, node):
         '''returns the next node at this level of the tree'''
         node+=1
@@ -191,7 +191,7 @@ class ZMatTreeModel(DistanceTreeModel):
                         return "<i>undef.</i>"
         else:
             i,nx,ny,nz=self.sel[node]
-            return "<b>%d</b> (%d %d %d)"%(i+1,nx,ny,nz)
+            return "<b>%d</b> (%d %d %d)"%(i,nx,ny,nz)
 
 
 class MeasureApplet(Applet,SelectionListener):
@@ -291,12 +291,12 @@ class MeasureApplet(Applet,SelectionListener):
         for x in self.treeview.get_columns():
             view.remove_column(x)
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("Atom (1-based)", renderer, markup=0)
+        column = gtk.TreeViewColumn("Atom (0-based)", renderer, markup=0)
         view.append_column(column)
         renderer = gtk.CellRendererText()
         for i in range(len(sel)):
             n,nx,ny,nz=sel[i]
-            column = gtk.TreeViewColumn("%d (%d %d %d)"%(n+1,nx,ny,nz), renderer, markup=i+1)
+            column = gtk.TreeViewColumn("%d (%d %d %d)"%(n,nx,ny,nz), renderer, markup=i+1)
             view.append_column(column)
         view.show()
 
@@ -307,7 +307,7 @@ class MeasureApplet(Applet,SelectionListener):
             view.remove_column(x)
 
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("Atom (1-based)", renderer, markup=0)
+        column = gtk.TreeViewColumn("Atom (0-based)", renderer, markup=0)
         view.append_column(column)
 
         renderer = gtk.CellRendererText()

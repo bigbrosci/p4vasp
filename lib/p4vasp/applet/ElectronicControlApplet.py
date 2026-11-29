@@ -82,11 +82,12 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
             self.line_menu=None
         w=self.xml.get_widget("atom_selection")
         if w is not None:
+            w.set_tooltip_text("Zero-based atom indices, ranges, or element names")
             try:
                 s=self.system.INITIAL_STRUCTURE
             except:
                 s=None
-            sel=w.set_text(p4vasp.Selection.selection().encode(s))
+            sel=w.set_text(p4vasp.Selection.Selection(p4vasp.Selection.selection(),index_base=0).encode(s))
 
         self.colors=[
           "default",
@@ -153,7 +154,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 s=self.system.INITIAL_STRUCTURE
             except:
                 s=None
-            w.set_text(p4vasp.Selection.selection().encode(s))
+            w.set_text(p4vasp.Selection.Selection(p4vasp.Selection.selection(),index_base=0).encode(s))
 
     def getNewSymbolNumber(self):
         numbers=[x.symbol for x in self.lines()]
@@ -190,7 +191,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
         sel=""
         w=self.xml.get_widget("atom_selection")
         if w is not None:
-            sel=w.get_text()
+            sel=p4vasp.Selection.shift_selection_indices(w.get_text(),1)
 
         name=None
         w=self.xml.get_widget("line_description")
@@ -318,7 +319,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
             w=self.xml.get_widget("atom_selection")
             if w is not None:
-                w.set_text(line.selection)
+                w.set_text(p4vasp.Selection.shift_selection_indices(line.selection,-1))
             w=self.xml.get_widget("line_description")
             if w is not None:
                 if line.name is None:

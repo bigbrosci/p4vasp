@@ -87,7 +87,7 @@ def main():
             assert panel.request()['atoms']==[2]
         finally:selection().data=old_selection
 
-        panel.mode.set_active(2);panel.selection.set_text('1');panel.set_spin('up')
+        panel.mode.set_active(2);panel.selection.set_text('0');panel.set_spin('up')
         panel.orbital_buttons['dxy'].clicked();panel.orbital_buttons['dyz'].clicked()
         ticks=[];timer=GLib.timeout_add(10,lambda:(ticks.append(1),True)[1])
         panel.calculate.clicked();assert panel.job is not None
@@ -98,7 +98,7 @@ def main():
         assert len(panel.model)==4 and panel.export.get_sensitive() and panel.script.get_sensitive()
         expected_title='d-band analysis (pymatgen-'+panel.result['pymatgen_version'].replace('.','-')+')'
         assert panel.get_label()==expected_title
-        assert panel.status.get_text()=='atoms 1 | dxy,dyz | up | E−EF: -10 to 10 eV.'
+        assert panel.status.get_text()=='atoms 0 | dxy,dyz | up | E−EF: -10 to 10 eV.'
         assert panel.result['orbitals']==['dxy','dyz']
         assert electronic.total_dos==original,'Analysis changed original plotting densities'
         assert not any(name=='pymatgen' or name.startswith('pymatgen.') for name in sys.modules)
@@ -151,7 +151,7 @@ def main():
             panel.mode.set_active(1);panel.selection.set_text('Fe')
             panel.set_orbitals(('d','dxy','dyz')[i]);panel.set_spin(('both','up','down')[i])
             spin(.35);check_plot_surface('options-'+str(i))
-        panel.mode.set_active(2);panel.selection.set_text('1');panel.set_spin('up');panel.set_orbitals('d')
+        panel.mode.set_active(2);panel.selection.set_text('0');panel.set_spin('up');panel.set_orbitals('d')
         panel.calculate.clicked();spin(30,lambda:panel.job is None)
         assert panel.result is not None,panel.status.get_text()
         check_plot_surface('maximized-analysis')
@@ -170,7 +170,7 @@ def main():
         chooser.set_filename(str(folder/'vasprun.xml'));spin();chooser.ok_button.clicked();spin(.8)
         panel=electronic.dos_analysis
         assert panel.result is None
-        panel.mode.set_active(2);panel.selection.set_text('1');panel.set_spin('up')
+        panel.mode.set_active(2);panel.selection.set_text('0');panel.set_spin('up')
         panel.emin.set_text('');panel.emax.set_text('')
         panel.calculate.clicked();spin(30,lambda:panel.job is None)
         assert panel.result is not None,panel.status.get_text()

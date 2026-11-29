@@ -24,7 +24,7 @@
 from p4vasp import *
 from p4vasp.applet.Applet import *
 from p4vasp.applet.GraphWindowApplet import *
-from p4vasp.Selection import Selection
+from p4vasp.Selection import Selection, shift_selection_indices
 from p4vasp.setutils import *
 from p4vasp.graph import *
 import time
@@ -97,7 +97,7 @@ class Line:
         s=""
         if len(s):
             s+=" "
-        s+=self.selection
+        s+=shift_selection_indices(self.selection,-1)
         if self.spin==1:
             s+=" spin up"
         elif self.spin==2:

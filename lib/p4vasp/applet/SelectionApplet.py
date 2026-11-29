@@ -40,6 +40,7 @@ class SelectionApplet(p4vasp.applet.Applet.Applet,SelectionListener):
         return 1
 
     def initUI(self):
+        self.entry.set_tooltip_text("Zero-based atom indices, ranges, or element names")
         self.entry.connect("activate",self.on_selection_entry_activate_handler)
         self.entry.connect("changed",self.on_selection_entry_changed_handler)
         self.set.connect("clicked",self.on_selection_set_clicked_handler)
@@ -47,7 +48,7 @@ class SelectionApplet(p4vasp.applet.Applet.Applet,SelectionListener):
 
     def setSelection(self, sel):
         if type(sel) is not type(""):
-            sel=Selection(sel)
+            sel=Selection(sel,index_base=0)
             s=getCurrentSystemPM()
             if s is not None:
                 s=s.INITIAL_STRUCTURE
@@ -82,7 +83,7 @@ class SelectionApplet(p4vasp.applet.Applet.Applet,SelectionListener):
         s=getCurrentSystemPM()
         if s is not None:
             s=s.INITIAL_STRUCTURE
-        return Selection(self.entry.get_text(),s)
+        return Selection(self.entry.get_text(),s,index_base=0)
 
 #SelectionApplet.store_profile=p4vasp.applet.Applet.AppletProfile(SelectionApplet,tagname="SelectionApplet")
 SelectionApplet.store_profile=p4vasp.store.IgnoreProfile(SelectionApplet)

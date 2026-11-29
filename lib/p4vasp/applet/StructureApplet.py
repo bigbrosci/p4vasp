@@ -84,17 +84,17 @@ class Measure:
         s ="\nMeasure:\n"
         s+="N:     cell:       length:   angle:     dihedral:\n"
         if len(l)>0:
-            s+="%3d %3d %3d %3d   -           -             -\n"%(l[0].atom+1,l[0].nx,l[0].ny,l[0].nz)
+            s+="%3d %3d %3d %3d   -           -             -\n"%(l[0].atom,l[0].nx,l[0].ny,l[0].nz)
         if len(l)>1:
             L=(self.position(struct,l[0])-self.position(struct,l[1])).length()
-            s+="%3d %3d %3d %3d %7.4f     -            -\n"%(l[1].atom+1,l[1].nx,l[1].ny,l[1].nz,L)
+            s+="%3d %3d %3d %3d %7.4f     -            -\n"%(l[1].atom,l[1].nx,l[1].ny,l[1].nz,L)
         if len(l)>2:
             a=self.position(struct,l[0])
             b=self.position(struct,l[1])
             c=self.position(struct,l[2])
             L=(c-b).length()
             angle=(a-b).angle(c-b)*180.0/pi
-            s+="%3d %3d %3d %3d %7.4f %+6.4f      -\n"%(l[2].atom+1,l[2].nx,l[2].ny,l[2].nz,L,angle)
+            s+="%3d %3d %3d %3d %7.4f %+6.4f      -\n"%(l[2].atom,l[2].nx,l[2].ny,l[2].nz,L,angle)
         for i in range(3,len(l)):
             a=self.position(struct,l[i-3])
             b=self.position(struct,l[i-2])
@@ -103,7 +103,7 @@ class Measure:
             L=(d-c).length()
             angle=(b-c).angle(d-c)*180.0/pi
             dihedral=(c-b).cross(a-b).angle((b-c).cross(d-c))
-            s+="%3d %3d %3d %3d %7.4f %+6.4f %+6.4f\n"%(l[i].atom+1,l[1].nx,l[1].ny,l[1].nz,L,angle,dihedral)
+            s+="%3d %3d %3d %3d %7.4f %+6.4f %+6.4f\n"%(l[i].atom,l[1].nx,l[1].ny,l[1].nz,L,angle,dihedral)
 
         s+="\n"
 

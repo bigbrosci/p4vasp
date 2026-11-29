@@ -895,8 +895,8 @@ collapsed to the original atom. Overall element counts remain visible.
 existing Z-matrix and distance tables on the right. The structure/frame chooser
 updates both panes, and changing the selection updates the table without
 resetting the camera or frame. The table uses the physical positions and cell
-of the displayed structure, including POSCAR scaling. Measurement rows retain
-their one-based indices and periodic offsets. Back to model restores the
+of the displayed structure, including POSCAR scaling. Measurement rows show
+zero-based atom indices and periodic offsets. Back to model restores the
 startup viewer and selection.
 
 ### Toolbar model workspace (2026-11-29)
@@ -909,3 +909,8 @@ draggable divider. Build displays and edits the initial structure. Its table
 shares selection with the model and keeps the selection during table refresh.
 `Structure → Window` remains the explicit separate model window. The specialized
 OpenGL volume and perspective controls still use their dedicated renderer.
+
+Build tables and species selectors, Measure, the main Selection field, and
+desktop DOS controls show and accept zero-based atom indices. The DOS panel
+translates at the existing worker and saved-line boundaries so stored
+projections, CLI calls and analysis exports keep their original meaning.

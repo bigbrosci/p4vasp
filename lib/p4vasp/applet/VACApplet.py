@@ -128,7 +128,7 @@ class VACApplet(GraphWindowApplet,p4vasp.Selection.SelectionListener):
                 s=self.system
                 if s is not None:
                     s=s.INITIAL_STRUCTURE
-                s=sel.encode(s)
+                s=p4vasp.Selection.Selection(sel,index_base=0).encode(s)
                 l.set_markup("Selected:<i>%s</i>"%s)
             else:
                 l.set_markup("Selected all atoms.\n<span foreground=\"blue\">"

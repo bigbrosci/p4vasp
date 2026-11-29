@@ -47,6 +47,11 @@ t_idrange       = re.compile("^\\s*([a-zA-Z_]+):([0-9]+)-([0-9]+)")
 t_idlrange      = re.compile("^\\s*([a-zA-Z_]+):-([0-9]+)")
 t_idrrange      = re.compile("^\\s*([a-zA-Z_]+):([0-9]+)-")
 
+def shift_selection_indices(text,offset):
+    """Translate numeric selectors while preserving periodic cell offsets."""
+    return re.sub(r'\([^)]*\)|\d+',lambda match:
+                  match[0] if match[0].startswith('(') else str(int(match[0])+offset),text)
+
 def createRangeForSpec(n,struct):
     before=0
     info=struct.info
@@ -71,8 +76,9 @@ class SelectionListener:
         pass
 
 class Selection(UserList):
-    def __init__(self, l=[],struct=None):
+    def __init__(self, l=[],struct=None,*,index_base=1):
         UserList.__init__(self)
+        self.index_base=index_base
         if type(l)==type(""):
             self.decode(l,struct)
         elif isinstance(l,Selection):
@@ -136,7 +142,8 @@ class Selection(UserList):
       A valid Structure with AtomInfo is needed if the species indexes and/or elements
       are used in the selection string.
         """
-        x=text
+        x=text.strip()
+        base=self.index_base
         nx,ny,nz=0,0,0
         msg().status("OK")
         while len(x):
@@ -154,49 +161,70 @@ class Selection(UserList):
                     continue
                 m=t_range.match(x)
                 if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in range(int(m.group(1))-1, int(m.group(2)))])
+                    self.data.extend([(x,nx,ny,nz) for x in range(int(m.group(1))-base, int(m.group(2))-base+1)])
                     x=strip(x[m.end():])
                     continue
                 m=t_lrange.match(x)
                 if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in range(0,int(m.group(1)))])
+                    self.data.extend([(x,nx,ny,nz) for x in range(0,int(m.group(1))-base+1)])
                     x=strip(x[m.end():])
                     continue
                 m=t_rrange.match(x)
                 if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in range(int(m.group(1))-1,len(struct))])
+                    self.data.extend([(x,nx,ny,nz) for x in range(int(m.group(1))-base,len(struct))])
                     x=strip(x[m.end():])
                     continue
                 m=t_num.match(x)
                 if m is not None:
-                    n=int(m.group(1))-1
+                    n=int(m.group(1))-base
+                    self.data.append((n,nx,ny,nz))
+                    x=strip(x[m.end():])
+                    continue
+                m=t_specrange.match(x)
+                if m is not None:
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-base,struct)[int(m.group(2))-base:int(m.group(3))-base+1]])
+                    x=strip(x[m.end():])
+                    continue
+                m=t_speclrange.match(x)
+                if m is not None:
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-base,struct)[:int(m.group(2))-base+1]])
+                    x=strip(x[m.end():])
+                    continue
+                m=t_specrrange.match(x)
+                if m is not None:
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-base,struct)[int(m.group(2))-base:]])
+                    x=strip(x[m.end():])
+                    continue
+                m=t_specnum.match(x)
+                if m is not None:
+                    n=createRangeForSpec(int(m.group(1))-base,struct)[int(m.group(2))-base]
                     self.data.append((n,nx,ny,nz))
                     x=strip(x[m.end():])
                     continue
                 m=t_spec.match(x)
                 if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-1,struct)])
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-base,struct)])
                     x=strip(x[m.end():])
                     continue
-                m=t_specnum.match(x)
+                m=t_idrange.match(x)
                 if m is not None:
-                    n=createRangeForSpec(int(m.group(1))-1,struct)[int(m.group(2))-1]
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)[int(m.group(2))-base:int(m.group(3))-base+1]])
+                    x=strip(x[m.end():])
+                    continue
+                m=t_idlrange.match(x)
+                if m is not None:
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)[:int(m.group(2))-base+1]])
+                    x=strip(x[m.end():])
+                    continue
+                m=t_idrrange.match(x)
+                if m is not None:
+                    self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)[int(m.group(2))-base:]])
+                    x=strip(x[m.end():])
+                    continue
+                m=t_idnum.match(x)
+                if m is not None:
+                    n=createRangeForId(m.group(1),struct)[int(m.group(2))-base]
                     self.data.append((n,nx,ny,nz))
-                    x=strip(x[m.end():])
-                    continue
-                m=t_speclrange.match(x)
-                if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-1,struct)[:int(m.group(2))]])
-                    x=strip(x[m.end():])
-                    continue
-                m=t_specrrange.match(x)
-                if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-1,struct)[int(m.group(2))-1:]])
-                    x=strip(x[m.end():])
-                    continue
-                m=t_specrange.match(x)
-                if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForSpec(int(m.group(1))-1,struct)[int(m.group(2))-1:int(m.group(3))]])
                     x=strip(x[m.end():])
                     continue
                 m=t_id.match(x)
@@ -204,32 +232,12 @@ class Selection(UserList):
                     self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)])
                     x=strip(x[m.end():])
                     continue
-                m=t_idnum.match(x)
-                if m is not None:
-                    n=createRangeForId(m.group(1),struct)[int(m.group(2))-1]
-                    self.data.append((n,nx,ny,nz))
-                    x=strip(x[m.end():])
-                    continue
-                m=t_idlrange.match(x)
-                if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)[:int(m.group(2))]])
-                    x=strip(x[m.end():])
-                    continue
-                m=t_idrrange.match(x)
-                if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)[int(m.group(2))-1:]])
-                    x=strip(x[m.end():])
-                    continue
-                m=t_idrange.match(x)
-                if m is not None:
-                    self.data.extend([(x,nx,ny,nz) for x in createRangeForId(m.group(1),struct)[int(m.group(2))-1:int(m.group(3))]])
-                    x=strip(x[m.end():])
-                    continue
 #       print "UTS",x
                 msg().error("Unrecognized term in selection.")
                 return self
             except:
                 msg().exception()
+                return self
         return self
     #  return map(int,split(text))
 
@@ -243,11 +251,11 @@ class Selection(UserList):
 
         def flush_range(s, begin, last):
             if last==begin:
-                s+=" %d"%(last+1)
+                s+=" %d"%(last+self.index_base)
             elif (last-1)==begin:
-                s+=" %d %d"%(begin+1,last+1)
+                s+=" %d %d"%(begin+self.index_base,last+self.index_base)
             else:
-                s+=" %d-%d"%(begin+1,last+1)
+                s+=" %d-%d"%(begin+self.index_base,last+self.index_base)
             return s
 
         for i,x,y,z in sel:
@@ -341,7 +349,7 @@ class Selection(UserList):
                         s+=" "
                     ec=strip(info[i].element)
                     if (not len(ec)) or (ec in duplitypes):
-                        ec="#%d"%(i+1)
+                        ec="#%d"%(i+self.index_base)
                     s+=ec
                     l=l[len(r):]
                     flag=1
@@ -365,14 +373,14 @@ class Selection(UserList):
             if len(s):
                 s+=" "
             if len(r)==1:
-                s+=str(r[0]+1)
+                s+=str(r[0]+self.index_base)
             else:
                 if r[0]==0:
-                    s+="-%d"%(r[-1]+1)
+                    s+="-%d"%(r[-1]+self.index_base)
                 elif r[-1]>=(len(struct)-1):
-                    s+="%d-"%(r[0]+1)
+                    s+="%d-"%(r[0]+self.index_base)
                 else:
-                    s+="%d-%d"%(r[0]+1,r[-1]+1)
+                    s+="%d-%d"%(r[0]+self.index_base,r[-1]+self.index_base)
             l=l[len(r):]
         if len(s):
             s+=" "

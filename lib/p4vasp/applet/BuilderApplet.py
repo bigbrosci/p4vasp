@@ -77,7 +77,7 @@ class StructureTreeModel(gtk.GenericTreeModel):
         if s is None or len(s)==0 or node>=len(s):
             return None
         if column==0:
-            return node+1
+            return node
         elif column==1:
             try:
                 e=s.getRecordForAtom(node).element
@@ -85,7 +85,7 @@ class StructureTreeModel(gtk.GenericTreeModel):
                     return s.getRecordForAtom(node).element
             except:
                 pass
-            return "#%d"%(s.speciesIndex(node)+1)
+            return "#%d"%(s.speciesIndex(node))
 
         elif column in [2,3,4]:
             return s[node][column-2]
@@ -222,6 +222,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.direct_button=self.xml.get_widget("direct_button")
         self.carthesian_button=self.xml.get_widget("carthesian_button")
         self.selective_button=self.xml.get_widget("selective_button")
+        self.xml.get_widget("specie_entry").set_tooltip_text("Zero-based species index")
         self.editor_frame=self.xml.get_widget("editor_frame")
         self.header_table=self.xml.get_widget("table1")
         if self.header_table is not None:
@@ -263,7 +264,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         l=[]
         ts.selected_foreach(lambda m,p,i,l:l.append(p[0]),l)
         try:
-          newspec = self.getCurrentStructure().speciesIndex(max(l))+1
+          newspec = self.getCurrentStructure().speciesIndex(max(l))
           self.xml.get_widget("specie_entry").set_text(str(newspec))
         except:
           pass
@@ -300,7 +301,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         if view is None:
             view = gtk.TreeView(model)
         renderer = gtk.CellRendererText()
-        column = gtk.TreeViewColumn("#", renderer, text=0)
+        column = gtk.TreeViewColumn("Atom (0-based)", renderer, text=0)
         column.set_resizable(0)
         view.append_column(column)
 
@@ -452,7 +453,7 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         s=self.getCurrentStructure()
         spec=self.xml.get_widget("specie_entry").get_text()
         try:
-            specie = int(spec)-1
+            specie = int(spec)
         except:
             specie = len(s.info)-1
         specie=max(0,specie)

@@ -58,6 +58,26 @@ def main(mode):
             assert electronic.canvas.world is electronic.world
             return electronic
         select('ElectronicApplet');expect_dos()
+        if mode=='doscar':
+            from p4vasp.applet.ElectronicApplet import Line
+            from p4vasp.applet.ElectronicControlApplet import ElectronicControlApplet
+            electronic=frame.embedded_applet
+            control=ElectronicControlApplet()
+            control.getEApplet=lambda: electronic
+            control.createPanel()
+            control.initUI()
+            entry=control.xml.get_widget('atom_selection')
+            control.showLine(Line(selection='1'))
+            assert entry.get_text()=='0'
+            entry.set_text('0')
+            assert control.createLine().selection=='1'
+            assert Line(selection='1').getAutoName().startswith('0')
+            applets().notify_on_activate.remove(control.applet_activated)
+            control.panel.destroy()
+            analysis=electronic.dos_analysis
+            analysis.mode.set_active(2)
+            analysis.selection.set_text('0')
+            assert analysis.request()['atoms']==[1]
         for name in ['InfoApplet','ModelsApplet','BuilderApplet','ElectronicControlApplet']:
             select(name);select('ElectronicApplet');expect_dos()
         # Actual file chooser/OK callback: both files, including a directory with spaces.
