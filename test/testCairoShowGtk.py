@@ -51,7 +51,8 @@ with tempfile.TemporaryDirectory() as directory:
     assert window.view_tools.get_mapped()
     assert window.view.zoom==2
     zoom=window.view.zoom
-    window.view_tools.get_children()[1].get_nth_item(1).emit('clicked')
+    next(item for row in window.view_tools.get_children() for item in row.get_children()
+         if item.get_name()=='zoom_in_button').emit('clicked')
     assert window.view.zoom>zoom
     window.view.zoom=zoom
     assert window.view.data is not None,window.controller.summary.get_text()

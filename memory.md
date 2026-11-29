@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构图标工具栏自动换行（2026-11-29）
+
+- 共用视图工具栏按模型区实际宽度和图标请求宽度在 1／2 行间切换。GTK idle 回调在布局后移动同一批按钮，保留顺序和事件；特别窄时保留溢出菜单。macOS arm64 实际窗口 1060→720→1060 通过，已检查两种截图，独立 Show、10 GTK、59 基础、语法/diff 通过。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## 主结构视图默认缩放 2×（2026-11-29）
 
 - `StructureView` 首次载入采用原适配比例的 2 倍，覆盖启动、Show、Control、Build、Measure 和独立 Cairo 结构视图；Home 适配仍为 1×。macOS arm64 实际 Measure/Show/Control/Build、相机传递和 Home 检查通过，已查看截图；10 GTK、59 基础、语法/diff 通过。Windows 未重建。

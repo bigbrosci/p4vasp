@@ -12,7 +12,7 @@ from p4vasp.applet.MeasureApplet import MeasureApplet
 from p4vasp.applet.BuilderApplet import BuilderApplet
 from p4vasp.applet.StructurePreviewApplet import StructurePreviewApplet
 from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
-from p4vasp.gtk3 import Gdk, Gtk
+from p4vasp.gtk3 import Gdk, GLib, Gtk
 from p4vasp.Selection import selection
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +42,10 @@ def pick(view, atom):
     event.keyval = Gdk.KEY_space
     view.emit('key-press-event', event)
 
+def tool(tools, name):
+    return next(item for row in tools.get_children() for item in row.get_children()
+                if item.get_name()==name)
+
 assert Gtk.init_check()[0]
 with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     path = Path(name)/'CONTCAR'
@@ -60,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     pump(lambda: initial.view.get_mapped() and initial.view.get_allocated_width() > 300)
     assert initial.view.zoom==2
     assert initial.view_tools.get_mapped()
-    first=initial.view_tools.get_children()[0].get_nth_item(0)
+    first=tool(initial.view_tools,'front_button')
     rotation=initial.view.rotation
     first.emit('clicked')
     assert initial.view.rotation!=rotation
@@ -78,7 +82,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert measure.view_tools.get_mapped()
     assert measure.model_view.zoom==2
     zoom=measure.model_view.zoom
-    measure.view_tools.get_children()[1].get_nth_item(1).emit('clicked')
+    tool(measure.view_tools,'zoom_in_button').emit('clicked')
     assert measure.model_view.zoom>zoom
     measure.model_view.zoom=zoom
     assert measure.model_view.get_toplevel() is window
@@ -112,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
     startup=frame.embedded_applet
-    startup.view_tools.get_children()[0].get_nth_item(6).emit('clicked')  # Orthographic
+    tool(startup.view_tools,'ortho_button').emit('clicked')  # Orthographic
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
     assert frame.model_owner.swin.view.get_toplevel() is window
     assert selection().getAtoms()==[0,1,2,3]
@@ -133,11 +137,33 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert viewer.widget.get_parent() is frame.applet_box and viewer.view.get_mapped()
     assert viewer.view.rotation==rotation and viewer.view.zoom==1.35
     assert selection().getAtoms()==[0,1,2,3]
-    orientation,view_actions=viewer.view_tools.get_children()
-    assert orientation.get_parent().get_parent() is viewer.widget
-    assert orientation.get_mapped() and view_actions.get_mapped()
-    assert orientation.get_n_items()==9 and view_actions.get_n_items()==11
-    orientation.get_nth_item(0).emit('clicked')  # Front
+    first_row,second_row=viewer.view_tools.get_children()
+    assert first_row.get_parent().get_parent() is viewer.widget
+
+    def save_wrap_screenshot(layout):
+        ready=[]
+        GLib.timeout_add(100,lambda: (ready.append(True),False)[1])
+        pump(lambda: bool(ready))
+        window.check_resize()
+        image=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.get_allocated_width(),window.get_allocated_height())
+        window.draw(cairo.Context(image))
+        image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
+
+    window.resize(1060,650)
+    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped()
+         and tool(viewer.view_tools,'foto_button').get_mapped())
+    save_wrap_screenshot('one-row')
+    window.resize(720,650)
+    pump(lambda: first_row.get_n_items()==10 and second_row.get_mapped()
+         and second_row.get_allocated_height()>20
+         and tool(viewer.view_tools,'foto_button').get_mapped())
+    assert second_row.get_n_items()==10
+    save_wrap_screenshot('two-rows')
+    window.resize(1060,650)
+    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped())
+    window.resize(900,650)
+    pump()
+    tool(viewer.view_tools,'front_button').emit('clicked')
     assert viewer.view.rotation!=rotation
     rotation=viewer.view.rotation
     for applet_class in (StructureWindowControlApplet,BuilderApplet):
@@ -146,7 +172,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         assert isinstance(sidebar,applet_class)
         assert viewer.view.get_toplevel() is sidebar.panel.get_toplevel() is window
         assert viewer.view.get_mapped() and sidebar.panel.get_mapped()
-        assert orientation.get_mapped() and view_actions.get_mapped()
+        assert first_row.get_mapped() and second_row.get_mapped()
         left,_=viewer.view.translate_coordinates(window,0,0)
         right,_=sidebar.panel.translate_coordinates(window,0,0)
         assert left < right and viewer.view.get_allocated_width()>200
@@ -155,16 +181,16 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         if isinstance(sidebar,StructureWindowControlApplet):
             assert sidebar.xml.get_widget('toolbar1').get_parent() is None
             assert sidebar.xml.get_widget('toolbar2').get_parent() is None
-            orientation.get_nth_item(4).emit('clicked')  # Top
+            tool(viewer.view_tools,'top_button').emit('clicked')  # Top
             assert viewer.view.rotation!=rotation
-            orientation.get_nth_item(7).emit('clicked')  # Perspective
-            assert viewer._legacy_visible and orientation.get_visible()
-            orientation.get_nth_item(6).emit('clicked')  # Orthographic
+            tool(viewer.view_tools,'persp_button').emit('clicked')  # Perspective
+            assert viewer._legacy_visible and first_row.get_visible()
+            tool(viewer.view_tools,'ortho_button').emit('clicked')  # Orthographic
             assert owner.swin is viewer and viewer.view.get_visible()
             rotation=viewer.view.rotation
         else:
             zoom=viewer.view.zoom
-            view_actions.get_nth_item(1).emit('clicked')  # Zoom in
+            tool(viewer.view_tools,'zoom_in_button').emit('clicked')  # Zoom in
             assert viewer.view.zoom>zoom
             assert [row[0] for row in sidebar.treeview.get_model()]==['0','1','2','3']
             structure=owner.system.INITIAL_STRUCTURE

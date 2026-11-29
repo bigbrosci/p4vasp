@@ -77,10 +77,13 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
         sources=[loadGlade('swincontrol.glade',name) for name in ('toolbar1','toolbar2')]
         tools=gtk.Gtk.Box(orientation=gtk.Gtk.Orientation.VERTICAL)
+        first,second=[gtk.Gtk.Toolbar(show_arrow=True,toolbar_style=gtk.TOOLBAR_ICONS,
+                                      icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR) for _ in range(2)]
+        tools.pack_start(first,False,False,0)
+        tools.pack_start(second,False,False,0)
+        second.set_no_show_all(True)
+        buttons=[]
         for names in cls.VIEW_TOOLS:
-            toolbar=gtk.Gtk.Toolbar(show_arrow=True,toolbar_style=gtk.TOOLBAR_ICONS,
-                                    icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR)
-            tools.pack_start(toolbar,False,False,0)
             for name in names:
                 needs_window=preview and name in window_tools
                 if needs_window and promote is None:
@@ -95,13 +98,43 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     image.set_from_pixbuf(pixbuf.scale_simple(round(width*scale),round(height*scale),
                                                               GdkPixbuf.InterpType.BILINEAR))
                 item.get_parent().remove(item)
-                toolbar.insert(item,-1)
+                first.insert(item,-1)
+                buttons.append(item)
                 signal=f'on_{name}_clicked'
                 handler=signal+'_handler'
                 if needs_window:
                     source.signal_connect(signal,lambda widget,handler=handler:open_show_action(widget,handler))
                 else:
                     source.signal_connect(signal,getattr(controller,handler))
+
+        tail=buttons[(len(buttons)+1)//2:]
+
+        wrap_pending=False
+
+        def wrap_tools():
+            nonlocal wrap_pending
+            wrap_pending=False
+            if not tools.get_mapped():
+                return False
+            padding=first.get_style_context().get_padding(first.get_state_flags())
+            full_width=sum(item.get_preferred_width()[1] for item in buttons)+padding.left+padding.right
+            wrap=tools.get_allocated_width()<full_width
+            if wrap==second.get_visible():
+                return False
+            target=second if wrap else first
+            for item in tail:
+                item.get_parent().remove(item)
+                target.insert(item,-1)
+            second.set_visible(wrap)
+            return False
+
+        def schedule_wrap(*_):
+            nonlocal wrap_pending
+            if not wrap_pending:
+                wrap_pending=True
+                gtk.GLib.idle_add(wrap_tools)
+
+        tools.connect('size-allocate',schedule_wrap)
         return tools
 
     def __init__(self):

@@ -915,8 +915,9 @@ desktop DOS controls show and accept zero-based atom indices. The DOS panel
 translates at the existing worker and saved-line boundaries so stored
 projections, CLI calls and analysis exports keep their original meaning.
 
-The hosted model reuses the view actions from `swincontrol.glade` in two compact
-toolbars above the canvas, with GTK overflow menus for narrow panes. Show,
+The hosted model reuses the view actions from `swincontrol.glade` above the
+canvas. The toolbar uses one row when all buttons fit, wraps to two rows as
+the model pane narrows, and uses GTK overflow menus if two rows still need space. Show,
 Control, and Build use the same view buttons. Control keeps panel-specific
 pin, docking, and animation actions on the right. The shared projection buttons
 remain accessible while the dedicated perspective renderer is open.
