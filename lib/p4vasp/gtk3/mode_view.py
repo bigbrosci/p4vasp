@@ -141,6 +141,9 @@ class ModeView(Gtk.DrawingArea):
         return (self.get_allocated_width()/2+self.pan[0]+factor*x,
                 self.get_allocated_height()/2-self.pan[1]-factor*y,z)
 
+    def extra_objects(self):
+        return ()
+
     def on_draw(self,widget,cr):
         w=self.get_allocated_width();h=self.get_allocated_height()
         cr.set_source_rgb(*self.background);cr.paint()
@@ -157,8 +160,17 @@ class ModeView(Gtk.DrawingArea):
             cr.stroke()
         objects=[((points[i][2]+points[j][2])/2,'bond',(i,j)) for i,j in self.bonds if self.indices[i] not in self.hidden and self.indices[j] not in self.hidden]
         objects.extend((p[2],'atom',i) for i,p in enumerate(points) if self.indices[i] not in self.hidden)
+        objects.extend(self.extra_objects())
         for _,kind,item in sorted(objects,key=lambda obj:obj[0]):
-            if kind=='bond':
+            if kind=='surface':
+                vertices,gray=item
+                cr.set_source_rgb(gray,gray,gray)
+                cr.move_to(*vertices[0][:2])
+                cr.line_to(*vertices[1][:2])
+                cr.line_to(*vertices[2][:2])
+                cr.close_path()
+                cr.fill()
+            elif kind=='bond':
                 i,j=item;cr.set_source_rgb(*self.bond_color);cr.set_line_width(bond_width)
                 cr.move_to(*points[i][:2]);cr.line_to(*points[j][:2]);cr.stroke()
             else:

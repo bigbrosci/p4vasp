@@ -111,7 +111,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | Build / Edit → Builder | 编辑晶格、原子坐标和选择性动力学标记 |
 | INCAR / Edit → INCAR generator | 按预设和自定义参数生成 INCAR |
 | DOS+bands | 查看态密度和能带；需要相应计算数据 |
-| STM | 查看相关电荷密度／STM 数据；需要相应输入 |
+| STM | 左侧查看 STM，右侧调整原 STM 控件；需要计算目录下的 PARCHG |
 | Models | 单原子／气相建模及 p4vasp data 元素资料 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
@@ -702,6 +702,8 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 这些结构视图首次载入默认以原适配比例的 2 倍显示。点击 **Home** 可重新适配完整结构和晶胞。
 
-**体数据等值面和透视模式**仍使用专用FLTK/OpenGL后端：选择体数据或Perspective时明确切换专用窗口；体数据选None且为Orthographic，或没有体数据时切回Orthographic，可返回Cairo。它们不是Cairo体绘制实现；原生后端仍用于这些功能及其他独立模型/STM窗口，不能删除原生依赖。大结构超出Cairo显示上限时可使用该专用后端。
+**Show 的体数据等值面和透视模式**仍使用专用FLTK/OpenGL后端：选择体数据或Perspective时明确切换专用窗口；体数据选None且为Orthographic，或没有体数据时切回Orthographic，可返回Cairo。原生后端仍用于这些功能、独立的 **Electronic → STM Window** 和其他独立模型窗口。大结构超出Cairo显示上限时可使用该专用后端。
+
+工具栏 **STM** 在主窗口左侧显示可旋转、缩放的 STM 表面，右侧保留原有的恒高／恒流、密度来源、颜色、重复、平滑及结构叠加设置。拖动分隔线调整两侧宽度。大网格在交互画布中采样显示，切面、统计和后处理仍由原有 PARCHG 实现生成。需要专用原生渲染时可选择 **Electronic → STM Window**。
 
 关闭独立结构窗口后可重新打开，主程序保持运行。

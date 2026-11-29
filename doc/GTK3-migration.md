@@ -929,3 +929,14 @@ camera, zoom, cell visibility and background tools beside its read-only model.
 The main application toolbar loads its Open icon by theme name and uses
 bundled icons for INCAR, Vibrations, and Models. It avoids the legacy GTK
 stock-icon pixbuf fallback.
+
+### Embedded STM workspace (2026-11-29)
+
+The STM toolbar opens a GTK split with the sampled STM surface and camera
+controls on the left and the existing `stmcontrol.glade` settings on the right.
+The Cairo canvas projects the native height or constant-current plane and
+uses bounded tessellation for interactive display. The native routines still
+read PARCHG and calculate planes, statistics, and smoothing. The
+`Electronic → STM Window` entry retains the standalone OpenGL renderer.
+The incremental charge reader uses the SWIG process's explicit `next()`
+method and releases its file and charge lock when it finishes.

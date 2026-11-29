@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## STM 主窗口同窗布局（2026-11-29）
+
+- STM 工具栏在主窗口左侧打开 Cairo 交互表面和相机图标、右侧复用 stmcontrol.glade。Cairo 对原生计算完成的高度／恒流切面作有限采样，原生 PARCHG、统计和平滑继续计算。Electronic → STM Window 保留专用 OpenGL 窗口。修复 SWIG 逐步读入调用 next() 及文件/锁释放。
+- macOS arm64 合成 PARCHG 实际 GTK 验证恒高/恒流、位置、重复、结构叠加、TGA、退出切换及原始文件字节；已查看 /tmp/p4vasp-stm-workspace.png。Measure/模型工作区、34 applet、10 GTK、59 基础及语法/diff 通过。未重新编译、打包或验收 Linux/Windows。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## PNG 自动保存重放脚本（2026-11-29）
 
 - 结构 PNG 对话框每次导出同时保存同目录命令脚本、视图预设和几何快照。工具栏和保存按钮标为 Export PNG+Script，保留 Copy command。macOS arm64 实际 GTK 保存和含空格文件名的 Bash 脚本逐字节重放通过，7 预设和 10 GTK 测试通过。Windows 未实测。

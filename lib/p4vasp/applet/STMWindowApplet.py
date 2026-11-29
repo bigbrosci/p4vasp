@@ -62,6 +62,8 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
     def __init__(self):
         Applet.__init__(self)
         self.win=None
+        self.view=None
+        self.origin=(0.,0.,0.)
         self.a=None
         self.dir=2
         self.n=0
@@ -132,26 +134,38 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
         schedule(self.updateSystemGen())
 
     def updateSystemGen(self,x=None):
+        if self.view is not None and self.on_loaded is None:return
+        system=self.system
         self.showStructureWindow()
-        self.system.scheduleFirst(self.chgname)
-        yield 1
-        c=self.system[self.chgname].get()
+        c=None
+        if system is not None and self.chgname in system:
+            system.scheduleFirst(self.chgname)
+            yield 1
+            if self.system is not system:return
+            c=system[self.chgname].get()
         if c is not None:
             c=c.clone()
+            c.thisown=True
         yield 1
+        if self.system is not system:return
         self.charge=c
         self.smooth_charge=None
 
         if c is not None:
             s=p4vasp.cStructure.Structure(pointer=c.structure)
             self.structure=s
+            if self.view is not None:
+                self.n=max(0,min(self.n,self.getMaxN()-1))
         else:
             self.structure=None
             self.setStructure(None)
 
         self.updatePlane()
-        ctl=applets().getActive(p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet)
-        ctl.applet_activated(None,self)
+        if self.view is None:
+            ctl=applets().getActive(p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet)
+            ctl.applet_activated(None,self)
+        elif self.on_loaded is not None:
+            self.on_loaded(None,self)
 
     def initDir(self,s=None):
         if s is None:
@@ -241,6 +255,8 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
 
     def getCharge(self):
         import os.path
+        if self.system is None:
+            return None
         if self.src:
             if self.smooth_charge is None:
                 if os.path.exists(self.system.PATH+"PARCHG_SMOOTH"):
@@ -276,10 +292,12 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
             else:
                 orig[2]+=self.structure_offset
         self.sd.setOrigin(orig.pointer)
+        self.origin=tuple(orig)
 
     def updatePlane(self):
         c=self.getCharge()
         if c is None:
+            if self.view is not None:self.setFArray(None)
             return None
         s=p4vasp.cStructure.Structure(pointer=c.structure)
         self.initDir(s)
@@ -307,10 +325,13 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
                     a=c.createCCPlaneCubicY(self.value)
                 else:
                     a=c.createCCPlaneCubicZ(self.value)
+        a.thisown=True
         if self.postinterpolation>0:
             a=a.cubicInterpolation(self.postinterpolation,self.postinterpolation)
+            a.thisown=True
         if (self.postsigma>0) and (self.postn>0):
             a=a.smear(self.postsigma,self.postn,self.postn,self.b1.pointer,self.b2.pointer)
+            a.thisown=True
         self.lo=a.getMinimum()
         self.hi=a.getMaximum()
         self.setFArray(a)
@@ -349,7 +370,9 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
 #      msg().step(0,1)
 
     def updateSmoothGen(self):
-        if (self.charge is not None):
+        system=self.system
+        charge=self.charge
+        if charge is not None and system is not None:
             msg().status("Start smearing")
             yield 1
             chsmear=cp4vasp.GaussianChgcarSmear()
@@ -361,15 +384,20 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
             chsmear.vertical_sigma=self.sv
 #      chsmear.setChgcar(self.charge)
 
-            cap=cp4vasp.ChgcarSmearProcess(self.charge,chsmear)
+            cap=cp4vasp.ChgcarSmearProcess(charge,chsmear)
             msg().status("Start smearing.")
-            yield 1
-            while next(cap):
-                msg().status(cap.status())
-                msg().step(cap.step(),cap.total())
+            try:
                 yield 1
-            self.smooth_charge=cap.get().clone()
-            self.smooth_charge.write(self.system.PATH+"PARCHG_SMOOTH")
+                while self.system is system and cap.next():
+                    msg().status(cap.status())
+                    msg().step(cap.step(),cap.total())
+                    yield 1
+                if self.system is not system:return
+                self.smooth_charge=cap.get().clone()
+            finally:
+                del cap
+            self.smooth_charge.thisown=True
+            self.smooth_charge.write(system.PATH+"PARCHG_SMOOTH")
             msg().status("OK")
             msg().step(0,1)
             self.updatePlane()
@@ -381,7 +409,7 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
             self.maximum=0
             self.sigma=0
             self.average=0
-            self.sd.setFArray(None)
+            if self.view is None:self.sd.setFArray(None)
             self.sd.scale=0
         else:
             if a != 0:
@@ -390,12 +418,21 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
             self.maximum=a.getMaximum()
             self.sigma=a.getSigma()
             self.average=a.getAverage()
-            self.sd.setFArray(self.a)
+            if self.view is None:self.sd.setFArray(self.a)
             sc=abs(self.maximum-self.minimum)
             if sc:
                 self.sd.scale=1.0/sc
             else:
                 self.sd.scale=0
+        if self.view is not None:
+            first_plane=self.view.plane is None
+            self.view.plane=self.a
+            self.view.sample_key=None
+            if self.structure is not None:
+                self.view.set_scene([list(v) for v in self.structure.basis],self.vstructure)
+                if first_plane:self.view.fit()
+            else:
+                self.view.set_scene(None,None)
         self.redraw()
 
     def redraw(self):
@@ -405,8 +442,10 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
         else:
             self.sd.lo=self.lo
             self.sd.hi=self.hi
-        self.win.redraw()
-        cp4vasp.VisSync()
+        if self.view is not None:self.view.queue_draw()
+        else:
+            self.win.redraw()
+            cp4vasp.VisSync()
 
     def setClamp(self,c):
         if c==self.CLAMP_THRESHOLD:
@@ -435,6 +474,18 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
 
     def showStructureWindow(self):
         if self.win is None:
+            if self.view is not None:
+                from p4vasp.gtk3.stm_view import STMNavigator
+                from p4vasp.gtk3.structure_window import WindowHandle
+                self.widget=self.view
+                self._legacy_visible=False
+                self.win=WindowHandle(self)
+                self.navigator=STMNavigator(self)
+                self.sd=cp4vasp.VisSlideDrawer()
+                self.sd.n1=self.sd.n2=1
+                self.vstructure=None
+                self.setClamp(self.clamp_type)
+                return
             l=[(0,0,0,0)]
             for a in applets():
                 if isinstance(a,STMWindowApplet):
@@ -522,6 +573,11 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
 
 
     def setStructure(self,structure):
+        if self.view is not None:
+            self.vstructure=structure
+            source=self.structure if self.structure is not None else structure
+            self.view.set_scene([list(v) for v in source.basis] if source is not None else None,structure)
+            return
         self.vstructure=structure
         if structure is None or not len(structure):
             self.structure_drawer.setStructure(None)
@@ -567,6 +623,9 @@ class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
 
 
     def notifyAtomSelection(self, sel,origin):
+        if self.view is not None:
+            self.view.queue_draw()
+            return
 #    self.atom_selection.set_text(sel.encode(self.structure))
         sel=p4vasp.Selection.selection()
         self.removeSelectedAll()

@@ -378,28 +378,23 @@ class SystemPM(PropertyManager):
             cp4vasp=_require_cp4vasp()
             c=cp4vasp.Chgcar()
             g=c.createReadProcess(str(p))
-            yield 1
-            while next(g):
-                s=g.error()
-                if s is not None:
-                    msg().error(s)
-                    x.value=None
-                    #x.status=x.ERROR
-                    #return
-                s=g.status()
-                if s is not None:
-                    msg().status(s)
-                msg().step(g.step(),g.total())
+            g.thisown=True
+            try:
                 yield 1
-            s=g.error()
-            if s is not None:
-                msg().error(s)
-            s=g.status()
-            if s is not None:
-                msg().status(s)
-            msg().step(g.step(),g.total())
-            x.value=c
-            x.status=x.READY
+                while g.next():
+                    status=g.status()
+                    if status is not None:
+                        msg().status(status)
+                    msg().step(g.step(),g.total())
+                    yield 1
+                error=g.error()
+                status=g.status()
+                if error is not None:msg().error(error)
+                elif status is not None:msg().status(status)
+                x.value=c if error is None else None
+                x.status=x.READY if error is None else x.ERROR
+            finally:
+                del g
             msg().step(0,1)
             return
         msg().error("Can not read %s"%p)

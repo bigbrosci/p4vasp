@@ -30,23 +30,61 @@ from p4vasp.applet.Applet import *
 import p4vasp.applet.STMWindowApplet
 import cp4vasp
 
-class STMWindowControlApplet(Applet):
+class STMWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Electronic","STM Control"]
     def __init__(self):
         Applet.__init__(self)
         self.gladefile="stmcontrol.glade"
         self.gladename="applet_frame"
         self.dir=2
+        self.hosted=None
+        self.embedded_stm=None
+
+    def createPanel(self):
+        panel=super().createPanel()
+        if panel is None:return None
+        viewer_class=p4vasp.applet.STMWindowApplet.STMWindowApplet
+        if self.hosted is None:
+            self.hosted=applets().findActive(viewer_class) is None
+        if not self.hosted:return panel
+        from p4vasp.gtk3.stm_view import STMView
+        Gtk=gtk.Gtk
+        self.embedded_stm=viewer_class()
+        view=STMView(self.embedded_stm)
+        self.embedded_stm.view=view
+        self.embedded_stm.on_loaded=self.applet_activated
+        self.embedded_stm.showStructureWindow()
+        model=Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        toolbar=self.xml.get_widget('toolbar1')
+        toolbar.get_parent().remove(toolbar)
+        toolbar.set_orientation(Gtk.Orientation.HORIZONTAL)
+        toolbar.set_show_arrow(True)
+        model.pack_start(toolbar,False,False,0)
+        model.pack_start(view,True,True,0)
+        scroll=Gtk.ScrolledWindow(min_content_width=280)
+        scroll.set_overlay_scrolling(False)
+        scroll.add(panel)
+        split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL,wide_handle=True)
+        split.pack1(model,resize=True,shrink=False)
+        split.pack2(scroll,resize=True,shrink=False)
+        self.panel=split
+        split.show_all()
+        return split
+
+    def notifyAtomSelection(self,sel,origin):
+        if self.embedded_stm is not None:self.embedded_stm.view.queue_draw()
 
     def setSystem(self,s):
         self.system=s
         self.updateSystem()
 
     def updateSystem(self,x=None):
-        s=self.system
+        if self.embedded_stm is not None:
+            self.embedded_stm.setSystem(self.system)
 
 
     def applet_activated(self,rep,a):
+        if self.embedded_stm is not None and a is not self.embedded_stm:return
         if  isinstance(a,p4vasp.applet.STMWindowApplet.STMWindowApplet):
             self.pin_status=a.pin_status
             self.updatePinStatusImage()
@@ -81,6 +119,8 @@ class STMWindowControlApplet(Applet):
                 self.csadj1.set_value(float(sd.n1))
                 self.csadj2.set_value(float(sd.n2))
             self.updatemode()
+            if self.embedded_stm is not None and self.xml.get_widget("view_structure_button").get_active():
+                self.on_view_structure_button_toggled_handler()
 #      if self.getMode()==0:
 #        self.psadj.configure(a.n,0,a.getMaxN(),1,0,0)
 #      else:
@@ -107,6 +147,7 @@ class STMWindowControlApplet(Applet):
         self.applet_activated(None, self.swin())
 
     def getSWinApplet(self):
+        if self.embedded_stm is not None:return self.embedded_stm
         return applets().getActive(p4vasp.applet.STMWindowApplet.STMWindowApplet)
 
     def swin(self):
@@ -463,6 +504,9 @@ class STMWindowControlApplet(Applet):
         sw=self.swin()
         while os.path.exists("p4vasp_STM_%04d.tga"%i):
             i+=1
+        if self.embedded_stm is not None:
+            sw.win.saveScreenshot("p4vasp_STM_%04d.tga"%i)
+            return
 
         x=sw.win.x
         y=sw.win.y
@@ -478,16 +522,18 @@ class STMWindowControlApplet(Applet):
         sw.win.saveScreenshot("p4vasp_STM_%04d.tga"%i)
 
     def on_view_structure_button_toggled_handler(self,*argv):
-        if self.xml.get_widget("view_structure_button").get_active():
-            self.swin().setStructure(self.system.INITIAL_STRUCTURE)
+        viewer=self.swin()
+        if viewer.system is not None and self.xml.get_widget("view_structure_button").get_active():
+            viewer.setStructure(viewer.system.INITIAL_STRUCTURE)
         else:
-            self.swin().setStructure(None)
+            viewer.setStructure(None)
 
     def on_structure_offset_entry_activate_handler(self,*argv):
         try:
             v=float(self.xml.get_widget("structure_offset_entry").get_text())
         except:
             msg().error("Float expected in 'Structure offset'")
+            return
         sw=self.swin()
         sw.structure_offset=v
         sw.updateOrigin()
@@ -499,6 +545,9 @@ class STMWindowControlApplet(Applet):
         self.getSWinApplet().pin_status=self.pin_status
 
     def destroy(self):
+        if self.embedded_stm is not None:
+            self.embedded_stm.on_loaded=None
+            self.embedded_stm.system=None
         if self.applet_activated in applets().notify_on_activate:
             applets().notify_on_activate.remove(self.applet_activated)
 

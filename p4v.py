@@ -637,7 +637,8 @@ class Frame(SystemListListener):
                         "clicked",
                         lambda widget, name=applet_name, frame=self:
                             frame.openModelAction(widget,name) if name in frame.MODEL_ACTIONS
-                            else startApplet(widget,name,frame),
+                            else startApplet(widget,name,frame,hosted_stm=name ==
+                                             'p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet'),
                     )
 
     def clearEmbeddedAppletBox(self,keep=None):
@@ -921,13 +922,16 @@ def idle_func():
         vbequeue.pop()
     return True
 
-def startApplet(widget,applet,frame,model_owner=None):
+def startApplet(widget,applet,frame,model_owner=None,hosted_stm=False):
 #  print "start",applet
 #  a=appletfactory().create(applet)
 #  frame.showApplet(a)
 #  applets().getActive(applet)
     try:
         a=applets().findActive(applet)
+        if hosted_stm and a is not None and not a.hosted:
+            a.destroyApplet()
+            a=None
         if a is not None and a is frame.model_owner:
             from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
             a=next((candidate for candidate in applets()
@@ -939,6 +943,8 @@ def startApplet(widget,applet,frame,model_owner=None):
             raise RuntimeError("Applet is not registered: %s"%applet)
         if model_owner is not None:
             a.model_owner=model_owner
+        if hosted_stm:
+            a.hosted=True
         applets().activate(a)
         # New applets are shown by the repository append notification.
         # Existing applets need an explicit show to switch back to them.
