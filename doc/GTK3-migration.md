@@ -811,6 +811,16 @@ Focused editable GTK fields use local text history. Build’s raw POSCAR text
 commits on focus loss, switching to the table, or saving. The embedded startup
 and Measure/Build GTK integration tests exercise the chooser and both histories.
 
+### Build atom row drag and drop (2026-11-29)
+
+BuilderApplet registers GTK drag and drop on its atom TreeView. The
+insertion indicator and edge scrolling use the displayed GTK model.
+Build applies the move to INITIAL_STRUCTURE and remaps the selection
+before notifying the shared structure views. Structure.reorderAtoms
+keeps coordinates and selective dynamics aligned and rebuilds contiguous
+species records for POSCAR output. One drop is one structure history entry.
+Run test/testMeasureGtk.py for the GTK drop and POSCAR roundtrip regression.
+
 ### Cairo Show with compatible Control (2026-11-26)
 
 StructureWindowApplet creates gtk3.structure_window.CairoStructureWindow for

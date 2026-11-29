@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## Build 原子表拖动排序（2026-11-29）
+
+- Build 原子表支持拖动单行或多选行到目标行前后，靠近边缘滚动。行号、模型选择和 POSCAR 顺序同步。坐标与 selective dynamics 随原子移动，按连续元素组重写元素及数量，保留每组 metadata。一次拖动对应一次撤销。
+- macOS arm64 用 GTK 拖放信号验证插入线、混合元素重排及 POSCAR 回读、约束、选择、撤销/重做；10 GTK 和 59 核心检查通过。未用物理鼠标检查跨屏拖动，Linux/Windows 未验收。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## 结构保存、撤销与重做（2026-11-29）
 
 - 主 GTK 窗口和独立 Cairo 结构窗口支持 Ctrl+S、Ctrl+Z、Ctrl+Shift+Z。每个打开的体系保留五次已提交的初始结构修改。结构视图、Build 与其他结构编辑面板共用记录。Build 的原始 POSCAR 文本在离开编辑区、切换表格或保存时提交；文本焦点内的撤销和重做只作用于文本。

@@ -30,7 +30,7 @@ from p4vasp.Structure import *
 from p4vasp.SystemPM import *
 import p4vasp.Selection
 from p4vasp import gtk3 as gtk
-from p4vasp.gtk3 import gobject
+from p4vasp.gtk3 import Gdk, GLib, Gtk, gobject
 from p4vasp.gtk3 import pango
 
 class StructureTreeModel(gtk.GenericTreeModel):
@@ -267,7 +267,116 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.treeselect=self.treeview.get_selection()
         self.treeselect.set_mode(gtk.SELECTION_MULTIPLE)
         self.selection_handler=self.treeselect.connect("changed",self.treeselect_h)
+        targets = [Gtk.TargetEntry.new("application/x-p4vasp-build-rows", Gtk.TargetFlags.SAME_WIDGET, 0)]
+        self.drag_rows = None
+        self.drag_scroll_id = None
+        self.treeview.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, targets, Gdk.DragAction.MOVE)
+        self.treeview.drag_dest_set(Gtk.DestDefaults(0), targets, Gdk.DragAction.MOVE)
+        self.treeview.connect("drag-begin", self.begin_row_drag)
+        self.treeview.connect("drag-end", self.end_row_drag)
+        self.treeview.connect("drag-leave", self.clear_row_drop)
+        self.treeview.connect("drag-motion", self.highlight_row_drop)
+        self.treeview.connect("drag-drop", self.drop_rows)
+        self.treeview.connect("destroy", self.clear_row_drop, None, 0)
         self.notifyAtomSelection(p4vasp.Selection.selection(),self)
+
+    def begin_row_drag(self, view, context):
+        model, paths = self.treeselect.get_selected_rows()
+        rows = [path.get_indices()[0] for path in paths]
+        self.drag_rows = (model, rows) if rows else None
+
+    def end_row_drag(self, view, context):
+        self.drag_rows = None
+        self.clear_row_drop(view, context, 0)
+
+    def clear_row_drop(self, view, context, time):
+        if self.drag_scroll_id is not None:
+            GLib.source_remove(self.drag_scroll_id)
+            self.drag_scroll_id = None
+        if not view.in_destruction():
+            view.set_drag_dest_row(None, Gtk.TreeViewDropPosition.BEFORE)
+
+    def scroll_row_drag(self, view):
+        context, x, y = self.drag_pointer
+        dest = self.row_drop_location(view, context, x, y)
+        if dest is None:
+            self.drag_scroll_id = None
+            return False
+        adjustment = view.get_vadjustment()
+        _, bin_y = view.convert_widget_to_bin_window_coords(x, y)
+        if bin_y < 24:
+            adjustment.set_value(adjustment.get_value() - 12)
+        elif y > view.get_allocated_height() - 24:
+            adjustment.set_value(adjustment.get_value() + 12)
+        view.set_drag_dest_row(*dest)
+        return True
+
+    def row_drop_location(self, view, context, x, y):
+        if (self.drag_rows is None or self.drag_rows[0] is not view.get_model()
+                or Gtk.drag_get_source_widget(context) is not view):
+            return None
+        dest = view.get_dest_row_at_pos(x, y)
+        if dest is None:
+            _, bin_y = view.convert_widget_to_bin_window_coords(x, y)
+            if bin_y < 0:
+                return None
+            path = Gtk.TreePath.new_from_indices([len(view.get_model()) - 1])
+            return path, Gtk.TreeViewDropPosition.AFTER
+        path, position = dest
+        if position == Gtk.TreeViewDropPosition.INTO_OR_BEFORE:
+            position = Gtk.TreeViewDropPosition.BEFORE
+        elif position == Gtk.TreeViewDropPosition.INTO_OR_AFTER:
+            position = Gtk.TreeViewDropPosition.AFTER
+        return path, position
+
+    def highlight_row_drop(self, view, context, x, y, time):
+        dest = self.row_drop_location(view, context, x, y)
+        if dest is None:
+            self.clear_row_drop(view, context, time)
+            return False
+        view.set_drag_dest_row(*dest)
+        self.drag_pointer = context, x, y
+        if self.drag_scroll_id is None:
+            self.drag_scroll_id = GLib.timeout_add(50, self.scroll_row_drag, view)
+        Gdk.drag_status(context, Gdk.DragAction.MOVE, time)
+        return True
+
+    def drop_rows(self, view, context, x, y, time):
+        dest = self.row_drop_location(view, context, x, y)
+        if dest is None:
+            return False
+        path, position = dest
+        index = path.get_indices()[0] + (position == Gtk.TreeViewDropPosition.AFTER)
+        self.clear_row_drop(view, context, time)
+        try:
+            moved_to = self.move_atom_rows(self.drag_rows[1], index)
+            if moved_to is not None:
+                view.scroll_to_cell(Gtk.TreePath.new_from_indices([moved_to]))
+        except ValueError as error:
+            msg().error(str(error))
+            Gtk.drag_finish(context, False, False, time)
+        else:
+            Gtk.drag_finish(context, True, False, time)
+        return True
+
+    def move_atom_rows(self, rows, index):
+        system = getCurrentSystemPM()
+        structure = self.getCurrentStructure()
+        selected = set(rows)
+        remaining = [i for i in range(len(structure)) if i not in selected]
+        index -= sum(i < index for i in selected)
+        order = remaining[:index] + sorted(selected) + remaining[index:]
+        if order == list(range(len(structure))):
+            return
+        new_indices = {old: new for new, old in enumerate(order)}
+        selection = p4vasp.Selection.selection()
+        with structure_edit(system, structure):
+            structure.reorderAtoms(order)
+            selection.setSelection([(new_indices[i], x, y, z) for i, x, y, z in selection if i in new_indices])
+        systemlist().notifySystemChanged()
+        selection.notify(self)
+        self.notifyAtomSelection(selection, self)
+        return index
 
     def treeselect_h(self,ts):
         self.noselflag=1

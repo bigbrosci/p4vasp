@@ -1355,6 +1355,34 @@ class Structure(ToXMLHelper,Parseable,ToString):
                 j=self.info.findRecordIndexContaining(after,structure.getRecordForAtom(i)[after])
                 self.appendAtom(j,structure[i])
 
+    def reorderAtoms(self, order):
+        """Apply a permutation, keeping atom flags and contiguous species records aligned."""
+        if sorted(order) != list(range(len(self))):
+            raise ValueError("Atom order must contain every atom index once.")
+        counts = self.atomspertype
+        if sum(counts) != len(self) or any(count < 0 for count in counts):
+            raise ValueError("Species counts do not match the number of atoms.")
+        atomtypes = self.info.atomtypes
+        count_column = atomtypes.field.index("atomspertype")
+        species = []
+        for index, count in enumerate(counts):
+            record = atomtypes.getRecord(index).getRecord()[:]
+            record[count_column] = 0
+            species.extend([record] * count)
+        records = []
+        previous = None
+        for index in order:
+            current = species[index]
+            if current != previous:
+                records.append(current[:])
+                previous = current
+            records[-1][count_column] += 1
+        self.positions.data = [self.positions[index] for index in order]
+        if self.selective is not None:
+            self.selective = VArray(
+                [self.selective[index] for index in order], t=LOGICAL_TYPE, name="selective")
+        atomtypes.data = records
+
     def keepOnly(self,select):
         """Remove all atoms *except* those selected by *select*.
     Select can be array of indices of a string representing a selective language expression

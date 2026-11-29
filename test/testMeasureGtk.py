@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
 import cairo
 from p4vasp import scheduler
@@ -244,6 +245,60 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             shortcut(shift=True)
             assert structure.comment == 'Edited comment'
             print('PASS Build entry and POSCAR draft undo isolation and shared geometry history', flush=True)
+            from io import StringIO
+            from p4vasp.Structure import Structure
+            original_order = [tuple(p) for p in structure]
+            structure.info.allocate(2)
+            structure.info[0].element = 'Cu'
+            structure.info[0].atomspertype = 3
+            structure.info[1].element = 'H'
+            structure.info[1].atomspertype = 1
+            structure.info[1].mass = 1.008
+            structure.setSelective()
+            structure.selective[3] = [False, True, False]
+            owner.updateSystem()
+            sidebar.updateStructure()
+            view = sidebar.treeview
+            pump()
+            view.grab_focus()
+            selection().setSelection([3])
+            selection().notify(None)
+            path0 = Gtk.TreePath.new_from_indices([0])
+            area = view.get_cell_area(path0, view.get_column(0))
+            x, y = view.convert_bin_window_to_widget_coords(area.x + 4, area.y + area.height - 2)
+            context = Gdk.DragContext()
+            view.emit('drag-begin', context)
+            with patch.object(Gtk, 'drag_get_source_widget', return_value=view), \
+                    patch.object(Gdk, 'drag_status'), patch.object(Gtk, 'drag_finish') as finish:
+                assert view.emit('drag-motion', context, x, y, 0)
+                dest, position = view.get_drag_dest_row()
+                assert dest.get_indices() == [0] and position == Gtk.TreeViewDropPosition.AFTER
+                assert view.emit('drag-drop', context, x, y, 0)
+                finish.assert_called_once_with(context, True, False, 0)
+            view.emit('drag-end', context)
+            assert [tuple(p) for p in structure] == [original_order[i] for i in (0, 3, 1, 2)]
+            assert selection().getAtoms() == [1] and sidebar.treeselect.count_selected_rows() == 1
+            assert viewer.view.data['symbols'] == ['Cu', 'H', 'Cu', 'Cu']
+            assert structure.info[1].mass == 1.008
+            poscar = structure.toString()
+            assert poscar.splitlines()[5:7] == ['Cu H Cu', ' 1 1 2']
+            saved = Structure()
+            saved.read(StringIO(poscar))
+            assert saved.selective[1] == [False, True, False]
+            assert [tuple(p) for p in saved] == [tuple(p) for p in structure]
+            shortcut()
+            assert [tuple(p) for p in structure] == original_order
+            assert structure.atomspertype == [3, 1] and selection().getAtoms() == [3]
+            shortcut(shift=True)
+            assert structure.atomspertype == [1, 1, 2] and selection().getAtoms() == [1]
+            sidebar.move_atom_rows([1], 4)
+            assert structure.atomspertype == [3, 1] and selection().getAtoms() == [3]
+            assert [tuple(p) for p in structure] == original_order
+            sidebar.move_atom_rows([1, 3], 0)
+            assert [tuple(p) for p in structure] == [original_order[i] for i in (1, 3, 0, 2)]
+            assert structure.atomspertype == [1, 1, 2]
+            print('PASS Build GTK row drop, mixed species POSCAR roundtrip, flags and undo/redo', flush=True)
+
         window.check_resize()
         image=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.get_allocated_width(),window.get_allocated_height())
         window.draw(cairo.Context(image))
