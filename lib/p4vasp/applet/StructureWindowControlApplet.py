@@ -50,6 +50,42 @@ class SubtrSequence:
 
 class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
+    VIEW_TOOLS = (
+        ('front_button','back_button','left_button','right_button','top_button',
+         'bottom_button','ortho_button','persp_button','side_button'),
+        ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
+         'tuc_button','showcell_button','hidecell_button','wb_button','bw_button','foto_button'),
+    )
+
+    @classmethod
+    def createViewTools(cls,owner):
+        """Reuse the existing Glade icons and Control callbacks beside the hosted model."""
+        from gi.repository import GdkPixbuf
+        from p4vasp.util import loadGlade
+        controller=cls()
+        controller.model_owner=owner
+        sources=[loadGlade('swincontrol.glade',name) for name in ('toolbar1','toolbar2')]
+        tools=gtk.Gtk.Box(orientation=gtk.Gtk.Orientation.VERTICAL)
+        for names in cls.VIEW_TOOLS:
+            toolbar=gtk.Gtk.Toolbar(show_arrow=True,toolbar_style=gtk.TOOLBAR_ICONS,
+                                    icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR)
+            tools.pack_start(toolbar,False,False,0)
+            for name in names:
+                source=next(source for source in sources if source.get_widget(name) is not None)
+                item=source.get_widget(name)
+                image=item.get_icon_widget()
+                pixbuf=image.get_pixbuf() if image is not None else None
+                if pixbuf and max(pixbuf.get_width(),pixbuf.get_height())>22:
+                    width,height=pixbuf.get_width(),pixbuf.get_height()
+                    scale=22/max(width,height)
+                    image.set_from_pixbuf(pixbuf.scale_simple(round(width*scale),round(height*scale),
+                                                              GdkPixbuf.InterpType.BILINEAR))
+                item.get_parent().remove(item)
+                toolbar.insert(item,-1)
+                signal=f'on_{name}_clicked'
+                source.signal_connect(signal,getattr(controller,signal+'_handler'))
+        return tools
+
     def __init__(self):
         Applet.__init__(self)
         self.gladefile="swincontrol.glade"
@@ -221,6 +257,20 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     def initUI(self):
         self.xml.get_widget("toolbar1").set_style(gtk.TOOLBAR_ICONS)
         self.xml.get_widget("toolbar2").set_style(gtk.TOOLBAR_ICONS)
+        if getattr(self,'model_owner',None):
+            # Applet and animation actions still belong to the right-hand panel.
+            utility=gtk.Gtk.Toolbar(toolbar_style=gtk.TOOLBAR_ICONS,icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR)
+            for name in ('pin_button','embedded_button','anim_button'):
+                item=self.xml.get_widget(name)
+                item.get_parent().remove(item)
+                utility.insert(item,-1)
+            for name in ('toolbar1','toolbar2'):
+                bar=self.xml.get_widget(name)
+                bar.get_parent().remove(bar)
+            controls=self.xml.get_widget('vbox2')
+            controls.pack_start(utility,False,False,0)
+            controls.reorder_child(utility,0)
+            utility.show_all()
 
         cs1=self.xml.get_widget("cell_scale1")
         cs2=self.xml.get_widget("cell_scale2")

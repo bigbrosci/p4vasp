@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 视图工具移到模型上方（2026-11-29）
+
+- Show／Control／Build 共用左侧模型上方两排视图图标，复用 `swincontrol.glade` 与已有回调。窄窗使用 GTK 溢出菜单；右栏保留固定体系、停靠、动画及原参数。专用透视窗口打开后，主窗口仍可点击正交按钮回到 Cairo。
+- macOS arm64 实际 Show/Control/Build 入口、Front/Top、透视/正交及 Build 缩放验证通过，已查看实际分栏图。独立 Show、XDATCAR、10 GTK、59 基础、语法/diff 通过。Windows 未构建。详见 [11 月 29 日更新](update_history/update_2026_11_29.md)。
+
 ## 桌面原子索引统一为零基（2026-11-29）
 
 - Build 表、Build 物种编号、Measure（含两两距离行列）、Move、Rotate、VAC 显示与主界面 Selection 使用零基。Local DOS 与 DOS 分析界面也用零基，兼容转换 Gen/worker、已保存曲线、原 DOS CLI 和 CSV/脚本的既有一基数据，周期平移量不变。

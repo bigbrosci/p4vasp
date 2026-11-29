@@ -115,22 +115,39 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert viewer.widget.get_parent() is frame.applet_box and viewer.view.get_mapped()
     assert viewer.view.rotation==rotation and viewer.view.zoom==1.35
     assert selection().getAtoms()==[0,1,2,3]
+    orientation,view_actions=viewer.view_tools.get_children()
+    assert orientation.get_parent().get_parent() is viewer.widget
+    assert orientation.get_mapped() and view_actions.get_mapped()
+    assert orientation.get_n_items()==9 and view_actions.get_n_items()==11
+    orientation.get_nth_item(0).emit('clicked')  # Front
+    assert viewer.view.rotation!=rotation
+    rotation=viewer.view.rotation
     for applet_class in (StructureWindowControlApplet,BuilderApplet):
         click(applet_class.__name__)
         sidebar=frame.embedded_applet
         assert isinstance(sidebar,applet_class)
         assert viewer.view.get_toplevel() is sidebar.panel.get_toplevel() is window
         assert viewer.view.get_mapped() and sidebar.panel.get_mapped()
+        assert orientation.get_mapped() and view_actions.get_mapped()
         left,_=viewer.view.translate_coordinates(window,0,0)
         right,_=sidebar.panel.translate_coordinates(window,0,0)
         assert left < right and viewer.view.get_allocated_width()>200
         assert not [widget for widget in Gtk.Window.list_toplevels()
                     if widget is not window and widget.get_visible()]
         if isinstance(sidebar,StructureWindowControlApplet):
-            sidebar.on_top_button_clicked_handler(None)
+            assert sidebar.xml.get_widget('toolbar1').get_parent() is None
+            assert sidebar.xml.get_widget('toolbar2').get_parent() is None
+            orientation.get_nth_item(4).emit('clicked')  # Top
             assert viewer.view.rotation!=rotation
+            orientation.get_nth_item(7).emit('clicked')  # Perspective
+            assert viewer._legacy_visible and orientation.get_visible()
+            orientation.get_nth_item(6).emit('clicked')  # Orthographic
+            assert owner.swin is viewer and viewer.view.get_visible()
             rotation=viewer.view.rotation
         else:
+            zoom=viewer.view.zoom
+            view_actions.get_nth_item(1).emit('clicked')  # Zoom in
+            assert viewer.view.zoom>zoom
             assert [row[0] for row in sidebar.treeview.get_model()]==['0','1','2','3']
             structure=owner.system.INITIAL_STRUCTURE
             sidebar.edited_h(None,'0','2.5',sidebar.model,0)

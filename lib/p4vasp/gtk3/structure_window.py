@@ -135,6 +135,11 @@ class CairoStructureWindow:
             self.widget.connect('delete-event',self.closed)
             self.widget.connect('focus-in-event',self.activated)
         self.view=self.controller.view;self.view.repeat_limit=10;self.view.centered_images=True;self.view.wrap_positions=False;self.win=WindowHandle(self)
+        if embedded:
+            from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
+            self.view_tools=StructureWindowControlApplet.createViewTools(owner)
+            panel.pack_start(self.view_tools,False,False,0)
+            panel.reorder_child(self.view_tools,0)
         self.view.connect_after('draw',self.draw_arrows)
         self.widget.show_all()
     def activated(self,*_):
@@ -285,7 +290,12 @@ class CairoStructureWindow:
         self._legacy.setArrowsScale(self._arrow_scale);self._legacy.showCell(self.view.show_cell)
         self._legacy.setBackground(*self.getBackground())
         drawer=self.structure_drawer;self._legacy.setCellColor(drawer.cell_red,drawer.cell_green,drawer.cell_blue)
-        self.widget.hide();self._legacy_visible=True;self.owner.swin=self._legacy
+        if self.embedded:
+            self.view.set_no_show_all(True)
+            self.view.hide()
+        else:
+            self.widget.hide()
+        self._legacy_visible=True;self.owner.swin=self._legacy
         from p4vasp import msg
         msg().status('Volume/perspective uses the dedicated OpenGL renderer; ordinary Show uses Cairo.')
         return self._legacy
@@ -301,6 +311,7 @@ class CairoStructureWindow:
             camera=([[legacy.navigator.getRotMatElement(i,j) for j in range(4)] for i in range(4)],legacy.navigator.getZoom())
             legacy.win.hide()
         self._legacy_visible=False;self._perspective=False;self.owner.swin=self
+        if self.embedded:self.view.set_no_show_all(False)
         self.widget.show_all();self.owner.updateSeq()
         if camera and self.view.data:
             matrix,zoom=camera
