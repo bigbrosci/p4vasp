@@ -711,6 +711,7 @@ class Frame(SystemListListener):
             viewer.view.zoom=previous_view.zoom
             viewer.view.pan=previous_view.pan
             viewer.view_tools.bond_toggle.set_active(previous_view.show_bonds)
+            viewer.setRadiusFactor(previous_view.radius_factor)
             viewer.redraw()
         if action=='show':
             self.root_window.set_focus(None)

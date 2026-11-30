@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构视图球大小滑块（2026-11-29）
+
+- 视图工具栏新增 Sphere 滑块，鼠标可从 1× 拖到 3×，与 Control 共用球半径设置。读数显示 Control 的实际值，包括其较宽范围。启动／Measure 切入 Show 时传递球大小，专用 OpenGL 保持联动。
+- macOS arm64 验证滑块范围、双向同步、范围外读数、启动交接、OpenGL 球半径、两行截图，10 GTK 和 59 核心通过。Linux/Windows 未验证。
+
 ## 结构视图绕质量中心旋转（2026-11-29）
 
 - 共享结构工具栏新增 X/Y/Z 圆箭头，每次绕对应笛卡尔轴转动视图 15°。质量中心由元素质量和当前晶胞副本计算，补偿平移使其在屏幕上保持固定。专用 OpenGL 激活期间禁用三个按钮。

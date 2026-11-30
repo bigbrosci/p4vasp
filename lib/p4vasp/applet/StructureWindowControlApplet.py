@@ -51,7 +51,7 @@ class SubtrSequence:
 class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
     VIEW_TOOLS = (
-        ('front_button','back_button','left_button','right_button','top_button',
+        ('sphere_size_tool','front_button','back_button','left_button','right_button','top_button',
          'bottom_button','ortho_button','persp_button','side_button',
          'rotate_x_button','rotate_y_button','rotate_z_button'),
         ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
@@ -102,6 +102,42 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
         for names in cls.VIEW_TOOLS:
             for name in names:
+                if name == 'sphere_size_tool':
+                    scale = gtk.Gtk.Scale.new_with_range(gtk.Gtk.Orientation.HORIZONTAL, 1., 3., .1)
+                    scale.set_name('sphere_size_toolbar_scale')
+                    scale.set_digits(1)
+                    scale.set_draw_value(False)
+                    scale.set_size_request(76, -1)
+                    scale.set_value(1.)
+                    size_label = gtk.Gtk.Label(label='1.0×', width_chars=4)
+                    scale.set_tooltip_text('Sphere size · 1×–3×. Control offers an extended range.')
+                    scale.get_accessible().set_name('Sphere size')
+
+                    def resize_spheres(widget):
+                        window = owner.swin if preview else owner._cairo_window
+                        multiplier = widget.get_value()
+                        window.setRadiusFactor(.5 * multiplier)
+                        size_label.set_text(f'{multiplier:.1f}×')
+
+                    scale_handler = scale.connect('value-changed', resize_spheres)
+
+                    def sync_sphere_size(multiplier):
+                        with scale.handler_block(scale_handler):
+                            scale.set_value(multiplier)
+                        size_label.set_text(f'{multiplier:.1f}×')
+
+                    item = gtk.Gtk.ToolItem()
+                    item.set_name(name)
+                    slider = gtk.Gtk.Box(spacing=5, margin_start=5, margin_end=5)
+                    slider.pack_start(gtk.Gtk.Label(label='Sphere'), False, False, 0)
+                    slider.pack_start(scale, False, False, 0)
+                    slider.pack_start(size_label, False, False, 0)
+                    item.add(slider)
+                    first.insert(item, -1)
+                    buttons.append(item)
+                    tools.sphere_scale = scale
+                    tools.sync_sphere_size = sync_sphere_size
+                    continue
                 if name.startswith('rotate_'):
                     axis = 'xyz'.index(name[7])
                     label = f'Rotate {name[7].upper()}'
@@ -161,8 +197,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 pixbuf=image.get_pixbuf() if image is not None else None
                 if pixbuf and max(pixbuf.get_width(),pixbuf.get_height())>22:
                     width,height=pixbuf.get_width(),pixbuf.get_height()
-                    scale=22/max(width,height)
-                    image.set_from_pixbuf(pixbuf.scale_simple(round(width*scale),round(height*scale),
+                    icon_scale=22/max(width,height)
+                    image.set_from_pixbuf(pixbuf.scale_simple(round(width*icon_scale),round(height*icon_scale),
                                                               GdkPixbuf.InterpType.BILINEAR))
                 item.get_parent().remove(item)
                 first.insert(item,-1)
@@ -366,7 +402,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 self.csadj2.set_value(float(j))
                 self.csadj3.set_value(float(k))
                 self.ass_adj.set_value(float(sw.getArrowsScale()))
-                self.sss_adj.set_value(float(sw.getRadiusFactor()*2.0))
+                self.bind_sphere_size(a)
             self.xml.get_widget("dsx_entry").set_text(str(sw.dsx))
             self.xml.get_widget("dsy_entry").set_text(str(sw.dsy))
             self.xml.get_widget("dsz_entry").set_text(str(sw.dsz))
@@ -415,14 +451,13 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         self.csadj2.connect("value-changed",self.on_cell_scale_changed)
         self.csadj3.connect("value-changed",self.on_cell_scale_changed)
 
-        self.sss_adj=gtk.Adjustment(value=1.0, lower=0.1, upper=5.0,
+        self.default_sphere_adjustment=gtk.Adjustment(value=1.0, lower=0.1, upper=5.0,
                                     step_increment=0.1, page_increment=0.0,
                                     page_size=0.0)
-        sss=self.xml.get_widget("sphere_size_scale")
+        self.default_sphere_adjustment.connect("value-changed",self.on_sphere_size_scale_changed)
         self.levelentry=self.xml.get_widget("levelentry")
         self.subtrentry=self.xml.get_widget("subtrentry")
-        sss.set_adjustment(self.sss_adj)
-        self.sss_adj.connect("value-changed",self.on_sphere_size_scale_changed)
+        self.bind_sphere_size(self.getSWinApplet())
 
         self.ass_adj=gtk.Adjustment(value=1.0, lower=0.1, upper=20.0,
                                     step_increment=0.1, page_increment=0.0,
@@ -549,6 +584,11 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         self.swin().setMultiple(int(self.csadj1.get_value()),
                                 int(self.csadj2.get_value()),
                                 int(self.csadj3.get_value()))
+    def bind_sphere_size(self, owner):
+        window = getattr(owner, '_cairo_window', None)
+        self.sss_adj = window.sphere_adjustment if window is not None else self.default_sphere_adjustment
+        self.xml.get_widget('sphere_size_scale').set_adjustment(self.sss_adj)
+
     def on_sphere_size_scale_changed(self,*arg):
         self.swin().setRadiusFactor(0.5*self.sss_adj.get_value())
     def on_arrows_size_scale_changed(self,*arg):

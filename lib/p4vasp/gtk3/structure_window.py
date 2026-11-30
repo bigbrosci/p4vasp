@@ -143,6 +143,10 @@ class PreviewViewControls:
     def showBonds(self, value):
         self.view.set_bonds_visible(value)
 
+    def setRadiusFactor(self, value):
+        self.view.radius_factor = value
+        self.redraw()
+
     def createTools(self,*,promote=None):
         from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
         return StructureWindowControlApplet.createViewTools(SimpleNamespace(swin=self),preview=True,promote=promote)
@@ -154,6 +158,10 @@ class CairoStructureWindow:
         self._legacy=None;self._legacy_visible=False;self._perspective=False
         self._needs_initial_fit=True;self._radius_factor=RADIUS_FACTOR;self.multiple=(1,1,1)
         self._last_multiple=(1,1,1)
+        self.sphere_adjustment = Gtk.Adjustment(value=2 * self._radius_factor, lower=.1, upper=5.,
+                                               step_increment=.1, page_increment=.5)
+        self._sphere_handler = self.sphere_adjustment.connect(
+            'value-changed', lambda adjustment: self.setRadiusFactor(.5 * adjustment.get_value()))
         self.chgcar=None;self.dsx=self.dsy=self.dsz=2;self._arrows=None;self._arrow_scale=1.
         self.structure_drawer=Drawer(self);self.navigator=Navigator(self)
         self.arrows_drawer=SimpleNamespace(red=.5,green=1.,blue=.5,arrow_radius=.1,arrowhead_radius=.2,arrowhead_length=.2)
@@ -264,7 +272,16 @@ class CairoStructureWindow:
         self.multiple=multiple;self.updateStructure()
         if self._legacy_visible:self._legacy.setMultiple(*self.multiple)
     def getMultiple(self):return self.multiple
-    def setRadiusFactor(self,value):self._radius_factor=float(value);self.updateStructure()
+    def setRadiusFactor(self, value):
+        self._radius_factor = self.view.radius_factor = float(value)
+        multiplier = 2 * self._radius_factor
+        with self.sphere_adjustment.handler_block(self._sphere_handler):
+            self.sphere_adjustment.set_value(multiplier)
+        self.view_tools.sync_sphere_size(multiplier)
+        if self._legacy_visible:
+            self._legacy.setRadiusFactor(self._radius_factor)
+        self.redraw()
+
     def getRadiusFactor(self):return self._radius_factor
     def showCell(self,value):
         self.structure_drawer.showcellflag=bool(value);self.view.set_cell_visible(value)
@@ -348,7 +365,7 @@ class CairoStructureWindow:
     def return_to_cairo(self):
         legacy=self._legacy;camera=None
         if legacy:
-            self._radius_factor=legacy.getRadiusFactor();self.multiple=legacy.getMultiple()
+            self.setRadiusFactor(legacy.getRadiusFactor());self.multiple=legacy.getMultiple()
             self._arrow_scale=legacy.getArrowsScale()
             self.setHiddenAtoms([i for i in range(legacy.structure_drawer.info.len()) if legacy.structure_drawer.info.getRecord(i).hidden])
             self.showCell(legacy.structure_drawer.showcellflag)

@@ -117,12 +117,17 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
     startup=frame.embedded_applet
+    startup_scale = startup.view_tools.sphere_scale
+    assert startup_scale.get_value() == 1.
+    startup_scale.set_value(2.)
+    assert startup.view.radius_factor == 1.
     startup_bonds = tool(startup.view_tools, 'bonds_button')
     assert startup_bonds.get_active() and startup.view.show_bonds
     startup_bonds.set_active(False)
     assert not startup.view.show_bonds
     tool(startup.view_tools,'ortho_button').emit('clicked')  # Orthographic
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
+    assert frame.model_owner.swin.view_tools.sphere_scale.get_value() == 2.
     assert frame.model_owner.swin.view.get_toplevel() is window
     assert selection().getAtoms()==[0,1,2,3]
 
@@ -164,18 +169,18 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         window.draw(cairo.Context(image))
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
-    window.resize(1060,650)
-    pump(lambda: first_row.get_n_items()==24 and not second_row.get_mapped()
+    window.resize(1180,650)
+    pump(lambda: first_row.get_n_items()==25 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: first_row.get_n_items()==12 and second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==13 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
     assert second_row.get_n_items()==12
     save_wrap_screenshot('two-rows')
-    window.resize(1060,650)
-    pump(lambda: first_row.get_n_items()==24 and not second_row.get_mapped())
+    window.resize(1180,650)
+    pump(lambda: first_row.get_n_items()==25 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')
@@ -194,6 +199,16 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         assert not [widget for widget in Gtk.Window.list_toplevels()
                     if widget is not window and widget.get_visible()]
         if isinstance(sidebar,StructureWindowControlApplet):
+            scale = viewer.view_tools.sphere_scale
+            assert scale.get_mapped()
+            assert scale.get_adjustment().get_lower() == 1. and scale.get_adjustment().get_upper() == 3.
+            scale.set_value(3.)
+            assert sidebar.sss_adj.get_value() == 3. and viewer.view.radius_factor == 1.5
+            sidebar.sss_adj.set_value(.5)
+            assert scale.get_value() == 1. and viewer.view.radius_factor == .25
+            assert scale.get_parent().get_children()[-1].get_text() == '0.5×'
+            sidebar.sss_adj.set_value(2.4)
+            assert scale.get_value() == 2.4 and viewer.view.radius_factor == 1.2
             assert sidebar.xml.get_widget('toolbar1').get_parent() is None
             assert sidebar.xml.get_widget('toolbar2').get_parent() is None
             tool(viewer.view_tools,'top_button').emit('clicked')  # Top

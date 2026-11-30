@@ -962,6 +962,9 @@ pin, docking, and animation actions on the right. The shared projection buttons
 remain accessible while the dedicated perspective renderer is open.
 The bond toggle defaults to visible and applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
+The shared Sphere slider covers 1×–3× and maps to the same radius factor as
+Control. The toolbar readout tracks the actual value, including values chosen
+with the wider Control slider.
 The X/Y/Z rotation buttons step the Cairo camera by 15° around the world axes
 through the mass-weighted center of the displayed structure and its replicas.
 They compensate camera pan to preserve that point on screen and are disabled

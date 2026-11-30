@@ -163,6 +163,8 @@ with tempfile.TemporaryDirectory() as directory:
     # Perspective hands the full existing interface to the dedicated renderer.
     window.navigator.setPerspective(1);pump()
     assert owner.swin is window._legacy and window._legacy_visible
+    window.view_tools.sphere_scale.set_value(3.)
+    assert window._legacy.getRadiusFactor() == 1.5
     assert not any(button.get_sensitive() for button in window.view_tools.axis_rotations)
     bond_toggle.set_active(False)
     assert window._legacy.structure_drawer.getBondFactor() == 0.
