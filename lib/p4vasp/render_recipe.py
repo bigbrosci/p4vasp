@@ -35,6 +35,13 @@ def validate(data):
     if list(matrix[3]) != [0,0,0,1]: raise ValueError('Preset matrix must be affine')
     for key in ('zoom','width','height'): _number(camera[key],True)
     if not isinstance(camera['perspective'],bool): raise ValueError('Invalid projection flag')
+    if 'focal_distance' in camera:
+        _number(camera['focal_distance'], True)
+    if 'screen_pan' in camera:
+        if len(camera['screen_pan']) != 2:
+            raise ValueError('Preset screen pan must contain two coordinates')
+        for value in camera['screen_pan']:
+            _number(value)
     if set(settings) != SETTINGS: raise ValueError('Preset render settings are incomplete or unknown')
     for key, choices in dict(model=('spheres','ball-stick','stick','space-filling'),
                              material=('matte','classic','glossy'), renderer=('studio','fast')).items():

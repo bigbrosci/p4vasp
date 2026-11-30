@@ -128,7 +128,7 @@ class StructureView(ModeView):
             px,py=self.pointer;hits=[]
             for n,p in enumerate(self.display_positions()):
                 x,y,z=self.project(p);i=self.indices[n]
-                radius=max(2.,self.projection_scale()*max(.15,self.ball_radii[i]*self.radius_factor))
+                radius=self.atom_screen_radius(i, z)
                 if i not in self.hidden and (px-x)**2+(py-y)**2<=radius**2:hits.append((z,i))
             if hits:self.toggle([max(hits)[1]])
             return True
@@ -153,7 +153,7 @@ class StructureView(ModeView):
         for i,p in zip(self.indices,self.display_positions()):
             if i in chosen and i not in self.hidden:
                 x,y,z=self.project(p)
-                radius=max(2.,self.projection_scale()*max(.15,self.ball_radii[i]*self.radius_factor))+3
+                radius=self.atom_screen_radius(i, z)+3
                 cr.new_sub_path();cr.arc(x,y,radius,0,2*math.pi);cr.stroke()
         if self.box is not None:
             x,y,x1,y1,w,h=self.box

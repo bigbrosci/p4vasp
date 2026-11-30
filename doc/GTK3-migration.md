@@ -29,7 +29,7 @@ loader. This is a GTK3 runtime migration, not a GTK4 port or a wholesale UI rede
 Historical generated documentation is not rewritten.
 
 Ordinary Show now uses the shared GTK/Cairo structure canvas (2026-11-26).
-FLTK/OpenGL remains for dedicated volume/perspective, STM and model previews;
+FLTK/OpenGL remains for dedicated volume, STM and model previews;
 the separate GLUT k-point viewer also remains. Native dependencies are retained.
 
 ### macOS Quartz event ownership (2026-11-03)
@@ -947,7 +947,7 @@ Measure camera and frame back into the model. Control and Build reuse the
 draggable divider. Build displays and edits the initial structure. Its table
 shares selection with the model and keeps the selection during table refresh.
 `Structure → Window` remains the explicit separate model window. The specialized
-OpenGL volume and perspective controls still use their dedicated renderer.
+OpenGL volume controls still use their dedicated renderer.
 
 Build tables and species selectors, Measure, the main Selection field, and
 desktop DOS controls show and accept zero-based atom indices. The DOS panel
@@ -958,8 +958,8 @@ The hosted model reuses the view actions from `swincontrol.glade` above the
 canvas. Front, Bottom and Side are the remaining fixed-view presets. The toolbar uses one row when all buttons fit, wraps to two rows as
 the model pane narrows, and uses GTK overflow menus if two rows still need space. Show,
 Control, and Build use the same view buttons. Control keeps panel-specific
-pin, docking, and animation actions on the right. The shared projection buttons
-remain accessible while the dedicated perspective renderer is open.
+pin, docking, and animation actions on the right. Perspective and orthographic projection share the structure canvas and camera.
+PNG recipes retain the in-window focal distance and pan.
 The bond toggle defaults to visible and applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
 The shared Sphere slider covers 1×–3× and maps to the same radius factor as

@@ -85,9 +85,14 @@ def draw(atoms, bonds, cell_edges, *, size, quality, scale, center,
     w, h = width*quality, height*quality
     pixel_scale = scale*quality
     perspective = bool(camera and camera.get('perspective'))
-    clip_front, clip_back = ((10., -30.) if perspective else (30., -30.)) if camera else (math.inf, -math.inf)
     zoom = camera['zoom'] if camera else 1.
-    origin_z = 20. if perspective else (30. if camera else max(p[2]+r for p, r, _ in atoms)+1)
+    if perspective:
+        from p4vasp.render_cli import perspective_parameters
+        origin_z, focal, clip_front, clip_back = perspective_parameters(camera)
+        pan_x, pan_y = camera.get('screen_pan', (0., 0.))
+    else:
+        clip_front, clip_back = (30., -30.) if camera else (math.inf, -math.inf)
+        origin_z = 30. if camera else max(p[2]+r for p, r, _ in atoms)+1
     cx, cy = (0., 0.) if camera else center
     # a, b, radius, color at each end. Spheres have identical endpoints.
     objects = [(np.array(p), np.array(p), r, np.array(color), np.array(color)) for p, r, color in atoms]
@@ -108,7 +113,8 @@ def draw(atoms, bonds, cell_edges, *, size, quality, scale, center,
         x0, y0, z0 = lower; x1, y1, z1 = upper
         if perspective:
             z0, z1 = max(z0, clip_back), min(z1, clip_front)
-            corners = [(width/2+x*10/(20-z)*scale, height/2-y*10/(20-z)*scale)
+            corners = [(width/2+(x*focal/(origin_z-z)+pan_x)*scale,
+                        height/2-(y*focal/(origin_z-z)+pan_y)*scale)
                        for x in (x0,x1) for y in (y0,y1) for z in (z0,z1)]
         else:
             corners = [(width/2+(x-cx)*scale, height/2-(y-cy)*scale)
@@ -132,9 +138,9 @@ def draw(atoms, bonds, cell_edges, *, size, quality, scale, center,
         rays = np.zeros((*x.shape,3)); rays[...,2] = -1
         origins = np.zeros_like(rays); origins[...,2] = origin_z
         if perspective:
-            rays[...,0], rays[...,1], rays[...,2] = x, y, -10
+            rays[...,0], rays[...,1], rays[...,2] = x-pan_x, y-pan_y, -focal
             rays /= np.linalg.norm(rays, axis=-1, keepdims=True)
-            near, far = 10/-rays[...,2], 50/-rays[...,2]
+            near, far = (origin_z-clip_front)/-rays[...,2], (origin_z-clip_back)/-rays[...,2]
         else:
             origins[...,0], origins[...,1] = x, y
             near, far = 0., origin_z-clip_back

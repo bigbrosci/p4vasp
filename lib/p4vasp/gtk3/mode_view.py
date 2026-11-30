@@ -34,6 +34,7 @@ class ModeView(Gtk.DrawingArea):
         self.hidden=set();self.constrained=set();self.background=(1.,1.,1.);self.cell_color=(0.,0.,0.)
         self.radius_factor=RADIUS_FACTOR;self.bond_factor=BOND_FACTOR;self.bond_color=BOND_COLOR;self.bond_radius=BOND_RADIUS
         self.repeat_limit=5;self.centered_images=False;self.wrap_positions=True
+        self.perspective=False
         self.repeats=(1,1,1);self.show_cell=True;self.show_bonds=True;self.indices=[];self.offsets=[];self.cell_edges=[]
         self.rotation=_multiply(_show_rotation(.3,0),_show_rotation(0,-.4))
         self.pan=(0.,0.,0.);self.zoom=1.;self.default_zoom=1.;self.drag=None
@@ -138,10 +139,24 @@ class ModeView(Gtk.DrawingArea):
     def projection_scale(self):
         return min(self.get_allocated_width(),self.get_allocated_height())*.75/self.extent*self.zoom
 
+    def perspective_distance(self):
+        return self.extent * .85
+
+    def depth_scale(self, depth):
+        if not self.perspective:
+            return 1.
+        distance = self.perspective_distance()
+        return distance / max(.05 * distance, distance - depth)
+
+    def atom_screen_radius(self, index, depth):
+        radius = max(.15, self.ball_radii[index] * self.radius_factor)
+        return max(2., self.projection_scale() * self.depth_scale(depth) * radius)
+
     def project(self,p):
         factor=self.projection_scale();r=self.rotation
         offset=[p[j]-self.center[j] for j in range(3)]
         x,y,z=[sum(r[i][j]*offset[j] for j in range(3)) for i in range(3)]
+        factor *= self.depth_scale(z)
         return (self.get_allocated_width()/2+self.pan[0]+factor*x,
                 self.get_allocated_height()/2-self.pan[1]-factor*y,z)
 
@@ -154,7 +169,6 @@ class ModeView(Gtk.DrawingArea):
         if not self.data:
             cr.set_source_rgb(.35,.35,.35);cr.move_to(18,35);cr.show_text('Open a frequency OUTCAR to preview modes.');return False
         factor=self.projection_scale();project=self.project
-        bond_width=.7*max(2.,factor*2*self.bond_radius)
         points=[project(p) for p in self.display_positions()]
         # Draw the lattice behind atoms/bonds so the frame cannot hide a mode.
         if self.show_cell:
@@ -179,11 +193,14 @@ class ModeView(Gtk.DrawingArea):
                 cr.close_path()
                 cr.fill()
             elif kind=='bond':
-                i,j=item;cr.set_source_rgb(*self.bond_color);cr.set_line_width(bond_width)
+                i,j=item
+                depth = (points[i][2]+points[j][2])/2
+                cr.set_source_rgb(*self.bond_color)
+                cr.set_line_width(.7*max(2.,factor*self.depth_scale(depth)*2*self.bond_radius))
                 cr.move_to(*points[i][:2]);cr.line_to(*points[j][:2]);cr.stroke()
             else:
                 index=self.indices[item]
-                x,y,_=points[item];radius=max(2.,factor*max(.15,self.ball_radii[index]*self.radius_factor))
+                x,y,depth=points[item];radius=self.atom_screen_radius(index, depth)
                 red,green,blue=self.colors[index]
                 gradient=cairo.RadialGradient(x-radius*.3,y-radius*.3,radius*.05,x,y,radius)
                 gradient.add_color_stop_rgb(0,min(1,red*.6+.4),min(1,green*.6+.4),min(1,blue*.6+.4))

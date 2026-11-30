@@ -1,6 +1,6 @@
 """Cairo Show window with the existing Control/sequence interface.
 
-The native backend is created lazily only for volumetric isosurfaces/perspective.
+The native backend is created lazily only for volumetric isosurfaces.
 """
 import math
 import struct
@@ -22,7 +22,7 @@ class ShowController(StructurePreviewApplet):
     def updateSystem(self,*args):
         super().updateSystem(*args)
         if self.summary.get_text().startswith('Preview unavailable:'):
-            self.summary.set_text(self.summary.get_text().replace('Use Show to inspect the structure.','Use Control → Perspective for the dedicated renderer.'))
+            self.summary.set_text(self.summary.get_text().replace('Use Show to inspect the structure.',''))
     def editable_source(self):
         owner=self.window_adapter.owner
         if owner.sequencetype!=owner.INITIAL_SEQUENCE:
@@ -68,13 +68,20 @@ class Navigator:
     def mulZoom(self,value):self.setZoom(self.window.view.zoom*value)
     def getZoom(self):
         return self.window.view.projection_scale()*.04 if self.window.view.data else 1.
-    def getPerspective(self):return bool(self.window._legacy and self.window._perspective)
-    def setPerspective(self,value):
-        self.window._perspective=bool(value)
-        if value:self.window.advanced().navigator.setPerspective(1)
-        elif self.window._legacy:
-            self.window._legacy.navigator.setPerspective(0)
-            if self.window.chgcar is None:self.window.return_to_cairo()
+    def getPerspective(self):
+        return self.window.view.perspective
+
+    def setPerspective(self, value):
+        self.window.view.perspective = bool(value)
+        self.window.redraw()
+
+    def getProjectionSettings(self):
+        if not self.getPerspective():
+            return {}
+        view = self.window.view
+        return dict(focal_distance=view.perspective_distance() * self.getZoom(),
+                    screen_pan=[value * .04 for value in view.pan[:2]])
+
     def getRotMatElement(self,i,j):return self.window.getRotmat()[i][j]
 
 
@@ -155,7 +162,7 @@ class PreviewViewControls:
 class CairoStructureWindow:
     def __init__(self,owner,x=0,y=0,w=500,h=400,title='p4vasp Structure',atomtypes=None,*,embedded=False):
         self.owner=owner;self.atomtypes=atomtypes;self.structure=None;self.visible=True
-        self._legacy=None;self._legacy_visible=False;self._perspective=False
+        self._legacy=None;self._legacy_visible=False
         self._needs_initial_fit=True;self._radius_factor=RADIUS_FACTOR;self.multiple=(1,1,1)
         self._last_multiple=(1,1,1)
         self.sphere_adjustment = Gtk.Adjustment(value=2 * self._radius_factor, lower=.1, upper=5.,
@@ -328,7 +335,8 @@ class CairoStructureWindow:
         if not self.view.data:return Matrix([[int(i==j) for j in range(4)] for i in range(4)])
         r=self.view.rotation;zoom=self.navigator.getZoom()
         translation=[-zoom*sum(r[i][j]*self.view.center[j] for j in range(3)) for i in range(3)]
-        translation[0]+=self.view.pan[0]*.04;translation[1]+=self.view.pan[1]*.04
+        if not self.view.perspective:
+            translation[0]+=self.view.pan[0]*.04;translation[1]+=self.view.pan[1]*.04
         return Matrix([list(r[i])+[translation[i]] for i in range(3)]+[[0.,0.,0.,1.]])
     def advanced(self):
         if self._legacy is None:
@@ -338,14 +346,15 @@ class CairoStructureWindow:
                 def setChgcar(native,value,update_structure=0):
                     super().setChgcar(value,update_structure)
                     adapter.chgcar=native.chgcar
-                    if value is None and not native.navigator.getPerspective():adapter.return_to_cairo()
+                    if value is None and adapter._legacy_visible and not native.navigator.getPerspective():
+                        adapter.return_to_cairo()
             class VolumeNavigator:
                 def __init__(proxy,nav):proxy.nav=nav
                 def __getattr__(proxy,name):return getattr(proxy.nav,name)
                 def setPerspective(proxy,value):
                     proxy.nav.setPerspective(value)
                     if not value and adapter._legacy.chgcar is None:adapter.return_to_cairo()
-            self._legacy=VolumeWindow(title='p4vasp — volume/perspective',atomtypes=self.atomtypes)
+            self._legacy=VolumeWindow(title='p4vasp — volume',atomtypes=self.atomtypes)
             self._legacy.navigator=VolumeNavigator(self._legacy.navigator)
         self._legacy.setStructure(self.structure);self._legacy.setMultiple(*self.multiple)
         self._legacy.setRadiusFactor(self._radius_factor);self._legacy.win.show()
@@ -360,7 +369,7 @@ class CairoStructureWindow:
         for button in self.view_tools.axis_rotations:
             button.set_sensitive(False)
         from p4vasp import msg
-        msg().status('Volume/perspective uses the dedicated OpenGL renderer; ordinary Show uses Cairo.')
+        msg().status('Volume rendering uses the dedicated OpenGL window.')
         return self._legacy
     def return_to_cairo(self):
         legacy=self._legacy;camera=None
@@ -373,7 +382,7 @@ class CairoStructureWindow:
             drawer=legacy.structure_drawer;self.setCellColor(drawer.cell_red,drawer.cell_green,drawer.cell_blue)
             camera=([[legacy.navigator.getRotMatElement(i,j) for j in range(4)] for i in range(4)],legacy.navigator.getZoom())
             legacy.win.hide()
-        self._legacy_visible=False;self._perspective=False;self.owner.swin=self
+        self._legacy_visible=False;self.owner.swin=self
         for button in self.view_tools.axis_rotations:
             button.set_sensitive(True)
         self.view.set_no_show_all(False)
@@ -392,7 +401,7 @@ class CairoStructureWindow:
         else:
             self.chgcar=None
             if self._legacy:self._legacy.setChgcar(None)
-            if not self._perspective:self.return_to_cairo()
+            if self._legacy_visible:self.return_to_cairo()
     def setIsosurfaceLevel(self,value):self.advanced().setIsosurfaceLevel(value)
     def getIsosurfaceLevel(self):return self._legacy.getIsosurfaceLevel() if self._legacy else 0.
     def setDrawIsosurfaceAsPoints(self,value):self.advanced().setDrawIsosurfaceAsPoints(value)

@@ -710,6 +710,7 @@ class Frame(SystemListListener):
             viewer.view.rotation=previous_view.rotation
             viewer.view.zoom=previous_view.zoom
             viewer.view.pan=previous_view.pan
+            viewer.navigator.setPerspective(previous_view.perspective)
             viewer.view_tools.bond_toggle.set_active(previous_view.show_bonds)
             viewer.setRadiusFactor(previous_view.radius_factor)
             viewer.redraw()

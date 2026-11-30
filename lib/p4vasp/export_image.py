@@ -32,6 +32,8 @@ def snapshot(window, with_recipe=False):
     camera = dict(matrix=[[nav.getRotMatElement(i,j) for j in range(4)] for i in range(4)],
                   zoom=nav.getZoom(), width=max(1, window.win.w), height=max(1, window.win.h),
                   perspective=bool(nav.getPerspective()))
+    if hasattr(nav, 'getProjectionSettings'):
+        camera.update(nav.getProjectionSettings())
     state = dict(scene=(basis, positions, elements, origins), camera=camera,
                 radius_scale=window.getRadiusFactor(), cell=bool(drawer.showcellflag))
     if with_recipe:

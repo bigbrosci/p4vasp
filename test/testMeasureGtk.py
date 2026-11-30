@@ -125,9 +125,12 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert startup_bonds.get_active() and startup.view.show_bonds
     startup_bonds.set_active(False)
     assert not startup.view.show_bonds
-    tool(startup.view_tools,'ortho_button').emit('clicked')  # Orthographic
+    tool(startup.view_tools,'persp_button').emit('clicked')
+    assert startup.view.perspective and frame.embedded_applet is startup
+    frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked')
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
     assert frame.model_owner.swin.view_tools.sphere_scale.get_value() == 2.
+    assert frame.model_owner.swin.view.perspective
     assert frame.model_owner.swin.view.get_toplevel() is window
     assert selection().getAtoms()==[0,1,2,3]
 
@@ -216,9 +219,14 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             tool(viewer.view_tools,'bottom_button').emit('clicked')  # Bottom
             assert viewer.view.rotation!=rotation
             tool(viewer.view_tools,'persp_button').emit('clicked')  # Perspective
-            assert viewer._legacy_visible and first_row.get_visible()
+            assert not viewer._legacy_visible and viewer.view.perspective and first_row.get_visible()
+            assert viewer.view.get_mapped() and frame.embedded_applet is sidebar
+            window.check_resize()
+            shot = cairo.ImageSurface(cairo.FORMAT_ARGB32, window.get_allocated_width(), window.get_allocated_height())
+            window.draw(cairo.Context(shot))
+            shot.write_to_png('/tmp/p4vasp-embedded-perspective.png')
             tool(viewer.view_tools,'ortho_button').emit('clicked')  # Orthographic
-            assert owner.swin is viewer and viewer.view.get_visible()
+            assert owner.swin is viewer and viewer.view.get_visible() and not viewer.view.perspective
             rotation=viewer.view.rotation
         else:
             zoom=viewer.view.zoom

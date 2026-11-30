@@ -69,7 +69,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         controller.model_owner=owner
         if preview:
             controller.swin=lambda:owner.swin
-        window_tools=('ortho_button','persp_button','cuc_button','tuc_button','foto_button')
+        window_tools=('cuc_button','tuc_button','foto_button')
 
         def open_show_action(widget,handler):
             full_owner=promote()

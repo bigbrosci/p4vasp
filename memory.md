@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构透视投影留在当前窗口（2026-11-29）
+
+- Perspective／Orthographic 在现有 Cairo 结构视图内切换，保留旋转、平移、缩放、选择和旁栏。启动预览、Measure、Show／Control／Build 同用投影。PNG 预设记录焦距及投影平移，体数据等值面仍交由专用 OpenGL。
+- macOS arm64 验证同窗投影及截图、透视深度与原子半径、相机回切、等值面返回、导出快照坐标和两种渲染器平移。启动、Measure／Build、Show、GTK 及核心测试通过。Linux/Windows 未验证。
+
 ## 数据库新增 ASE、Pymatgen、RDKit（2026-11-29）
 
 - Database → Resources → Databases 增加 ASE 文档、Pymatgen GitHub 和 RDKit 官网，共 23 张卡片。macOS arm64 的 5 项资源测试及实际 GTK 卡片名称、URL 回显与剪贴板检查通过。

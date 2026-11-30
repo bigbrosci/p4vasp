@@ -81,5 +81,23 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(bytes(surface.get_data()[:4]),bytes(4))
             self.assertGreater(len(set(bytes(surface.get_data()))),20)
 
+    def test_embedded_perspective_pan_shifts_export(self):
+        camera = dict(matrix=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]], zoom=1,
+                      width=128, height=128, perspective=True, focal_distance=6.)
+        scene = ([[5,0,0],[0,5,0],[0,0,5]],[(0,0,0)],['O'])
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'view.png'
+            for renderer in ('fast', 'studio'):
+                centers = []
+                for pan in ([0., 0.], [.6, -.4]):
+                    render(None, output, scene=scene, camera=dict(camera, screen_pan=pan),
+                           renderer=renderer, size=(128,128), quality=1, cell=False)
+                    surface = cairo.ImageSurface.create_from_png(str(output))
+                    alpha = np.frombuffer(surface.get_data(), dtype=np.uint32).reshape((128,128)) >> 24
+                    pixels = np.argwhere(alpha > 0)
+                    self.assertGreater(len(pixels), 0)
+                    centers.append(pixels.mean(axis=0))
+                np.testing.assert_allclose(centers[1] - centers[0], [10., 15.], atol=.1)
+
 
 if __name__ == '__main__': unittest.main()

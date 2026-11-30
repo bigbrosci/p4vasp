@@ -160,25 +160,44 @@ with tempfile.TemporaryDirectory() as directory:
     selection().setSelection([0]);selection().notify(None)
     pump();shot=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.widget.get_allocated_width(),window.widget.get_allocated_height())
     window.widget.draw(cairo.Context(shot));shot.write_to_png('/tmp/p4vasp-cairo-show.png')
-    # Perspective hands the full existing interface to the dedicated renderer.
-    window.navigator.setPerspective(1);pump()
-    assert owner.swin is window._legacy and window._legacy_visible
+    # Perspective changes projection on the same canvas and is exported with its pan.
+    window.navigator.setLeftView()
+    camera = (window.view.rotation, window.view.zoom, window.view.pan)
+    points = window.view.display_positions()
+    orthographic = [window.view.project(point) for point in points]
+    control.on_persp_button_clicked_handler(None)
+    pump()
+    assert owner.swin is window and window._legacy is None and window.view.get_mapped()
+    assert all(button.get_sensitive() for button in window.view_tools.axis_rotations)
+    assert window.view.atom_screen_radius(0, 1.) > window.view.atom_screen_radius(0, -1.)
+    assert [window.view.project(point) for point in points] != orthographic
+    from p4vasp.render_cli import perspective_factor
+    perspective = snapshot(window)['camera']
+    assert perspective['perspective'] and perspective['focal_distance'] > 0
+    for point in points:
+        x, y, _ = window.view.project(point)
+        projected = camera_point(point, perspective)
+        factor = perspective_factor(projected, perspective)
+        dx, dy = perspective['screen_pan']
+        assert math.isclose(x, window.win.w/2 + 25*(projected[0]*factor+dx), abs_tol=1e-9)
+        assert math.isclose(y, window.win.h/2 - 25*(projected[1]*factor+dy), abs_tol=1e-9)
+    control.on_ortho_button_clicked_handler(None)
+    assert (window.view.rotation, window.view.zoom, window.view.pan) == camera
+    assert [window.view.project(point) for point in points] == orthographic
+    volume=folder/'CHGCAR';volume.write_text(geometry+'\n2 2 2\n0 0.2 0.4 0.6 0.8 1.0 1.2 1.4\n')
+    window.setChgcar(str(volume));pump()
+    assert owner.swin is window._legacy and owner.swin.chgcar is not None
     window.view_tools.sphere_scale.set_value(3.)
     assert window._legacy.getRadiusFactor() == 1.5
     assert not any(button.get_sensitive() for button in window.view_tools.axis_rotations)
     bond_toggle.set_active(False)
     assert window._legacy.structure_drawer.getBondFactor() == 0.
-    owner.swin.navigator.setFrontView();owner.swin.navigator.setPerspective(0);pump()
-    assert not window.view.show_bonds
-    bond_toggle.set_active(True)
-    assert all(button.get_sensitive() for button in window.view_tools.axis_rotations)
-    assert owner.swin is window and not window._legacy_visible and window.widget.get_visible()
-    volume=folder/'CHGCAR';volume.write_text(geometry+'\n2 2 2\n0 0.2 0.4 0.6 0.8 1.0 1.2 1.4\n')
-    window.setChgcar(str(volume));pump()
-    assert owner.swin is window._legacy and owner.swin.chgcar is not None
     owner.swin.setIsosurfaceLevel(.3);owner.swin.win.redraw();pump()
     owner.swin.setChgcar(None);pump()
     assert owner.swin is window and window.chgcar is None and window.widget.get_visible()
+    assert not window.view.show_bonds
+    bond_toggle.set_active(True)
+    assert all(button.get_sensitive() for button in window.view_tools.axis_rotations)
     # Closing/reopening removes the GTK window and preserves the main application.
     owner.system.add('STRUCTURE_SEQUENCE_L',[Structure(source),Structure(source)])
     owner.setSequenceType(owner.UNDEFINED_SEQUENCE);control.on_play_clicked_handler(None)

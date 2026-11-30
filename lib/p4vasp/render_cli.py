@@ -117,12 +117,26 @@ def camera_point(point, camera):
                  for i in range(3))
 
 
+def perspective_parameters(camera):
+    """Return camera origin, projection focal length, and depth clipping planes."""
+    distance = camera.get('focal_distance')
+    if distance is not None:
+        return distance, distance, .95 * distance, -math.inf
+    return 20., 10., 10., -30.
+
+
 def perspective_factor(point, camera):
-    return 10/(20-point[2]) if camera.get('perspective') else 1.0
+    if not camera.get('perspective'):
+        return 1.
+    origin, focal, near, _ = perspective_parameters(camera)
+    return focal / (origin - min(point[2], near))
 
 
 def camera_visible(point, camera):
-    return -30 < point[2] < 10 if camera.get('perspective') else -30 < point[2] < 30
+    if camera.get('perspective'):
+        _, _, front, back = perspective_parameters(camera)
+        return back < point[2] < front
+    return -30 < point[2] < 30
 
 
 def render(source, output, *, view='top', turns=(), size=DEFAULT_SIZE,
@@ -176,9 +190,10 @@ def render(source, output, *, view='top', turns=(), size=DEFAULT_SIZE,
     if camera:
         # Match VisNavDrawer's projection and retain the window's framing.
         scale = min(width/camera['width'], height/camera['height']) / .04
+        pan_x, pan_y = camera.get('screen_pan', (0., 0.))
         def screen(p):
             factor = perspective_factor(p, camera)
-            return width/2+p[0]*factor*scale, height/2-p[1]*factor*scale
+            return width/2+(p[0]*factor+pan_x)*scale, height/2-(p[1]*factor+pan_y)*scale
     if width*height*quality*quality > 64000000:
         raise ValueError("quality and size exceed 64 million working pixels; reduce --quality or --size")
     if renderer == 'studio':
