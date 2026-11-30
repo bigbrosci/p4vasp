@@ -52,7 +52,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
     VIEW_TOOLS = (
         ('front_button','back_button','left_button','right_button','top_button',
-         'bottom_button','ortho_button','persp_button','side_button'),
+         'bottom_button','ortho_button','persp_button','side_button',
+         'rotate_x_button','rotate_y_button','rotate_z_button'),
         ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
          'tuc_button','showcell_button','hidecell_button','bonds_button','wb_button','bw_button','foto_button'),
     )
@@ -85,14 +86,47 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         tools.pack_start(second,False,False,0)
         second.set_no_show_all(True)
         buttons=[]
+        tools.axis_rotations = []
         def toggle_bonds(button):
             window = owner.swin if preview else owner._cairo_window
             visible = button.get_active()
             button.set_tooltip_text('Hide bonds' if visible else 'Show bonds')
             window.showBonds(visible)
 
+        def rotate_axis(button, axis):
+            window = owner.swin if preview else owner._cairo_window
+            try:
+                window.view.rotate_about_mass_center(axis)
+            except ValueError as error:
+                msg().status(str(error))
+
         for names in cls.VIEW_TOOLS:
             for name in names:
+                if name.startswith('rotate_'):
+                    axis = 'xyz'.index(name[7])
+                    label = f'Rotate {name[7].upper()}'
+                    icon = cairo.ImageSurface(cairo.FORMAT_ARGB32, 20, 20)
+                    context = cairo.Context(icon)
+                    context.set_source_rgb(.22, .40, .58)
+                    context.set_line_width(1.5)
+                    context.arc(10, 10, 7.5, -.6, 4.65)
+                    context.stroke()
+                    context.move_to(9.5, .5)
+                    context.line_to(13, 2.7)
+                    context.line_to(9.5, 5)
+                    context.fill()
+                    context.select_font_face('Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                    context.set_font_size(9)
+                    context.move_to(6.7, 13.4)
+                    context.show_text(name[7].upper())
+                    item = gtk.Gtk.ToolButton(label=label, icon_widget=gtk.Gtk.Image.new_from_surface(icon))
+                    item.set_name(name)
+                    item.set_tooltip_text(f'{label} by 15° about the center of mass')
+                    item.connect('clicked', rotate_axis, axis)
+                    tools.axis_rotations.append(item)
+                    first.insert(item, -1)
+                    buttons.append(item)
+                    continue
                 if name == 'bonds_button':
                     icon = cairo.ImageSurface(cairo.FORMAT_ARGB32, 20, 20)
                     context = cairo.Context(icon)

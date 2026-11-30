@@ -2,25 +2,28 @@
 import math
 from p4vasp.Structure import physical_geometry
 from p4vasp.gtk3 import Gtk,Gdk
-from p4vasp.gtk3.mode_view import ModeView
+from p4vasp.gtk3.mode_view import ModeView, _multiply, _show_rotation
 from p4vasp.Selection import selection
 
 
 def structure_data(source):
     """Make a Cartesian rendering copy and retain its selective dynamics flags."""
+    from p4vasp.atom_movement import positive_mass
     from p4vasp.util import getAtomtypes
     from p4vasp.viewer_style import display_radius
 
     positions, cell = physical_geometry(source)
-    symbols=[str(source.info.getRecordForAtom(i).element).strip() for i in range(len(source))]
-    table=getAtomtypes();radii=[];colors=[]
-    for symbol in symbols:
+    records = [source.getRecordForAtom(i) for i in range(len(source))]
+    symbols = [str(record.element).strip() for record in records]
+    table=getAtomtypes();radii=[];colors=[];masses=[]
+    for symbol, atom in zip(symbols, records):
         record=table.getRecordForElement(symbol)
+        masses.append(positive_mass(atom) or positive_mass(record))
         radii.append(display_radius(record) if record is not None else .7)
         colors.append([record.red,record.green,record.blue] if record is not None else [1.,1.,1.])
     constrained = {i for i, flags in enumerate(source.selective) if not all(flags)} if source.isSelective() else set()
     return dict(symbols=symbols, positions=positions, cell=cell, radii=radii,
-                colors=colors, constrained=constrained)
+                colors=colors, constrained=constrained, masses=masses)
 
 
 class StructureView(ModeView):
@@ -40,6 +43,25 @@ class StructureView(ModeView):
         if editable:
             tooltip+=' Delete removes selected atoms. Arrows move; Shift + arrows rotate.'
         self.set_tooltip_text(tooltip)
+
+    def rotate_about_mass_center(self, axis, degrees=15.):
+        if not self.data or not self.indices:
+            return
+        masses = [self.data['masses'][index] for index in self.indices]
+        if any(mass is None for mass in masses):
+            raise ValueError('Center of mass requires a known mass for every atom.')
+        total = math.fsum(masses)
+        points = self.display_positions()
+        pivot = [math.fsum(mass / total * point[coordinate] for mass, point in zip(masses, points))
+                 for coordinate in range(3)]
+        x, y, _ = self.project(pivot)
+        angles = [0., 0., 0.]
+        angles[axis] = math.radians(degrees)
+        self.rotation = _multiply(self.rotation, _show_rotation(*angles))
+        new_x, new_y, _ = self.project(pivot)
+        self.pan = (self.pan[0] + x - new_x, self.pan[1] + new_y - y, self.pan[2])
+        self.drag = None
+        self.queue_draw()
 
     def enter(self,widget,event):
         self.grab_focus();self.pointer=(event.x,event.y);return False

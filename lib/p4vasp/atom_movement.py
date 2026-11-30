@@ -58,6 +58,14 @@ def move_selected(structure, indices, direction, step=None):
     return True
 
 
+def positive_mass(record):
+    try:
+        mass = float(record.mass)
+    except (ValueError, TypeError, AttributeError):
+        return None
+    return mass if math.isfinite(mass) and mass > 0 else None
+
+
 def rotate_selected(structure, indices, direction, degrees=ROTATION_DEGREES):
     """Rigid rotation about the true mass center; return that center in angstrom."""
     atoms = sorted(set(int(i) for i in indices))
@@ -73,17 +81,14 @@ def rotate_selected(structure, indices, direction, degrees=ROTATION_DEGREES):
     masses = []
     for i in atoms:
         record = structure.info.getRecordForAtom(i)
-        try:
-            mass = float(record.mass)
-        except (ValueError, TypeError, AttributeError):
-            mass = 0.
-        if not math.isfinite(mass) or mass <= 0:
+        mass = positive_mass(record)
+        if mass is None:
             if table is None:
                 table = getAtomtypes()
             element = str(record.element).strip()
             fallback = table.getRecordForElement(element) if table is not None else None
-            mass = float(fallback.mass) if fallback is not None else 0.
-        if not math.isfinite(mass) or mass <= 0:
+            mass = positive_mass(fallback)
+        if mass is None:
             raise ValueError('No positive atomic mass for atom %d (%s).' % (i+1, record.element))
         masses.append(mass)
     basis = _physical_basis(structure)

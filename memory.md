@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构视图绕质量中心旋转（2026-11-29）
+
+- 共享结构工具栏新增 X/Y/Z 圆箭头，每次绕对应笛卡尔轴转动视图 15°。质量中心由元素质量和当前晶胞副本计算，补偿平移使其在屏幕上保持固定。专用 OpenGL 激活期间禁用三个按钮。
+- macOS arm64 验证不同质量的结构三轴各 15°、投影中心、POSCAR 不变、工具栏换行截图与 OpenGL 返回；7 原子编辑、10 GTK、59 核心通过。Linux/Windows 未验收。
+
 ## 结构视图键线开关（2026-11-29）
 
 - 共享结构工具栏双球图标切换键线，默认显示。启动预览和 Measure 切入 Show 时保留该状态，专用 OpenGL 切换也遵循它。macOS arm64 的 Cairo 像素对比、两行工具栏截图、工作区及 OpenGL 切换通过；10 GTK 和 59 核心通过。Linux/Windows 未验证。

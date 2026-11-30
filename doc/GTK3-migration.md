@@ -962,6 +962,10 @@ pin, docking, and animation actions on the right. The shared projection buttons
 remain accessible while the dedicated perspective renderer is open.
 The bond toggle defaults to visible and applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
+The X/Y/Z rotation buttons step the Cairo camera by 15° around the world axes
+through the mass-weighted center of the displayed structure and its replicas.
+They compensate camera pan to preserve that point on screen and are disabled
+while the dedicated OpenGL renderer is active.
 
 The startup viewer and the separate `Structure → Window` viewer also show these
 tools. A startup action that requires Show's full window interface opens the

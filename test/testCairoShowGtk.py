@@ -1,4 +1,5 @@
 """Real Show controls, Cairo equivalence, frame editing and backend handoff."""
+import math
 import os
 from pathlib import Path
 import sys
@@ -85,6 +86,26 @@ with tempfile.TemporaryDirectory() as directory:
     assert bond_image() != with_bonds and window.view.bonds
     bond_toggle.set_active(True)
     assert bond_image() == with_bonds
+    points = window.view.display_positions()
+    masses = window.view.data['masses']
+    assert masses[0] > 10 * masses[1]
+    pivot = tuple(sum(mass * point[i] for mass, point in zip(masses, points)) / sum(masses)
+                  for i in range(3))
+    geometry_before = source.toString()
+    zoom_before = window.view.zoom
+    for axis, button in enumerate(window.view_tools.axis_rotations):
+        start = window.view.rotation
+        screen = window.view.project(pivot)[:2]
+        button.emit('clicked')
+        updated = window.view.rotation
+        assert updated != start
+        assert all(math.isclose(updated[i][axis], start[i][axis], abs_tol=1e-12) for i in range(3))
+        other = (axis + 1) % 3
+        assert math.isclose(sum(updated[i][other] * start[i][other] for i in range(3)),
+                            math.cos(math.radians(15)), abs_tol=1e-12)
+        assert all(math.isclose(a, b, abs_tol=1e-9)
+                   for a, b in zip(screen, window.view.project(pivot)[:2]))
+        assert window.view.zoom == zoom_before and source.toString() == geometry_before
     # Existing Control actions now drive Cairo.
     import cp4vasp
     oracle=cp4vasp.VisNavDrawer()
@@ -142,11 +163,13 @@ with tempfile.TemporaryDirectory() as directory:
     # Perspective hands the full existing interface to the dedicated renderer.
     window.navigator.setPerspective(1);pump()
     assert owner.swin is window._legacy and window._legacy_visible
+    assert not any(button.get_sensitive() for button in window.view_tools.axis_rotations)
     bond_toggle.set_active(False)
     assert window._legacy.structure_drawer.getBondFactor() == 0.
     owner.swin.navigator.setFrontView();owner.swin.navigator.setPerspective(0);pump()
     assert not window.view.show_bonds
     bond_toggle.set_active(True)
+    assert all(button.get_sensitive() for button in window.view_tools.axis_rotations)
     assert owner.swin is window and not window._legacy_visible and window.widget.get_visible()
     volume=folder/'CHGCAR';volume.write_text(geometry+'\n2 2 2\n0 0.2 0.4 0.6 0.8 1.0 1.2 1.4\n')
     window.setChgcar(str(volume));pump()

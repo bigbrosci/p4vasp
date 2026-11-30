@@ -133,6 +133,9 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     frame.getMenuItem(['Structure','Measure']).activate()
     pump(lambda: isinstance(frame.embedded_applet, MeasureApplet))
     measure=frame.embedded_applet
+    before_stepping = measure.model_view.rotation
+    tool(measure.view_tools, 'rotate_z_button').emit('clicked')
+    assert measure.model_view.rotation != before_stepping
     measure_bonds = tool(measure.view_tools, 'bonds_button')
     measure_bonds.set_active(False)
     assert not measure.model_view.show_bonds
@@ -162,17 +165,17 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
     window.resize(1060,650)
-    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==24 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: first_row.get_n_items()==11 and second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==12 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert second_row.get_n_items()==10
+    assert second_row.get_n_items()==12
     save_wrap_screenshot('two-rows')
     window.resize(1060,650)
-    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped())
+    pump(lambda: first_row.get_n_items()==24 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')
