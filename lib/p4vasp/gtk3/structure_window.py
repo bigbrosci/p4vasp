@@ -27,7 +27,7 @@ class ShowController(StructurePreviewApplet):
         owner=self.window_adapter.owner
         if owner.sequencetype!=owner.INITIAL_SEQUENCE:
             from p4vasp import msg
-            msg().status('Keyboard editing is available for the initial structure only.')
+            msg().status('Atom editing is available for the initial structure only.')
             return None
         return owner.system.INITIAL_STRUCTURE if owner.system is not None else None
 

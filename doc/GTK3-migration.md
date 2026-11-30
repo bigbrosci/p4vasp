@@ -998,3 +998,12 @@ widget before removing their split pane so GTK can reuse it when the user
 returns from INCAR or another panel. `test/testModelToolbarSwitchGtk.py`
 exercises the actual toolbar signals after CONTCAR startup and checks that
 the shared model and Build atom table remain visible after repeated switches.
+
+### Drag selected atoms (2026-11-30)
+
+Editable Cairo structure canvases use Ctrl + left drag to translate the selected
+atoms in the screen plane. The view previews the displacement while dragging
+and commits it on release as one undoable edit. Escape or loss of the pointer
+grab cancels the preview. Ctrl + left drag still spins with an empty selection.
+The existing Cartesian displacement conversion preserves the structure's
+coordinate representation and selective-dynamics flags.

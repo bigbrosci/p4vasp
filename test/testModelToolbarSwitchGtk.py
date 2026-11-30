@@ -7,7 +7,7 @@ import time
 
 from p4vasp import scheduler
 from p4vasp.applet import getAppletFrame
-from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3 import Gdk, Gtk
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +56,28 @@ with tempfile.TemporaryDirectory() as directory:
         if name == "BuilderApplet":
             assert applet.treeview.get_mapped()
             assert applet.treeview.get_model().iter_n_children(None) == 3
+    buttons["BuilderApplet"].emit("clicked")
+    pump(0.25)
+    builder = frame.embedded_applet
+    view = frame.model_owner._cairo_window.view
+    view.set_selection([0])
+    source = builder.getCurrentStructure()
+    before = tuple(source[0])
+    x, y, _ = view.project(view.display_positions()[0])
+    for event_type, signal, offset in (
+        (Gdk.EventType.BUTTON_PRESS, "button-press-event", 0),
+        (Gdk.EventType.BUTTON_RELEASE, "button-release-event", 18),
+    ):
+        event = Gdk.Event.new(event_type)
+        event.window = view.get_window()
+        event.button = 1
+        event.state = Gdk.ModifierType.CONTROL_MASK
+        event.x, event.y = x+offset, y
+        assert view.emit(signal, event)
+    assert tuple(source[0]) != before
+    table = builder.treeview.get_model()
+    row = table[0]
+    assert all(abs(row[axis+2] - source[0][axis]) < 1e-6 for axis in range(3))
     assert path.read_bytes() == geometry
-    print("PASS CONTCAR toolbar switches preserve the shared model and Build atom table", flush=True)
+    print("PASS CONTCAR toolbar switches and atom drag refresh the Build table", flush=True)
 os._exit(0)

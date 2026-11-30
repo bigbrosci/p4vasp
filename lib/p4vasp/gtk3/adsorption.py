@@ -6,7 +6,7 @@ import re
 from gi.repository import Pango
 
 from p4vasp.adsorption import build_adsorption, build_dual_adsorption, substrate_site
-from p4vasp.atom_movement import delete_selected, move_selected, rotate_selected
+from p4vasp.atom_movement import delete_selected, move_selected, rotate_selected, translate_selected
 from p4vasp.gas_phase_inputs import poscar, read_xyz, suggested_cell
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.file_dialogs import CompactFileDialog
@@ -77,6 +77,9 @@ class AdsorptionPreview(Gtk.Frame):
         self.selection_label.set_tooltip_text(text)
         self.view.queue_draw()
 
+    def editable_source(self):
+        return self.structure
+
     def edit(self, operation, direction=None):
         atoms = self.view.selected.getAtoms()
         if not atoms:
@@ -89,6 +92,8 @@ class AdsorptionPreview(Gtk.Frame):
                     self.view.set_selection([])
             elif operation == 'move':
                 changed = move_selected(self.structure, atoms, direction)
+            elif operation == 'translate':
+                changed = translate_selected(self.structure, atoms, direction)
             else:
                 changed = rotate_selected(self.structure, atoms, direction) is not None
             if changed:

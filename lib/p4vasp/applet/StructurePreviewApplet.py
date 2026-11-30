@@ -51,7 +51,7 @@ class StructurePreviewApplet(Applet,SelectionListener):
                                  '     Selected: '+(indices or '0'))
 
     def edit(self,operation,direction=None):
-        from p4vasp.atom_movement import delete_selected,move_selected,rotate_selected
+        from p4vasp.atom_movement import delete_selected,move_selected,rotate_selected,translate_selected
         from p4vasp.applet import applets
         from p4vasp import msg
         from p4vasp.structure_history import structure_edit
@@ -63,6 +63,7 @@ class StructurePreviewApplet(Applet,SelectionListener):
             with structure_edit(self.system,source):
                 if operation=='delete':changed=delete_selected(source,indices,len(source))
                 elif operation=='move':changed=move_selected(source,indices,direction)
+                elif operation=='translate':changed=translate_selected(source,indices,direction)
                 else:changed=rotate_selected(source,indices,direction) is not None
         except ValueError as error:
             msg().status(str(error));return
@@ -82,6 +83,7 @@ class StructurePreviewApplet(Applet,SelectionListener):
 
     def updateSystem(self,*_):
         if self.panel is None:return
+        self.view.cancel_drag()
         self.view.data=None;self.view.queue_draw()
         self.summary.set_text('Open a structure to preview it here.')
         if self.system is None:return

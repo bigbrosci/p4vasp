@@ -1,5 +1,6 @@
 """Editable startup canvas; frequency ModeView remains display-only."""
 import math
+from dataclasses import dataclass
 from p4vasp.Structure import physical_geometry
 from p4vasp.gtk3 import Gtk,Gdk
 from p4vasp.gtk3.mode_view import ModeView, _multiply, _show_rotation
@@ -26,9 +27,21 @@ def structure_data(source):
                 colors=colors, constrained=constrained, masses=masses)
 
 
+@dataclass
+class AtomDrag:
+    data: dict
+    atoms: frozenset
+    x: float
+    y: float
+    scale: float
+    rotation: tuple
+    displacement: tuple = (0., 0., 0.)
+
+
 class StructureView(ModeView):
     def __init__(self,owner,*,editable=True,selected=None):
         self.owner=owner;self.pointer=None;self.box=None
+        self.atom_drag = None
         self.editable=editable
         self.selected=selection() if selected is None else selected
         super().__init__()
@@ -39,8 +52,10 @@ class StructureView(ModeView):
         self.connect('leave-notify-event',self.leave)
         self.connect('key-press-event',self.key)
         self.connect('focus-out-event',self.cancel_drag)
+        self.connect('unmap',self.cancel_drag)
         tooltip='X marks atoms with one or more fixed coordinates. Space toggles the atom under the pointer; Shift + left drag toggles atoms in a box; Esc clears. Left drag rotates, Ctrl + left spins, middle pans, right drag/scroll zooms.'
         if editable:
+            tooltip=tooltip.replace('Ctrl + left spins', 'Ctrl + left drags selected atoms or spins with no selection')
             tooltip+=' Delete removes selected atoms. Arrows move; Shift + arrows rotate.'
         self.set_tooltip_text(tooltip)
 
@@ -84,18 +99,44 @@ class StructureView(ModeView):
 
     def press(self,widget,event):
         self.grab_focus();self.pointer=(event.x,event.y)
+        if self.atom_drag is not None:
+            return True
         if self.data and event.button==1 and event.state&Gdk.ModifierType.SHIFT_MASK:
             self.box=[event.x,event.y,event.x,event.y,self.get_allocated_width(),self.get_allocated_height()]
             self.queue_draw();return True
+        if self.data and self.editable and event.button == 1 and event.state & Gdk.ModifierType.CONTROL_MASK:
+            atoms = frozenset(self.selected.getAtoms()).intersection(range(len(self.positions)))
+            if atoms and self.owner.editable_source() is not None:
+                candidates = (self.project(point) for i, point in zip(self.indices, self.display_positions())
+                              if i in atoms and i not in self.hidden)
+                anchor = min(candidates, key=lambda p: (p[0]-event.x)**2 + (p[1]-event.y)**2, default=None)
+                scale = self.projection_scale() * (self.depth_scale(anchor[2]) if anchor else 1.)
+                self.atom_drag = AtomDrag(self.data, atoms, event.x, event.y, scale, self.rotation)
+                self.drag = None
+                return True
         return super().press(widget,event)
 
     def motion(self,widget,event):
         self.pointer=(event.x,event.y)
+        if self.atom_drag is not None:
+            drag = self.atom_drag
+            dx, dy = (event.x-drag.x)/drag.scale, (drag.y-event.y)/drag.scale
+            drag.displacement = tuple(dx*right + dy*up for right, up in zip(*drag.rotation[:2]))
+            self.queue_draw()
+            return True
         if self.box is not None:
             self.box[2:4]=[event.x,event.y];self.queue_draw();return True
         return super().motion(widget,event)
 
     def release(self,widget,event):
+        if self.atom_drag is not None and event.button == 1:
+            self.motion(widget,event)
+            drag = self.atom_drag
+            self.atom_drag = None
+            if drag.data is self.data and drag.atoms == set(self.selected.getAtoms()) and any(drag.displacement):
+                self.owner.edit('translate', drag.displacement)
+            self.queue_draw()
+            return True
         if self.box is not None and event.button==1:
             self.box[2:4]=[event.x,event.y]
             x0,y0,x1,y1,w,h=self.box;self.box=None
@@ -110,11 +151,16 @@ class StructureView(ModeView):
         return super().release(widget,event)
 
     def cancel_drag(self,*args):
+        self.atom_drag = None
         self.box=None
         self.queue_draw()
         return super().cancel_drag(*args)
 
     def key(self,widget,event):
+        if self.atom_drag is not None:
+            if event.keyval == Gdk.KEY_Escape:
+                self.cancel_drag()
+            return True
         if event.state&(Gdk.ModifierType.CONTROL_MASK|Gdk.ModifierType.MOD1_MASK|Gdk.ModifierType.META_MASK):return False
         name=Gdk.keyval_name(event.keyval)
         if name=='Escape':
@@ -143,6 +189,21 @@ class StructureView(ModeView):
             self.owner.edit('rotate' if shift else 'move',[sign*v for v in self.rotation[row]])
             return True
         return False
+
+    def scroll(self, widget, event):
+        if self.atom_drag is not None:
+            return True
+        return super().scroll(widget, event)
+
+    def display_positions(self):
+        points = super().display_positions()
+        drag = self.atom_drag
+        if drag is not None and drag.data is self.data:
+            for index, point in zip(self.indices, points):
+                if index in drag.atoms:
+                    for axis, delta in enumerate(drag.displacement):
+                        point[axis] += delta
+        return points
 
     def on_draw(self,widget,cr):
         if not self.data:

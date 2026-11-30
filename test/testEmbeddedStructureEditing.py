@@ -53,6 +53,30 @@ def exercise(frame,preview,folder,pump):
     selection().setSelection([0,1]);selection().notify(None)
     camera=(view.rotation,view.zoom,view.pan,list(view.center),view.extent)
     before=[list(p) for p in source]
+    ctrl = Gdk.ModifierType.CONTROL_MASK
+    x, y, _ = view.project(view.display_positions()[0])
+    assert mouse(Gdk.EventType.BUTTON_PRESS, x, y, ctrl)
+    assert mouse(Gdk.EventType.MOTION_NOTIFY, x+24, y-12, ctrl)
+    assert list(source[0]) == before[0]
+    px, py, _ = view.project(view.display_positions()[0])
+    assert math.isclose(px, x+24) and math.isclose(py, y-12)
+    assert key('Escape', ctrl)
+    mouse(Gdk.EventType.BUTTON_RELEASE, x+24, y-12, ctrl)
+    assert [list(p) for p in source] == before
+    assert mouse(Gdk.EventType.BUTTON_PRESS, x, y, ctrl)
+    for dx, dy in ((12, 6), (24, 12)):
+        mouse(Gdk.EventType.MOTION_NOTIFY, x+dx, y-dy, ctrl)
+    assert mouse(Gdk.EventType.BUTTON_RELEASE, x+24, y-12, ctrl)
+    moved = [list(p) for p in source]
+    assert moved[0] != before[0] and moved[2] == before[2]
+    for a, b, old_a, old_b in zip(moved[0], moved[1], before[0], before[1]):
+        assert math.isclose(a-old_a, b-old_b, abs_tol=1e-9)
+    assert (view.rotation,view.zoom,view.pan,list(view.center),view.extent)==camera
+    shortcut('z')
+    assert [list(p) for p in source] == before
+    shortcut('z', shift=True)
+    assert [list(p) for p in source] == moved
+    shortcut('z')
     key('Right')
     delta=[source[0][j]-before[0][j] for j in range(3)]
     assert abs(math.sqrt(sum(v*v for v in delta))-.1)<1e-8

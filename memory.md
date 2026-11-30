@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-30. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## Ctrl＋左键拖动选中原子（2026-11-30）
+
+- `gtk3/structure_view.py` 在可编辑 Cairo 模型中按屏幕平面预览刚性平移，松开左键经现有编辑入口提交一次撤销记录。Esc、失焦或失去鼠标抓取取消。无选择时仍可用 Ctrl＋左键旋转视角。
+- Linux/WSLg 合成结构和 GTK 事件验证启动多选预览／取消／撤销重做、Build 单选及表格同步、Adsorption 本地撤销重做。未操作实体鼠标或验收 macOS／Windows。详见 [11 月 30 日更新](update_history/update_2026_11_30.md)。
+
 ## INCAR／Build 切换崩溃（2026-11-30）
 
 - Linux/WSLg 用合成 CONTCAR 复现第二次进入 Build 的段错误，原生栈位于 GTK 宽度计算。`p4v.py` 拆除分栏前分离共享 Cairo 模型，即可在 Build/Control 复用。

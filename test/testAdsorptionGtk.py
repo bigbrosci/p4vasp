@@ -92,6 +92,24 @@ with tempfile.TemporaryDirectory() as directory:
     assert tuple(combined[3]) == before
     key(window, Gdk.KEY_z, ctrl | Gdk.ModifierType.SHIFT_MASK)
     assert tuple(combined[3]) == moved
+    view = page.result.view
+    x, y, _ = view.project(view.display_positions()[3])
+    for event_type, signal, offset in (
+        (Gdk.EventType.BUTTON_PRESS, 'button-press-event', 0),
+        (Gdk.EventType.BUTTON_RELEASE, 'button-release-event', 10),
+    ):
+        event = Gdk.Event.new(event_type)
+        event.window = view.get_window()
+        event.button = 1
+        event.state = ctrl
+        event.x, event.y = x+offset, y
+        assert view.emit(signal, event)
+    dragged = tuple(combined[3])
+    assert dragged != moved
+    key(window, Gdk.KEY_z, ctrl)
+    assert tuple(combined[3]) == moved
+    key(window, Gdk.KEY_z, ctrl | Gdk.ModifierType.SHIFT_MASK)
+    assert tuple(combined[3]) == dragged
     with patch('p4vasp.gtk3.adsorption.CompactFileDialog.run', return_value=output):
         page.save_button.clicked()
     assert Structure(str(output)).toString() == combined.toString()

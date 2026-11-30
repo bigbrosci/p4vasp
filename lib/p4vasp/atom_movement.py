@@ -1,4 +1,4 @@
-"""Editable-structure keyboard movement, rotation and deletion."""
+"""Editable-structure movement, rotation and deletion."""
 import math
 from p4vasp.matrix import Vector
 from p4vasp.Structure import Structure
@@ -48,10 +48,19 @@ def move_selected(structure, indices, direction, step=None):
     length = math.sqrt(sum(float(x)**2 for x in direction))
     if not math.isfinite(length) or length < 1e-12:
         raise ValueError('Invalid movement direction.')
+    return translate_selected(structure, indices, [step * float(x) / length for x in direction])
+
+
+def translate_selected(structure, indices, displacement):
+    """Apply one Cartesian displacement in angstrom to unique base atoms."""
     atoms = sorted(set(int(i) for i in indices))
     if not atoms or any(i < 0 or i >= len(structure) for i in atoms):
         return False
-    delta = Vector(*(step*float(x)/length for x in direction))
+    delta = Vector(*displacement)
+    if not all(math.isfinite(x) for x in delta):
+        raise ValueError("Invalid atom displacement.")
+    if not any(delta):
+        return False
     stored_delta = _stored_delta(structure, _physical_basis(structure), delta)
     for i in atoms:
         structure[i] = structure[i]+stored_delta
