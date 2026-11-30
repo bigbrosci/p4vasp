@@ -655,6 +655,12 @@ class Frame(SystemListListener):
         for child in list(self.applet_box.get_children()):
             if child is keep:
                 continue
+            # Build and Control borrow the persistent model widget. Detach it
+            # before removing their split pane, whose disposal destroys children.
+            if self.model_owner is not None and self.model_owner._cairo_window is not None:
+                model=self.model_owner._cairo_window.widget
+                if model.get_parent() is child:
+                    child.remove(model)
             # A previous destroy/reparent callback may already have detached
             # this child while it was in the snapshot above.
             if child in self.applet_box.get_children():

@@ -1,6 +1,11 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-11-30. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## INCAR／Build 切换崩溃（2026-11-30）
+
+- Linux/WSLg 用合成 CONTCAR 复现第二次进入 Build 的段错误，原生栈位于 GTK 宽度计算。`p4v.py` 拆除分栏前分离共享 Cairo 模型，即可在 Build/Control 复用。
+- 连续六次 INCAR → Build 和新增工具栏回归通过，检查了模型和原子表显示及源文件字节。不曾使用用户的原始 CONTCAR，macOS/Windows 和此前单独报告的 WSL 启动崩溃未在本次确认。详见 [11 月 30 日更新](update_history/update_2026_11_30.md)。
 
 ## 结构背景颜色选择器（2026-11-29）
 

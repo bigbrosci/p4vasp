@@ -990,3 +990,11 @@ read PARCHG and calculate planes, statistics, and smoothing. The
 `Electronic → STM Window` entry retains the standalone OpenGL renderer.
 The incremental charge reader uses the SWIG process's explicit `next()`
 method and releases its file and charge lock when it finishes.
+
+### Shared model lifetime across toolbar switches (2026-11-30)
+
+Build and Control borrow the hosted Cairo model widget. The frame detaches the
+widget before removing their split pane so GTK can reuse it when the user
+returns from INCAR or another panel. `test/testModelToolbarSwitchGtk.py`
+exercises the actual toolbar signals after CONTCAR startup and checks that
+the shared model and Build atom table remain visible after repeated switches.
