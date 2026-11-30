@@ -158,6 +158,8 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     bond_toggle.set_active(True)
     assert bond_toggle.get_active() and viewer.view.show_bonds
     first_row,second_row=viewer.view_tools.get_children()
+    removed = {'back_button', 'left_button', 'right_button', 'top_button'}
+    assert removed.isdisjoint(item.get_name() for row in (first_row, second_row) for item in row.get_children())
     assert first_row.get_parent().get_parent() is viewer.widget
 
     def save_wrap_screenshot(layout):
@@ -170,17 +172,17 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
     window.resize(1180,650)
-    pump(lambda: first_row.get_n_items()==25 and not second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: first_row.get_n_items()==13 and second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==11 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert second_row.get_n_items()==12
+    assert second_row.get_n_items()==10
     save_wrap_screenshot('two-rows')
     window.resize(1180,650)
-    pump(lambda: first_row.get_n_items()==25 and not second_row.get_mapped())
+    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')
@@ -211,7 +213,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             assert scale.get_value() == 2.4 and viewer.view.radius_factor == 1.2
             assert sidebar.xml.get_widget('toolbar1').get_parent() is None
             assert sidebar.xml.get_widget('toolbar2').get_parent() is None
-            tool(viewer.view_tools,'top_button').emit('clicked')  # Top
+            tool(viewer.view_tools,'bottom_button').emit('clicked')  # Bottom
             assert viewer.view.rotation!=rotation
             tool(viewer.view_tools,'persp_button').emit('clicked')  # Perspective
             assert viewer._legacy_visible and first_row.get_visible()

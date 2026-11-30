@@ -51,7 +51,7 @@ class SubtrSequence:
 class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
     VIEW_TOOLS = (
-        ('sphere_size_tool','front_button','back_button','left_button','right_button','top_button',
+        ('sphere_size_tool','front_button',
          'bottom_button','ortho_button','persp_button','side_button',
          'rotate_x_button','rotate_y_button','rotate_z_button'),
         ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',

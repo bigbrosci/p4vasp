@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 视角图标精简与 VTST Tools（2026-11-29）
+
+- 从共享结构工具栏及 Control 布局删除 Back、Left、Right、Top 图标。Database → Resources → Databases 新增 VTST Tools，共 20 张卡片。
+- macOS arm64 验证工具栏单双行、保留按钮、资源卡片和剪贴板，检查截图；5 资源、10 GTK、59 核心通过。Linux/Windows 未验证。
+
 ## 结构视图球大小滑块（2026-11-29）
 
 - 视图工具栏新增 Sphere 滑块，鼠标可从 1× 拖到 3×，与 Control 共用球半径设置。读数显示 Control 的实际值，包括其较宽范围。启动／Measure 切入 Show 时传递球大小，专用 OpenGL 保持联动。
