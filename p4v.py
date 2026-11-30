@@ -713,6 +713,8 @@ class Frame(SystemListListener):
             viewer.navigator.setPerspective(previous_view.perspective)
             viewer.view_tools.bond_toggle.set_active(previous_view.show_bonds)
             viewer.setRadiusFactor(previous_view.radius_factor)
+            viewer.setBackground(*previous_view.background)
+            viewer.setCellColor(*previous_view.cell_color)
             viewer.redraw()
         if action=='show':
             self.root_window.set_focus(None)

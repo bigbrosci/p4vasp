@@ -140,6 +140,9 @@ class PreviewViewControls:
         self.view.background=color
         self.redraw()
 
+    def getBackground(self):
+        return self.view.background
+
     def setCellColor(self,*color):
         self.view.cell_color=color
         self.redraw()

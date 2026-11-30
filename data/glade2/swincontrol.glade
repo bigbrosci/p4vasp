@@ -197,14 +197,15 @@
                           </packing>
                         </child>
                         <child>
-                          <widget class="GtkToolButton" id="wb_button">
+                          <widget class="GtkToolButton" id="background_button">
+                            <property name="tooltip" translatable="yes">Choose background color</property>
                             <property name="visible">True</property>
                             <property name="can_focus">False</property>
                             <property name="use_action_appearance">False</property>
-                            <property name="label" translatable="yes">White</property>
+                            <property name="label" translatable="yes">Background color</property>
                             <property name="use_underline">True</property>
                             <property name="icon">wb_i.png</property>
-                            <signal name="clicked" handler="on_wb_button_clicked" swapped="no"/>
+                            <signal name="clicked" handler="on_background_button_clicked" swapped="no"/>
                           </widget>
                           <packing>
                             <property name="expand">False</property>
@@ -347,21 +348,6 @@
                             <property name="use_underline">True</property>
                             <property name="icon">hidecell_i.png</property>
                             <signal name="clicked" handler="on_hidecell_button_clicked" swapped="no"/>
-                          </widget>
-                          <packing>
-                            <property name="expand">False</property>
-                            <property name="homogeneous">True</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <widget class="GtkToolButton" id="bw_button">
-                            <property name="visible">True</property>
-                            <property name="can_focus">False</property>
-                            <property name="use_action_appearance">False</property>
-                            <property name="label" translatable="yes">Black</property>
-                            <property name="use_underline">True</property>
-                            <property name="icon">bw_i.png</property>
-                            <signal name="clicked" handler="on_bw_button_clicked" swapped="no"/>
                           </widget>
                           <packing>
                             <property name="expand">False</property>

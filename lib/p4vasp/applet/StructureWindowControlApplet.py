@@ -55,7 +55,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
          'bottom_button','ortho_button','persp_button',
          'rotate_x_button','rotate_y_button','rotate_z_button'),
         ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
-         'tuc_button','showcell_button','hidecell_button','bonds_button','wb_button','bw_button','foto_button'),
+         'tuc_button','showcell_button','hidecell_button','bonds_button','background_button','foto_button'),
     )
 
     @classmethod
@@ -991,12 +991,31 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
     def on_anim_button_clicked_handler(self,*arg):
         schedule(self.saveanim())
-    def on_bw_button_clicked_handler(self,*arg):
-        self.swin().setBackground(0,0,0)
-        self.swin().setCellColor(1,1,1)
-    def on_wb_button_clicked_handler(self,*arg):
-        self.swin().setBackground(1,1,1)
-        self.swin().setCellColor(0,0,0)
+    def on_background_button_clicked_handler(self, button):
+        window = self.swin()
+        toplevel = button.get_toplevel()
+        parent = toplevel if isinstance(toplevel, gtk.Gtk.Window) else None
+        dialog = gtk.Gtk.ColorChooserDialog(title='Structure background color', transient_for=parent,
+                                           modal=True, destroy_with_parent=True, show_editor=True)
+        dialog.set_use_alpha(False)
+        rgba = gtk.Gdk.RGBA()
+        rgba.red, rgba.green, rgba.blue = window.getBackground()
+        rgba.alpha = 1.
+        dialog.set_rgba(rgba)
+
+        def apply_color(chooser, response):
+            if response == gtk.Gtk.ResponseType.OK:
+                rgba = chooser.get_rgba()
+                rgb = (rgba.red, rgba.green, rgba.blue)
+                window.setBackground(*rgb)
+                linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055)**2.4 for c in rgb]
+                luminance = sum(weight * channel for weight, channel in zip((.2126, .7152, .0722), linear))
+                line = 1. if luminance < .179 else 0.
+                window.setCellColor(line, line, line)
+            chooser.destroy()
+
+        dialog.connect('response', apply_color)
+        dialog.show_all()
 
     def on_pin_button_clicked_handler(self,*arg):
         self.pin_status=not self.pin_status

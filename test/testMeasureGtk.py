@@ -117,6 +117,36 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
     startup=frame.embedded_applet
+    assert startup.view.background == (1., 1., 1.)
+    def same_color(a, b):
+        return all(abs(x-y) < 1e-8 for x, y in zip(a, b))
+
+    def choose_background(tools, color, response, initial):
+        tool(tools, 'background_button').emit('clicked')
+        chooser = next(widget for widget in Gtk.Window.list_toplevels()
+                       if isinstance(widget, Gtk.ColorChooserDialog) and widget.get_visible())
+        current = chooser.get_rgba()
+        assert same_color((current.red, current.green, current.blue), initial)
+        assert chooser.get_transient_for() is window and not chooser.get_use_alpha()
+        assert chooser.get_property('show-editor')
+        if response == Gtk.ResponseType.CANCEL:
+            pump(lambda: chooser.get_allocated_width() > 100)
+            chooser.check_resize()
+            image = cairo.ImageSurface(cairo.FORMAT_ARGB32, chooser.get_allocated_width(),
+                                       chooser.get_allocated_height())
+            chooser.draw(cairo.Context(image))
+            image.write_to_png('/tmp/p4vasp-background-picker.png')
+        rgba = Gdk.RGBA()
+        rgba.red, rgba.green, rgba.blue = color
+        rgba.alpha = 1.
+        chooser.set_rgba(rgba)
+        chooser.response(response)
+
+    dark = (.1, .15, .2)
+    choose_background(startup.view_tools, dark, Gtk.ResponseType.CANCEL, (1., 1., 1.))
+    assert startup.view.background == (1., 1., 1.)
+    choose_background(startup.view_tools, dark, Gtk.ResponseType.OK, (1., 1., 1.))
+    assert same_color(startup.view.background, dark) and startup.view.cell_color == (1., 1., 1.)
     startup_scale = startup.view_tools.sphere_scale
     assert startup_scale.get_value() == 1.
     startup_scale.set_value(2.)
@@ -131,6 +161,10 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
     assert frame.model_owner.swin.view_tools.sphere_scale.get_value() == 2.
     assert frame.model_owner.swin.view.perspective
+    assert same_color(frame.model_owner.swin.view.background, dark)
+    choose_background(frame.model_owner.swin.view_tools, (1., 1., 1.), Gtk.ResponseType.OK, dark)
+    assert frame.model_owner.swin.view.background == (1., 1., 1.)
+    assert frame.model_owner.swin.view.cell_color == (0., 0., 0.)
     assert frame.model_owner.swin.view.get_toplevel() is window
     assert selection().getAtoms()==[0,1,2,3]
 
@@ -175,17 +209,17 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
     window.resize(1180,650)
-    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==19 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
     pump(lambda: first_row.get_n_items()==10 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert second_row.get_n_items()==10
+    assert second_row.get_n_items()==9
     save_wrap_screenshot('two-rows')
     window.resize(1180,650)
-    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped())
+    pump(lambda: first_row.get_n_items()==19 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')

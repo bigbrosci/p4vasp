@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构背景颜色选择器（2026-11-29）
+
+- 结构工具栏将黑白按钮合并为 Background color，默认白色。点击直接打开 GTK 色图，确认时应用颜色并自动选黑／白晶胞线，取消保留现有颜色。启动预览到 Show 传递颜色。macOS arm64 实测色图、取消、应用和两行布局，10 GTK、59 核心通过。Linux/Windows 未验证。
+
 ## 移除 Side 视角图标（2026-11-29）
 
 - 从共享结构工具栏和 Control 布局移除 Side。macOS arm64 同窗工作区、工具栏单双行及 10 项 GTK 检查通过。Linux/Windows 未验证。
