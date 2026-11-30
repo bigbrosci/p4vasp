@@ -128,7 +128,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         current = chooser.get_rgba()
         assert same_color((current.red, current.green, current.blue), initial)
         assert chooser.get_transient_for() is window and not chooser.get_use_alpha()
-        assert chooser.get_property('show-editor')
+        assert not chooser.get_property('show-editor')
         if response == Gtk.ResponseType.CANCEL:
             pump(lambda: chooser.get_allocated_width() > 100)
             chooser.check_resize()

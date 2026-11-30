@@ -960,7 +960,7 @@ the model pane narrows, and uses GTK overflow menus if two rows still need space
 Control, and Build use the same view buttons. Control keeps panel-specific
 pin, docking, and animation actions on the right. Perspective and orthographic projection share the structure canvas and camera.
 PNG recipes retain the in-window focal distance and pan.
-The background tool opens a single GTK color map, initially white, with
+The background tool opens a GTK color swatch grid, initially white, with
 contrasting cell edges applied when the user confirms.
 The bond toggle defaults to visible and applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.

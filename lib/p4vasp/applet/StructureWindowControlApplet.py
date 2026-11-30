@@ -996,7 +996,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         toplevel = button.get_toplevel()
         parent = toplevel if isinstance(toplevel, gtk.Gtk.Window) else None
         dialog = gtk.Gtk.ColorChooserDialog(title='Structure background color', transient_for=parent,
-                                           modal=True, destroy_with_parent=True, show_editor=True)
+                                           modal=True, destroy_with_parent=True)
         dialog.set_use_alpha(False)
         rgba = gtk.Gdk.RGBA()
         rgba.red, rgba.green, rgba.blue = window.getBackground()
