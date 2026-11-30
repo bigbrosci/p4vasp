@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 移除 Side 视角图标（2026-11-29）
+
+- 从共享结构工具栏和 Control 布局移除 Side。macOS arm64 同窗工作区、工具栏单双行及 10 项 GTK 检查通过。Linux/Windows 未验证。
+
 ## 结构透视投影留在当前窗口（2026-11-29）
 
 - Perspective／Orthographic 在现有 Cairo 结构视图内切换，保留旋转、平移、缩放、选择和旁栏。启动预览、Measure、Show／Control／Build 同用投影。PNG 预设记录焦距及投影平移，体数据等值面仍交由专用 OpenGL。

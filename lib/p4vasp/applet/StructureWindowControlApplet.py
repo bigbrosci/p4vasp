@@ -52,7 +52,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
     VIEW_TOOLS = (
         ('sphere_size_tool','front_button',
-         'bottom_button','ortho_button','persp_button','side_button',
+         'bottom_button','ortho_button','persp_button',
          'rotate_x_button','rotate_y_button','rotate_z_button'),
         ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
          'tuc_button','showcell_button','hidecell_button','bonds_button','wb_button','bw_button','foto_button'),
