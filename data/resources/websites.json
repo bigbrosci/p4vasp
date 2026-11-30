@@ -98,5 +98,20 @@
     "name": "VTST Tools",
     "url": "https://henkelmangroup.github.io/vtsttools/",
     "description": "VASP transition-state tools for saddle points and reaction pathways"
+  },
+  {
+    "name": "ASE",
+    "url": "https://docs.ase-lib.org/index.html#",
+    "description": "Atomic Simulation Environment documentation"
+  },
+  {
+    "name": "Pymatgen",
+    "url": "https://github.com/materialsproject/pymatgen",
+    "description": "Python materials analysis library · source repository"
+  },
+  {
+    "name": "RDKit",
+    "url": "https://www.rdkit.org",
+    "description": "Open-source cheminformatics toolkit"
   }
 ]

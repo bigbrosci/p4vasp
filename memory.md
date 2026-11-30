@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 数据库新增 ASE、Pymatgen、RDKit（2026-11-29）
+
+- Database → Resources → Databases 增加 ASE 文档、Pymatgen GitHub 和 RDKit 官网，共 23 张卡片。macOS arm64 的 5 项资源测试及实际 GTK 卡片名称、URL 回显与剪贴板检查通过。
+
 ## 视角图标精简与 VTST Tools（2026-11-29）
 
 - 从共享结构工具栏及 Control 布局删除 Back、Left、Right、Top 图标。Database → Resources → Databases 新增 VTST Tools，共 20 张卡片。

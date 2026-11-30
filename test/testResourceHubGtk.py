@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as temporary:
     window.add(applet.createPanel()); applet.initUI(); window.show_all()
     for _ in range(10):
         while Gtk.events_pending(): Gtk.main_iteration()
-    assert len(applet.online_buttons) == 20
+    assert len(applet.online_buttons) == 23
     assert applet.online_buttons[18].get_child().get_text()=='periodic table'
     assert applet.online_buttons[19].get_child().get_text()=='VTST Tools'
     resource_tabs=applet.useful_tools.get_parent()
@@ -35,6 +35,15 @@ with tempfile.TemporaryDirectory() as temporary:
         applet.online_buttons[index].clicked()
         assert applet.link_entry.get_text()==url
         assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()==url
+    for button, (name, url) in zip(applet.online_buttons[20:], (
+        ('ASE', 'https://docs.ase-lib.org/index.html#'),
+        ('Pymatgen', 'https://github.com/materialsproject/pymatgen'),
+        ('RDKit', 'https://www.rdkit.org'),
+    )):
+        assert button.get_child().get_text() == name
+        button.clicked()
+        assert applet.link_entry.get_text() == url
+        assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == url
     with patch('p4vasp.applet.ResourceHubApplet.Gtk.Clipboard.get', side_effect=RuntimeError('unavailable')):
         applet.online_buttons[0].clicked()
         assert 'Ctrl+C' in applet.link_status.get_text()
