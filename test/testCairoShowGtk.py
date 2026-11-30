@@ -72,6 +72,19 @@ with tempfile.TemporaryDirectory() as directory:
         assert all(abs(window.view.data['cell'][i][i]-expected_cell[i])<1e-8 for i in range(3))
         assert source.scaling==scales
     source.scaling=[1.];owner.updateSeq()
+    bond_toggle = window.view_tools.bond_toggle
+    def bond_image():
+        width, height = window.view.get_allocated_width(), window.view.get_allocated_height()
+        image = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
+        window.view.on_draw(window.view, cairo.Context(image))
+        return bytes(image.get_data())
+    assert bond_toggle.get_active() and window.view.bonds
+    with_bonds = bond_image()
+    bond_toggle.set_active(False)
+    assert not window.view.show_bonds
+    assert bond_image() != with_bonds and window.view.bonds
+    bond_toggle.set_active(True)
+    assert bond_image() == with_bonds
     # Existing Control actions now drive Cairo.
     import cp4vasp
     oracle=cp4vasp.VisNavDrawer()
@@ -129,7 +142,11 @@ with tempfile.TemporaryDirectory() as directory:
     # Perspective hands the full existing interface to the dedicated renderer.
     window.navigator.setPerspective(1);pump()
     assert owner.swin is window._legacy and window._legacy_visible
+    bond_toggle.set_active(False)
+    assert window._legacy.structure_drawer.getBondFactor() == 0.
     owner.swin.navigator.setFrontView();owner.swin.navigator.setPerspective(0);pump()
+    assert not window.view.show_bonds
+    bond_toggle.set_active(True)
     assert owner.swin is window and not window._legacy_visible and window.widget.get_visible()
     volume=folder/'CHGCAR';volume.write_text(geometry+'\n2 2 2\n0 0.2 0.4 0.6 0.8 1.0 1.2 1.4\n')
     window.setChgcar(str(volume));pump()

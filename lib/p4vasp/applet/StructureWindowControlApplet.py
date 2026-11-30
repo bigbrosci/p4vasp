@@ -54,12 +54,14 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         ('front_button','back_button','left_button','right_button','top_button',
          'bottom_button','ortho_button','persp_button','side_button'),
         ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
-         'tuc_button','showcell_button','hidecell_button','wb_button','bw_button','foto_button'),
+         'tuc_button','showcell_button','hidecell_button','bonds_button','wb_button','bw_button','foto_button'),
     )
 
     @classmethod
     def createViewTools(cls,owner,*,preview=False,promote=None):
         """Reuse the existing Glade icons and Control callbacks beside a model."""
+        import cairo
+        from math import tau
         from gi.repository import GdkPixbuf
         from p4vasp.util import loadGlade
         controller=cls()
@@ -83,8 +85,39 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         tools.pack_start(second,False,False,0)
         second.set_no_show_all(True)
         buttons=[]
+        def toggle_bonds(button):
+            window = owner.swin if preview else owner._cairo_window
+            visible = button.get_active()
+            button.set_tooltip_text('Hide bonds' if visible else 'Show bonds')
+            window.showBonds(visible)
+
         for names in cls.VIEW_TOOLS:
             for name in names:
+                if name == 'bonds_button':
+                    icon = cairo.ImageSurface(cairo.FORMAT_ARGB32, 20, 20)
+                    context = cairo.Context(icon)
+                    context.set_source_rgb(.27, .38, .49)
+                    context.set_line_width(2.5)
+                    context.move_to(5.5, 14.5)
+                    context.line_to(14.5, 5.5)
+                    context.stroke()
+                    for x, y in ((5.5, 14.5), (14.5, 5.5)):
+                        context.arc(x, y, 3.5, 0, tau)
+                        context.set_source_rgb(.34, .65, .9)
+                        context.fill_preserve()
+                        context.set_source_rgb(.19, .37, .56)
+                        context.set_line_width(1)
+                        context.stroke()
+                    item = gtk.Gtk.ToggleToolButton(label='Show bonds',
+                                                    icon_widget=gtk.Gtk.Image.new_from_surface(icon))
+                    item.set_name(name)
+                    item.set_tooltip_text('Hide bonds')
+                    item.set_active(True)
+                    item.connect('toggled', toggle_bonds)
+                    first.insert(item, -1)
+                    buttons.append(item)
+                    tools.bond_toggle = item
+                    continue
                 needs_window=preview and name in window_tools
                 if needs_window and promote is None:
                     continue

@@ -140,6 +140,9 @@ class PreviewViewControls:
     def showCell(self,value):
         self.view.set_cell_visible(value)
 
+    def showBonds(self, value):
+        self.view.set_bonds_visible(value)
+
     def createTools(self,*,promote=None):
         from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
         return StructureWindowControlApplet.createViewTools(SimpleNamespace(swin=self),preview=True,promote=promote)
@@ -266,6 +269,11 @@ class CairoStructureWindow:
     def showCell(self,value):
         self.structure_drawer.showcellflag=bool(value);self.view.set_cell_visible(value)
         if self._legacy_visible:self._legacy.showCell(value)
+    def showBonds(self, value):
+        self.view.set_bonds_visible(value)
+        if self._legacy_visible:
+            self._legacy.structure_drawer.setBondFactor(self.structure_drawer.bond_factor if value else 0.)
+
     def setCellColor(self,r,g,b):
         self.structure_drawer.cell_red,self.structure_drawer.cell_green,self.structure_drawer.cell_blue=r,g,b
         self.view.cell_color=(r,g,b);self.redraw()
@@ -326,6 +334,7 @@ class CairoStructureWindow:
         self._legacy.setRadiusFactor(self._radius_factor);self._legacy.win.show()
         self._legacy.setHiddenAtoms(self.getHiddenAtoms());self._legacy.setArrows(self._arrows)
         self._legacy.setArrowsScale(self._arrow_scale);self._legacy.showCell(self.view.show_cell)
+        self._legacy.structure_drawer.setBondFactor(self.structure_drawer.bond_factor if self.view.show_bonds else 0.)
         self._legacy.setBackground(*self.getBackground())
         drawer=self.structure_drawer;self._legacy.setCellColor(drawer.cell_red,drawer.cell_green,drawer.cell_blue)
         self.view.set_no_show_all(True)

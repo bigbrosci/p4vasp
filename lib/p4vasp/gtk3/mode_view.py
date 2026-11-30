@@ -34,7 +34,7 @@ class ModeView(Gtk.DrawingArea):
         self.hidden=set();self.constrained=set();self.background=(1.,1.,1.);self.cell_color=(0.,0.,0.)
         self.radius_factor=RADIUS_FACTOR;self.bond_factor=BOND_FACTOR;self.bond_color=BOND_COLOR;self.bond_radius=BOND_RADIUS
         self.repeat_limit=5;self.centered_images=False;self.wrap_positions=True
-        self.repeats=(1,1,1);self.show_cell=True;self.indices=[];self.offsets=[];self.cell_edges=[]
+        self.repeats=(1,1,1);self.show_cell=True;self.show_bonds=True;self.indices=[];self.offsets=[];self.cell_edges=[]
         self.rotation=_multiply(_show_rotation(.3,0),_show_rotation(0,-.4))
         self.pan=(0.,0.,0.);self.zoom=1.;self.default_zoom=1.;self.drag=None
         self.set_tooltip_text('Show controls: left drag rotates; Ctrl + left drag spins; middle drag pans; right drag horizontally zooms. Scroll also zooms. Read-only preview.')
@@ -76,6 +76,10 @@ class ModeView(Gtk.DrawingArea):
     def set_cell_visible(self,visible):
         self.show_cell=bool(visible)
         if self.data:self.fit()
+        self.queue_draw()
+
+    def set_bonds_visible(self, visible):
+        self.show_bonds = bool(visible)
         self.queue_draw()
 
     def set_positions(self,positions):
@@ -158,7 +162,11 @@ class ModeView(Gtk.DrawingArea):
             for a,b in self.cell_edges:
                 cr.move_to(*project(a)[:2]);cr.line_to(*project(b)[:2])
             cr.stroke()
-        objects=[((points[i][2]+points[j][2])/2,'bond',(i,j)) for i,j in self.bonds if self.indices[i] not in self.hidden and self.indices[j] not in self.hidden]
+        objects = []
+        if self.show_bonds:
+            objects.extend(((points[i][2]+points[j][2])/2, 'bond', (i,j))
+                           for i,j in self.bonds
+                           if self.indices[i] not in self.hidden and self.indices[j] not in self.hidden)
         objects.extend((p[2],'atom',i) for i,p in enumerate(points) if self.indices[i] not in self.hidden)
         objects.extend(self.extra_objects())
         for _,kind,item in sorted(objects,key=lambda obj:obj[0]):

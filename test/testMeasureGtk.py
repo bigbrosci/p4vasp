@@ -117,6 +117,10 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
     startup=frame.embedded_applet
+    startup_bonds = tool(startup.view_tools, 'bonds_button')
+    assert startup_bonds.get_active() and startup.view.show_bonds
+    startup_bonds.set_active(False)
+    assert not startup.view.show_bonds
     tool(startup.view_tools,'ortho_button').emit('clicked')  # Orthographic
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
     assert frame.model_owner.swin.view.get_toplevel() is window
@@ -129,6 +133,9 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     frame.getMenuItem(['Structure','Measure']).activate()
     pump(lambda: isinstance(frame.embedded_applet, MeasureApplet))
     measure=frame.embedded_applet
+    measure_bonds = tool(measure.view_tools, 'bonds_button')
+    measure_bonds.set_active(False)
+    assert not measure.model_view.show_bonds
     measure.model_view.zoom=1.35
     rotation=measure.model_view.rotation
     click('StructureWindowApplet')
@@ -138,6 +145,10 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert viewer.widget.get_parent() is frame.applet_box and viewer.view.get_mapped()
     assert viewer.view.rotation==rotation and viewer.view.zoom==1.35
     assert selection().getAtoms()==[0,1,2,3]
+    bond_toggle = tool(viewer.view_tools, 'bonds_button')
+    assert not bond_toggle.get_active() and not viewer.view.show_bonds
+    bond_toggle.set_active(True)
+    assert bond_toggle.get_active() and viewer.view.show_bonds
     first_row,second_row=viewer.view_tools.get_children()
     assert first_row.get_parent().get_parent() is viewer.widget
 
@@ -151,17 +162,17 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
     window.resize(1060,650)
-    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: first_row.get_n_items()==10 and second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==11 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
     assert second_row.get_n_items()==10
     save_wrap_screenshot('two-rows')
     window.resize(1060,650)
-    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped())
+    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')

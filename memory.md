@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-29. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构视图键线开关（2026-11-29）
+
+- 共享结构工具栏双球图标切换键线，默认显示。启动预览和 Measure 切入 Show 时保留该状态，专用 OpenGL 切换也遵循它。macOS arm64 的 Cairo 像素对比、两行工具栏截图、工作区及 OpenGL 切换通过；10 GTK 和 59 核心通过。Linux/Windows 未验证。
+
 ## Models 吸附建模工作区（2026-11-29）
 
 - Models 新增 adsorption 标签。左上读取吸附物 POSCAR/XYZ 或 gas phase，左下读取基底 POSCAR 或 surface 结果，右上选锚点、位点和 Å 距离，右下显示并保存结果。三个无工具栏的 StructureView 各自选择和编辑，含五步撤销/重做。放置不旋转吸附物，沿基底 a×b 法线朝 +c 平移；多个原子用几何中心，保留晶胞和 selective dynamics。
