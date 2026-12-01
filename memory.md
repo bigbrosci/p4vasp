@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-30. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## X／Y／Z 双向视角旋转（2026-11-30）
+
+- `StructureWindowControlApplet.createViewTools` 为每个轴标签提供左 +15°、右 −15° 按钮，复用绕质量中心的相机旋转。轴按钮成组换行并提供溢出菜单入口。
+- Linux/WSLg 验证三个轴的正反转、质量中心投影、独立 Show 和主窗口单／双行显示。详见 [11 月 30 日更新](update_history/update_2026_11_30.md)。
+
 ## Show／Measure／Build 共用模型（2026-11-30）
 
 - `p4v.py` 把 Measure 和 Edit → Builder 接入主窗口的 Show 模型。Measure 借用同一 Cairo 视图与工具栏，保留相机、显示设置、当前帧、原子选择；使用模型的实际坐标和晶胞测量。Back to model 回到全宽 Show。Build 继续编辑初始结构，沿用当前相机。

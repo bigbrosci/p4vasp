@@ -173,7 +173,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         frame.xml.get_widget('astart p4vasp.applet.'+applet+'.'+applet).emit('clicked')
         pump()
 
-    tool(viewer.view_tools, 'rotate_y_button').emit('clicked')
+    tool(viewer.view_tools, 'rotate_y_tool').get_child().get_children()[0].emit('clicked')
     viewer.view.pan=(27.,-14.,0.)
     viewer.view.zoom=1.7
     selection().setSelection([0,1]);selection().notify(None)
@@ -192,7 +192,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert not viewer.view.emit('key-press-event',delete)
     selection().setSelection([0,1,2,3]);selection().notify(None)
     before_stepping = measure.model_view.rotation
-    tool(measure.view_tools, 'rotate_z_button').emit('clicked')
+    tool(measure.view_tools, 'rotate_z_tool').get_child().get_children()[-1].emit('clicked')
     assert measure.model_view.rotation != before_stepping
     measure_bonds = tool(measure.view_tools, 'bonds_button')
     measure_bonds.set_active(False)
@@ -240,10 +240,12 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: first_row.get_n_items()==10 and second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==8 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert second_row.get_n_items()==9
+    assert second_row.get_n_items()==11
+    assert all(button.get_mapped() for group in viewer.view_tools.axis_rotations
+               for button in group.get_child().get_children())
     save_wrap_screenshot('two-rows')
     window.resize(1180,650)
     pump(lambda: first_row.get_n_items()==19 and not second_row.get_mapped())

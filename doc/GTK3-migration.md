@@ -966,8 +966,9 @@ its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
 The shared Sphere slider covers 1×–3× and maps to the same radius factor as
 Control. The toolbar readout tracks the actual value, including values chosen
 with the wider Control slider.
-The X/Y/Z rotation buttons step the Cairo camera by 15° around the world axes
-through the mass-weighted center of the displayed structure and its replicas.
+The buttons on either side of X, Y and Z step the Cairo camera by +15° on the
+left and −15° on the right around the corresponding world axis through the
+mass-weighted center of the displayed structure and its replicas.
 They compensate camera pan to preserve that point on screen and are disabled
 while the dedicated OpenGL renderer is active.
 

@@ -53,8 +53,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     VIEW_TOOLS = (
         ('sphere_size_tool','front_button',
          'bottom_button','ortho_button','persp_button',
-         'rotate_x_button','rotate_y_button','rotate_z_button'),
-        ('home_button','zoom_in_button','zoom_out_button','zoom_11_button','cuc_button',
+         'home_button','zoom_in_button','zoom_out_button'),
+        ('rotate_x_tool','rotate_y_tool','rotate_z_tool','zoom_11_button','cuc_button',
          'tuc_button','showcell_button','hidecell_button','bonds_button','background_button','foto_button'),
     )
 
@@ -87,16 +87,18 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         second.set_no_show_all(True)
         buttons=[]
         tools.axis_rotations = []
+        rotation_style = gtk.Gtk.CssProvider()
+        rotation_style.load_from_data(b'button { min-width: 18px; padding: 3px; }')
         def toggle_bonds(button):
             window = owner.swin if preview else owner._cairo_window
             visible = button.get_active()
             button.set_tooltip_text('Hide bonds' if visible else 'Show bonds')
             window.showBonds(visible)
 
-        def rotate_axis(button, axis):
+        def rotate_axis(button, axis, degrees):
             window = owner.swin if preview else owner._cairo_window
             try:
-                window.view.rotate_about_mass_center(axis)
+                window.view.rotate_about_mass_center(axis, degrees)
             except ValueError as error:
                 msg().status(str(error))
 
@@ -139,26 +141,34 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     tools.sync_sphere_size = sync_sphere_size
                     continue
                 if name.startswith('rotate_'):
-                    axis = 'xyz'.index(name[7])
-                    label = f'Rotate {name[7].upper()}'
-                    icon = cairo.ImageSurface(cairo.FORMAT_ARGB32, 20, 20)
-                    context = cairo.Context(icon)
-                    context.set_source_rgb(.22, .40, .58)
-                    context.set_line_width(1.5)
-                    context.arc(10, 10, 7.5, -.6, 4.65)
-                    context.stroke()
-                    context.move_to(9.5, .5)
-                    context.line_to(13, 2.7)
-                    context.line_to(9.5, 5)
-                    context.fill()
-                    context.select_font_face('Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-                    context.set_font_size(9)
-                    context.move_to(6.7, 13.4)
-                    context.show_text(name[7].upper())
-                    item = gtk.Gtk.ToolButton(label=label, icon_widget=gtk.Gtk.Image.new_from_surface(icon))
+                    axis_name = name[7]
+                    axis = 'xyz'.index(axis_name)
+                    label = axis_name.upper()
+                    item = gtk.Gtk.ToolItem()
                     item.set_name(name)
-                    item.set_tooltip_text(f'{label} by 15° about the center of mass')
-                    item.connect('clicked', rotate_axis, axis)
+                    pair = gtk.Gtk.Box(spacing=2, margin_start=2, margin_end=2)
+                    overflow = gtk.Gtk.MenuItem(label=f'Rotate {label}')
+                    submenu = gtk.Gtk.Menu()
+                    overflow.set_submenu(submenu)
+                    for index, (arrow, degrees) in enumerate((('↺', 15), ('↻', -15))):
+                        description = f'Rotate {label} by {degrees:+d}° about the center of mass'
+                        button = gtk.Gtk.Button(label=arrow, relief=gtk.Gtk.ReliefStyle.NONE)
+                        button.get_style_context().add_provider(
+                            rotation_style, gtk.Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+                        direction = 'forward' if degrees > 0 else 'reverse'
+                        button.set_name(f'rotate_{axis_name}_{direction}_button')
+                        button.set_tooltip_text(description)
+                        button.get_accessible().set_name(description)
+                        button.connect('clicked', rotate_axis, axis, degrees)
+                        pair.pack_start(button, False, False, 0)
+                        if index == 0:
+                            pair.pack_start(gtk.Gtk.Label(label=label), False, False, 0)
+                        menu_action = gtk.Gtk.MenuItem(label=description)
+                        menu_action.connect('activate', rotate_axis, axis, degrees)
+                        submenu.append(menu_action)
+                    submenu.show_all()
+                    item.set_proxy_menu_item(name, overflow)
+                    item.add(pair)
                     tools.axis_rotations.append(item)
                     first.insert(item, -1)
                     buttons.append(item)
@@ -210,7 +220,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 else:
                     source.signal_connect(signal,getattr(controller,handler))
 
-        tail=buttons[(len(buttons)+1)//2:]
+        tail=buttons[len(cls.VIEW_TOOLS[0]):]
 
         wrap_pending=False
 

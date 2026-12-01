@@ -93,10 +93,13 @@ with tempfile.TemporaryDirectory() as directory:
                   for i in range(3))
     geometry_before = source.toString()
     zoom_before = window.view.zoom
-    for axis, button in enumerate(window.view_tools.axis_rotations):
+    for axis, group in enumerate(window.view_tools.axis_rotations):
+        forward, label, reverse = group.get_child().get_children()
+        assert label.get_text() == 'XYZ'[axis]
+        assert forward.get_mapped() and reverse.get_mapped()
         start = window.view.rotation
         screen = window.view.project(pivot)[:2]
-        button.emit('clicked')
+        forward.emit('clicked')
         updated = window.view.rotation
         assert updated != start
         assert all(math.isclose(updated[i][axis], start[i][axis], abs_tol=1e-12) for i in range(3))
@@ -106,6 +109,18 @@ with tempfile.TemporaryDirectory() as directory:
         assert all(math.isclose(a, b, abs_tol=1e-9)
                    for a, b in zip(screen, window.view.project(pivot)[:2]))
         assert window.view.zoom == zoom_before and source.toString() == geometry_before
+        reverse.emit('clicked')
+        assert all(math.isclose(a, b, abs_tol=1e-12)
+                   for row, expected in zip(window.view.rotation, start) for a, b in zip(row, expected))
+        assert all(math.isclose(a, b, abs_tol=1e-9)
+                   for a, b in zip(screen, window.view.project(pivot)[:2]))
+        proxy = group.retrieve_proxy_menu_item()
+        assert proxy is not None
+        reverse_menu = proxy.get_submenu().get_children()[1]
+        reverse_menu.activate()
+        forward.emit('clicked')
+        assert all(math.isclose(a, b, abs_tol=1e-12)
+                   for row, expected in zip(window.view.rotation, start) for a, b in zip(row, expected))
     # Existing Control actions now drive Cairo.
     import cp4vasp
     oracle=cp4vasp.VisNavDrawer()
