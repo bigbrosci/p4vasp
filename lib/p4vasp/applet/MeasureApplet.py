@@ -208,6 +208,7 @@ class MeasureApplet(Applet,SelectionListener):
         self.showtype=self.ZMAT_TYPE
         self.step=None
         self.measure_structure=None
+        self.model_owner=None
 
     def notifyAtomSelection(self, sel,origin):
         if self.panel is not None:
@@ -230,15 +231,18 @@ class MeasureApplet(Applet,SelectionListener):
         self.updateModel()
 
     def updateModel(self):
-        source=self.getCurrentStructure()
+        viewer=self.model_owner._cairo_window if self.model_owner is not None else None
+        source=viewer.structure if viewer is not None else self.getCurrentStructure()
         self.measure_structure=None
-        self.model_view.data=None
-        self.model_view.cancel_drag()
+        if viewer is None:
+            self.model_view.data=None
+            self.model_view.cancel_drag()
         self.model_hint.set_text('Open a structure to measure.')
         if source is not None and len(source):
             try:
-                data=structure_data(source)
-                self.model_view.set_data(data)
+                data=self.model_view.data if viewer is not None else structure_data(source)
+                if viewer is None:
+                    self.model_view.set_data(data)
                 # Use the same physical positions and cell as the model.
                 structure=Structure(source)
                 structure.setCarthesian()
@@ -250,7 +254,8 @@ class MeasureApplet(Applet,SelectionListener):
                 self.measure_structure=structure
                 self.model_hint.set_text('Point at an atom and press Space to select it. Esc clears the selection.')
             except (ValueError, TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError) as error:
-                self.model_view.data=None
+                if viewer is None:
+                    self.model_view.data=None
                 self.model_hint.set_text('Preview unavailable: '+str(error))
         self.updateTable()
 
@@ -265,14 +270,23 @@ class MeasureApplet(Applet,SelectionListener):
     def createStructureItems(self):
         menu=gtk.Menu()
         options=[]
-        if self.system is not None:
-            if self.system.INITIAL_STRUCTURE is not None:
+        owner=self.model_owner
+        system=owner.system if owner is not None else self.system
+        if system is not None:
+            if system.INITIAL_STRUCTURE is not None:
                 options.append(('Initial positions',-1))
-            if self.system.FINAL_STRUCTURE is not None:
+            if system.FINAL_STRUCTURE is not None:
                 options.append(('Final positions',-2))
-            seq=self.system.STRUCTURE_SEQUENCE_L
+            seq=system.STRUCTURE_SEQUENCE_L
             if seq is not None:
                 options.extend((f'Step {i+1}',i) for i in range(len(seq)))
+        if owner is not None:
+            if owner.sequencetype == owner.UNDEFINED_SEQUENCE:
+                self.step=owner.index
+            else:
+                self.step={owner.INITIAL_SEQUENCE: -1, owner.FINAL_SEQUENCE: -2}.get(owner.sequencetype)
+            if self.step not in [step for _,step in options] and owner._cairo_window.structure is not None:
+                options.insert(0, ('Current model', self.step))
         steps=[step for _,step in options]
         if self.step not in steps:
             self.step=steps[0] if steps else None
@@ -345,16 +359,30 @@ class MeasureApplet(Applet,SelectionListener):
 
     def initUI(self):
         self.view_box=self.xml.get_widget("view_box")
-        self.model_view=StructureView(self,editable=False)
-        self.model_view.wrap_positions=False
         self.model_hint=Gtk.Label(xalign=0,wrap=True,max_width_chars=28)
         self.model_hint.set_margin_start(8)
         self.model_hint.set_margin_bottom(6)
         model_box=self.xml.get_widget("model_box")
-        from p4vasp.gtk3.structure_window import PreviewViewControls
-        self.view_tools=PreviewViewControls(self.model_view).createTools()
-        model_box.pack_start(self.view_tools,False,False,0)
-        model_box.pack_start(self.model_view,True,True,0)
+        if self.model_owner is not None:
+            viewer=self.model_owner._cairo_window
+            self.model_view=viewer.view
+            self.model_view.editable=False
+            self.model_tooltip=self.model_view.get_tooltip_text()
+            self.model_view.set_tooltip_text(
+                'Space toggles the atom under the pointer. Shift + left drag selects in a box. Esc clears.')
+            self.view_tools=viewer.view_tools
+            parent=viewer.widget.get_parent()
+            if parent is not None:
+                parent.remove(viewer.widget)
+            model_box.pack_start(viewer.widget,True,True,0)
+            viewer.on_structure_changed=self.updateSystem
+        else:
+            self.model_view=StructureView(self,editable=False)
+            self.model_view.wrap_positions=False
+            from p4vasp.gtk3.structure_window import PreviewViewControls
+            self.view_tools=PreviewViewControls(self.model_view).createTools()
+            model_box.pack_start(self.view_tools,False,False,0)
+            model_box.pack_start(self.model_view,True,True,0)
         model_box.pack_start(self.model_hint,False,False,0)
         model_box.show_all()
         split=self.xml.get_widget("measure_split")
@@ -386,11 +414,32 @@ class MeasureApplet(Applet,SelectionListener):
     def on_structureitem_clicked_handler(self,item,step):
         if step != self.step:
             self.step=step
-            self.updateModel()
+            owner=self.model_owner
+            if owner is None:
+                self.updateModel()
+            elif step < 0:
+                owner.setSequenceType(owner.INITIAL_SEQUENCE if step==-1 else owner.FINAL_SEQUENCE)
+            else:
+                owner.sequencetype=owner.UNDEFINED_SEQUENCE
+                owner.setIndex(step)
+
+    def destroyApplet(self):
+        if self.model_owner is not None and self.panel is not None:
+            viewer=self.model_owner._cairo_window
+            viewer.on_structure_changed=None
+            viewer.view.editable=True
+            viewer.view.set_tooltip_text(self.model_tooltip)
+            model_box=self.xml.get_widget("model_box")
+            if viewer.widget.get_parent() is model_box:
+                model_box.remove(viewer.widget)
+        super().destroyApplet()
 
     def close_applet_handler(self,*arg):
         from p4vasp.applet import applets, getAppletFrame
         frame=getAppletFrame()
+        if frame is not None and self.model_owner is not None:
+            frame.openModelAction(None,'p4vasp.applet.StructureWindowApplet.StructureWindowApplet')
+            return
         selected=list(selection())
         super().close_applet_handler(*arg)
         if frame is not None:

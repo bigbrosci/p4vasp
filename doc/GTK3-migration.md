@@ -930,21 +930,20 @@ collapsed to the original atom. Overall element counts remain visible.
 ### Embedded Structure Measure (2026-11-29)
 
 `Structure → Measure` uses the GTK3 adapter for the horizontal pane in
-`measure.glade`. The left read-only StructureView shares selection with the
-existing Z-matrix and distance tables on the right. The structure/frame chooser
-updates both panes, and changing the selection updates the table without
-resetting the camera or frame. The table uses the physical positions and cell
-of the displayed structure, including POSCAR scaling. Measurement rows show
-zero-based atom indices and periodic offsets. Back to model restores the
-startup viewer and selection.
+`measure.glade`. The left pane hosts the same Cairo model widget and toolbar used by Show,
+Control and Build. Measure allows selection and camera controls. Its frame
+chooser updates the shared model, and the right-hand tables use the displayed
+physical positions and cell. Measurement rows show zero-based atom indices and
+periodic offsets. Back to model restores full-width Show with the current frame,
+camera and selection.
 
 ### Toolbar model workspace (2026-11-29)
 
 The toolbar's Show, Control and Build actions share a main-window
-`CairoStructureWindow` canvas. Show fills the content area and carries the
-Measure camera and frame back into the model. Control and Build reuse the
+`CairoStructureWindow` canvas. Show fills the content area. Measure temporarily reuses the same canvas in its
+split pane. Control and Build reuse the
 `swincontrol.glade` and `builder.glade` panels respectively on the right of a
-draggable divider. Build displays and edits the initial structure. Its table
+draggable divider. Build displays and edits the initial structure while retaining the camera. Its table
 shares selection with the model and keeps the selection during table refresh.
 `Structure → Window` remains the explicit separate model window. The specialized
 OpenGL volume controls still use their dedicated renderer.

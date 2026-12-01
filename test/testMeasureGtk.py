@@ -113,11 +113,12 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     window.draw(cairo.Context(image))
     image.write_to_png('/tmp/p4vasp-measure-split.png')
     measure.xml.get_widget('button_close').clicked()
-    pump(lambda: isinstance(frame.embedded_applet, StructurePreviewApplet))
+    pump(lambda: frame.embedded_applet is frame.model_owner)
     assert selection().getAtoms() == [0,1,2,3]
     assert path.read_text() == FIXTURE
-    startup=frame.embedded_applet
-    assert startup.view.background == (1., 1., 1.)
+    viewer=frame.model_owner.swin
+    assert viewer.view is measure.model_view and viewer.view.editable
+    assert viewer.view.background == (1., 1., 1.)
     def same_color(a, b):
         return all(abs(x-y) < 1e-8 for x, y in zip(a, b))
 
@@ -143,20 +144,20 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         chooser.response(response)
 
     dark = (.1, .15, .2)
-    choose_background(startup.view_tools, dark, Gtk.ResponseType.CANCEL, (1., 1., 1.))
-    assert startup.view.background == (1., 1., 1.)
-    choose_background(startup.view_tools, dark, Gtk.ResponseType.OK, (1., 1., 1.))
-    assert same_color(startup.view.background, dark) and startup.view.cell_color == (1., 1., 1.)
-    startup_scale = startup.view_tools.sphere_scale
+    choose_background(viewer.view_tools, dark, Gtk.ResponseType.CANCEL, (1., 1., 1.))
+    assert viewer.view.background == (1., 1., 1.)
+    choose_background(viewer.view_tools, dark, Gtk.ResponseType.OK, (1., 1., 1.))
+    assert same_color(viewer.view.background, dark) and viewer.view.cell_color == (1., 1., 1.)
+    startup_scale = viewer.view_tools.sphere_scale
     assert startup_scale.get_value() == 1.
     startup_scale.set_value(2.)
-    assert startup.view.radius_factor == 1.
-    startup_bonds = tool(startup.view_tools, 'bonds_button')
-    assert startup_bonds.get_active() and startup.view.show_bonds
+    assert viewer.view.radius_factor == 1.
+    startup_bonds = tool(viewer.view_tools, 'bonds_button')
+    assert startup_bonds.get_active() and viewer.view.show_bonds
     startup_bonds.set_active(False)
-    assert not startup.view.show_bonds
-    tool(startup.view_tools,'persp_button').emit('clicked')
-    assert startup.view.perspective and frame.embedded_applet is startup
+    assert not viewer.view.show_bonds
+    tool(viewer.view_tools,'persp_button').emit('clicked')
+    assert viewer.view.perspective and frame.embedded_applet is frame.model_owner
     frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked')
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
     assert frame.model_owner.swin.view_tools.sphere_scale.get_value() == 2.
@@ -172,9 +173,24 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         frame.xml.get_widget('astart p4vasp.applet.'+applet+'.'+applet).emit('clicked')
         pump()
 
+    tool(viewer.view_tools, 'rotate_y_button').emit('clicked')
+    viewer.view.pan=(27.,-14.,0.)
+    viewer.view.zoom=1.7
+    selection().setSelection([0,1]);selection().notify(None)
+    camera=(viewer.view.rotation,viewer.view.pan,viewer.view.zoom,viewer.view.center,viewer.view.extent)
     frame.getMenuItem(['Structure','Measure']).activate()
     pump(lambda: isinstance(frame.embedded_applet, MeasureApplet))
     measure=frame.embedded_applet
+    assert measure.model_view is viewer.view and measure.view_tools is viewer.view_tools
+    assert measure.step == -2 and not viewer.view.editable
+    assert (viewer.view.rotation,viewer.view.pan,viewer.view.zoom,viewer.view.center,viewer.view.extent)==camera
+    assert viewer.view.perspective and not viewer.view.show_bonds and viewer.view.radius_factor == 1.
+    assert selection().getAtoms()==[0,1]
+    assert float(measure.treeview.get_model()[1][1]) == 2.
+    delete=Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+    delete.keyval=Gdk.KEY_Delete
+    assert not viewer.view.emit('key-press-event',delete)
+    selection().setSelection([0,1,2,3]);selection().notify(None)
     before_stepping = measure.model_view.rotation
     tool(measure.view_tools, 'rotate_z_button').emit('clicked')
     assert measure.model_view.rotation != before_stepping
@@ -189,7 +205,18 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert frame.embedded_applet is owner and viewer._legacy is None
     assert viewer.widget.get_parent() is frame.applet_box and viewer.view.get_mapped()
     assert viewer.view.rotation==rotation and viewer.view.zoom==1.35
+    assert viewer.view.pan != (0.,0.,0.) and viewer.view.editable
     assert selection().getAtoms()==[0,1,2,3]
+    camera=(viewer.view.rotation,viewer.view.pan,viewer.view.zoom,viewer.view.center,viewer.view.extent)
+    frame.getMenuItem(['Structure','Measure']).activate()
+    pump(lambda: isinstance(frame.embedded_applet, MeasureApplet))
+    frame.getMenuItem(['Edit','Builder']).activate()
+    pump(lambda: isinstance(frame.embedded_applet, BuilderApplet))
+    assert viewer.view.get_mapped() and viewer.view.editable
+    assert owner.sequencetype == owner.INITIAL_SEQUENCE
+    assert (viewer.view.rotation,viewer.view.pan,viewer.view.zoom,viewer.view.center,viewer.view.extent)==camera
+    assert selection().getAtoms()==[0,1,2,3]
+    click('StructureWindowApplet')
     bond_toggle = tool(viewer.view_tools, 'bonds_button')
     assert not bond_toggle.get_active() and not viewer.view.show_bonds
     bond_toggle.set_active(True)

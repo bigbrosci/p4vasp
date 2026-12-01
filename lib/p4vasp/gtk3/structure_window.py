@@ -165,6 +165,7 @@ class PreviewViewControls:
 class CairoStructureWindow:
     def __init__(self,owner,x=0,y=0,w=500,h=400,title='p4vasp Structure',atomtypes=None,*,embedded=False):
         self.owner=owner;self.atomtypes=atomtypes;self.structure=None;self.visible=True
+        self.on_structure_changed=None
         self._legacy=None;self._legacy_visible=False
         self._needs_initial_fit=True;self._radius_factor=RADIUS_FACTOR;self.multiple=(1,1,1)
         self._last_multiple=(1,1,1)
@@ -250,6 +251,8 @@ class CairoStructureWindow:
         self._needs_initial_fit=False
         self.updateStructure()
         if self._legacy_visible:self._legacy.setStructure(structure)
+        if self.on_structure_changed is not None:
+            self.on_structure_changed()
     def updateStructure(self):
         if not hasattr(self,'view') or not self.view.data:return
         self.view.radius_factor=self._radius_factor

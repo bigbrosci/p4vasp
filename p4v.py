@@ -156,6 +156,7 @@ class Frame(SystemListListener):
         'p4vasp.applet.StructureWindowApplet.StructureWindowApplet': 'show',
         'p4vasp.applet.StructureWindowControlApplet.StructureWindowControlApplet': 'control',
         'p4vasp.applet.BuilderApplet.BuilderApplet': 'build',
+        'p4vasp.applet.MeasureApplet.MeasureApplet': 'measure',
     }
 
     def __init__(self):
@@ -655,7 +656,7 @@ class Frame(SystemListListener):
         for child in list(self.applet_box.get_children()):
             if child is keep:
                 continue
-            # Build and Control borrow the persistent model widget. Detach it
+            # Model side panels borrow the persistent model widget. Detach it
             # before removing their split pane, whose disposal destroys children.
             if self.model_owner is not None and self.model_owner._cairo_window is not None:
                 model=self.model_owner._cairo_window.widget
@@ -684,17 +685,11 @@ class Frame(SystemListListener):
         self.applet_box.pack_start(panel,True,True,0)
 
     def openModelAction(self,widget,name):
-        from p4vasp.applet.MeasureApplet import MeasureApplet
         from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
 
         action=self.MODEL_ACTIONS[name]
         previous=self.embedded_applet
-        measure=previous if isinstance(previous,MeasureApplet) else None
-        previous_view=None
-        if measure:
-            previous_view=measure.model_view
-        elif getattr(previous,'startup_preview',False):
-            previous_view=previous.view
+        previous_view=previous.view if getattr(previous,'startup_preview',False) else None
         if self.model_owner is None or self.model_owner.swin is None:
             self.model_owner=StructureWindowApplet()
             self.model_owner.hosted=True
@@ -706,13 +701,8 @@ class Frame(SystemListListener):
         if action=='build':
             if owner.sequencetype!=owner.INITIAL_SEQUENCE:
                 owner.setSequenceType(owner.INITIAL_SEQUENCE)
-        elif measure and measure.step is not None:
-            if measure.step<0:
-                owner.setSequenceType(owner.INITIAL_SEQUENCE if measure.step==-1 else owner.FINAL_SEQUENCE)
-            else:
-                owner.sequencetype=owner.UNDEFINED_SEQUENCE
-                owner.setIndex(measure.step)
         if previous_view is not None and previous_view.data and viewer.view.data:
+            viewer.showCell(previous_view.show_cell)
             viewer.view.rotation=previous_view.rotation
             viewer.view.zoom=previous_view.zoom
             viewer.view.pan=previous_view.pan
@@ -738,8 +728,10 @@ class Frame(SystemListListener):
             startApplet(widget,name,self,model_owner=owner)
 
     def packAppletPanel(self,applet):
+        from p4vasp.applet.MeasureApplet import MeasureApplet
+
         owner=getattr(applet,'model_owner',None)
-        if owner is None:
+        if owner is None or isinstance(applet,MeasureApplet):
             self.packEmbeddedAppletPanel(applet.panel)
             return
         Gtk=gtk.Gtk
@@ -1003,7 +995,10 @@ def init():
         if m is not None:
             msg().message("Add menu "+join(m,"::"))
             item=frame.getMenuItem(m)
-            item.connect("activate",startApplet,x.Class,frame)
+            if m in (["Structure", "Measure"], ["Edit", "Builder"]):
+                item.connect("activate",frame.openModelAction,x.Class.__module__+'.'+x.Class.__name__)
+            else:
+                item.connect("activate",startApplet,x.Class,frame)
 
     msg().status("Initializing toolbar buttons")
     yield 1

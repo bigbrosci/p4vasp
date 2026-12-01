@@ -2,6 +2,11 @@
 
 Last updated: 2026-11-30. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## Show／Measure／Build 共用模型（2026-11-30）
+
+- `p4v.py` 把 Measure 和 Edit → Builder 接入主窗口的 Show 模型。Measure 借用同一 Cairo 视图与工具栏，保留相机、显示设置、当前帧、原子选择；使用模型的实际坐标和晶胞测量。Back to model 回到全宽 Show。Build 继续编辑初始结构，沿用当前相机。
+- Linux/WSLg GTK 事件验证 Show 两原子进入 Measure、测距、最终帧、相机/投影/显示与选择保留、Measure 返回 Show 或进入 Build，已查看分栏截图。未测 macOS/Windows。测试及已知限制见 [11 月 30 日更新](update_history/update_2026_11_30.md)。
+
 ## Ctrl＋左键拖动选中原子（2026-11-30）
 
 - `gtk3/structure_view.py` 在可编辑 Cairo 模型中按屏幕平面预览刚性平移，松开左键经现有编辑入口提交一次撤销记录。Esc、失焦或失去鼠标抓取取消。无选择时仍可用 Ctrl＋左键旋转视角。

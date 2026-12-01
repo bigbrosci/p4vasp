@@ -127,7 +127,7 @@ class StructureWindowApplet(Applet,p4vasp.Selection.SelectionListener):
         self.swin.show()
 
     def getSequence(self):
-        if self.sequencetype==self.NONE_SEQUENCE:
+        if self.system is None or self.sequencetype==self.NONE_SEQUENCE:
             return None
         if self.sequencetype==self.INITIAL_SEQUENCE:
             s=self.system.INITIAL_STRUCTURE
