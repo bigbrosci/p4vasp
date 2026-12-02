@@ -198,3 +198,35 @@ def write_potcar(records, output='POTCAR', overwrite=False):
     finally:
         if os.path.exists(temporary): os.unlink(temporary)
     return output
+
+
+def prepare_for_system(system, store=None):
+    """Plan from the full initial structure and its local source, never cwd."""
+    from urllib.parse import urlsplit, unquote
+    if system is None: raise ValueError('Open a local POSCAR first.')
+    url = str(system.URL or '')
+    if not url: raise ValueError('Save and open a local POSCAR first.')
+    parsed = urlsplit(url)
+    if Path(url).drive: source = Path(url)
+    elif parsed.scheme == 'file' and parsed.netloc in ('', 'localhost'):
+        source = Path(unquote(parsed.path))
+    elif parsed.scheme: raise ValueError('POTCAR generation requires a local structure file.')
+    else: source = Path(url)
+    source = source.expanduser().absolute()
+    if source.is_dir(): source = source/'POSCAR'
+    if not source.is_file(): raise ValueError('The source structure file is unavailable. Save/open a local POSCAR first.')
+    structure = system.INITIAL_STRUCTURE
+    species = structure_species(structure)
+    from p4vasp.incar_generator import species_from_structure
+    counts = [count for symbol, count in species_from_structure(structure)]
+    config = settings(store); library = choose_library(config)
+    records = plan(species, library, config)
+    output = source.parent/'POTCAR'
+    if output.resolve() == source.resolve(): raise ValueError('Output would overwrite the source structure file.')
+    if output.resolve().is_relative_to(library): raise ValueError('Output must be outside the source potential library.')
+    for record, count in zip(records, counts):
+        record['count'] = count; record['electrons'] = count*record['zval']
+    return dict(library=library, version=library_label(library), records=records,
+                output=output, source=source,
+                cutoff=max(r['enmax'] for r in records),
+                electrons=sum(r['electrons'] for r in records))

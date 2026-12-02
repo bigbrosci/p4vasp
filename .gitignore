@@ -42,6 +42,7 @@ odpdom/cODP_wrap.cpp
 .venv-science/
 
 # User-supplied VASP potential libraries stay local.
+POTCAR
 /database/potcars/*
 !/database/potcars/README.md
 /database/[0-9]*/*

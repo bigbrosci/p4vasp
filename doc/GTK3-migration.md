@@ -13,11 +13,19 @@ with a tracked README. The former missing `database/potcars` and `database/6.4` 
 preferences remain compatible with that new location. Version-labelled library
 contents remain ignored; labels are not release verification.
 
-The frame still loads `frame.glade` through the GTK3 adapter, then adds File →
-Generate POTCAR programmatically with `getMenuItem`. `IncarApplet.createPanel`
-adds the companion button; both open `gtk3/potcar.py::PotcarDialog`. The dialog
-uses bounded folder/file browsers and a vertical scroller, with current initial
-structure or an explicit POSCAR as source. `gtk3/element_table.py::ElementEditor`
+The frame still loads `frame.glade` through the GTK3 adapter; the File generation
+entry is removed. `StructureWindowControlApplet.createViewTools` inserts a
+POTCAR ToolButton next to axis rotation groups, shared by startup preview,
+Show and hosted Control/Build. Its callback resolves the view's own system,
+then `prepare_for_system` plans from the full initial structure and local source
+URL, never the process cwd. `generate_from_view` writes beside that source and
+opens `PotcarSummary`: copyable Grid cells for species/count/potential/ENMAX/ZVAL/
+valence totals, with library label and max ENMAX. ENMAX is not an INCAR change.
+Identical output is not rewritten; a different existing output has an asynchronous
+replace/cancel confirmation and a changed-output check before replacement.
+Wrapped summary labels receive a one-time post-allocation size correction.
+`IncarApplet.createPanel` retains its advanced `PotcarDialog`, with source and
+output selection. `gtk3/element_table.py::ElementEditor`
 embeds the shared library/variant selector, read-only ZVAL/ENMAX and saves its
 preferences with the element settings. A failed preference save rolls back the
 other element edits. No Glade resource or adapter changes are required.
@@ -28,9 +36,9 @@ its per-species dropdowns. The GTK regression checks six variant buttons at
 520/420 px requested widths and that button changes alone do not write settings.
 
 Run `test/testPotcar.py` for synthetic-library and headless CLI checks, and
-`test/testPotcarGtk.py` for actual File/INCAR activation, bounded layout,
-generation and personal-default save/reopen/rollback. The latter captures
-`/tmp/p4vasp-potcar-{generator,element}.png`. Existing ResourceData, PersonalData,
+`test/testPotcarGtk.py` for actual preview/Show toolbar and INCAR activation, source-directory output,
+summary/overwrite handling and personal-default save/reopen/rollback. The latter captures
+`/tmp/p4vasp-potcar-{summary,generator,element}.png`. Existing ResourceData, PersonalData,
 ElementData and PersonalDataGtk tests cover the affected settings path.
 See [POTCAR usage](potcar-zh.md). Windows/macOS have not been validated.
 

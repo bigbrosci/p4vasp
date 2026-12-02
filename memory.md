@@ -4,11 +4,15 @@ Last updated: 2026-12-01. This is a repository navigation and handoff document. 
 
 ## 接手检查点：本地 POTCAR 生成（2026-12-01）
 
+- 最新入口改为结构视图 X/Y/Z 旋转组旁的 POTCAR 按钮，移除 File 入口；启动预览和 Show／Control／Build 共用工具栏。`prepare_for_system` 使用完整初始结构与该系统的本地源 URL，将输出放在源目录，不使用 cwd 或显示副本。无源文件先保存／打开 POSCAR。INCAR 高级生成窗口保留。
+- `gtk3/potcar.py::PotcarSummary` 显示可逐格复制的元素／数量／种类／ENMAX／ZVAL／电子数及版本和合计。ENMAX 不冒充修改后的 INCAR ENCUT，中性价电子总数不冒充带电 NELECT；结构编辑仍需另存 POSCAR。输出相同时不重写，不同时经 Replace／Cancel；生成的任何标准名 POTCAR 也被 Git 忽略。
+- Linux/WSLg：11 项 POTCAR 测试、实际 GTK 预览／Show 按钮、异目录启动输出、个人默认、信息表尺寸／可复制、相同输出和覆盖取消通过，已查看 `/tmp/p4vasp-potcar-summary.png`。启动预览、Cairo Show、Measure／Build、个人设置 GUI、10 GTK、34 applet、59 核心、编译／diff 检查通过。未使用真实赝势生成新测试文件，未验收 macOS／Windows或打包。后续等待用户反馈。
+
 - 最新目录按用户指定为 `database/potpaw_PBE.64/`，取代本日先前的 `database/6.4/`。已整目录重命名并核验 691 个文件 inode／尺寸及三个源文件哈希，随后仅更新 README；690 个私有文件仍全部忽略。查找默认值、说明和旧 potcars／6.4 已保存路径及偏好兼容均已更新。9 项合成测试、本地库查找／头部读取、实际 GTK 回归、编译／diff 检查通过；未做 Windows／macOS 验收。
 
 - p4vasp data 元素弹窗的 POTCAR defaults 已改为互斥、高亮、自动换行的种类按钮（如 Cu／Cu_pv）；按钮只更新选择及只读元数据，底部 Save 才持久化。生成窗口每个物种的下拉框保留。Linux/WSLg 实际 GTK 六按钮、520／420 宽度请求、保存／重开及原个人数据 GUI 检查通过，已查看截图；编译及 diff 检查通过，macOS／Windows 未验收。
 
-- 已实现 `p4v pp`／`p4v potcar`（GUI 导入前分派）、File／INCAR 的 Generate POTCAR 窗口和 p4vasp data 元素属性中的种类选择。`potcar.py` 负责本地库、顺序、验证及原样拼接；`gtk3/potcar.py` 共用 GUI，`resource_data.py` 把 potcar 加入个人字段覆盖。`data/resources/potcar.json` 保存来源、日期及当前标准 DFT 推荐；个人选择按库保存于 `~/.p4vasp/resources/potcar.json`。用法见 `doc/potcar-zh.md`。
+- 已实现 `p4v pp`／`p4v potcar`（GUI 导入前分派）、结构工具栏的一键生成及 INCAR 高级窗口和 p4vasp data 元素属性中的种类选择。`potcar.py` 负责本地库、顺序、验证及原样拼接；`gtk3/potcar.py` 共用 GUI，`resource_data.py` 把 potcar 加入个人字段覆盖。`data/resources/potcar.json` 保存来源、日期及当前标准 DFT 推荐；个人选择按库保存于 `~/.p4vasp/resources/potcar.json`。用法见 `doc/potcar-zh.md`。
 - 用户明确表示本地赝势不得上传。按用户要求将原 `database/potcars/` 整目录改名为 `database/6.4/`，并跟踪其中双语 README，其他版本使用 `database/5.4/` 等并列目录。已核验全部 691 个文件的 inode／尺寸和三个赝势样本哈希不变（README 随后更新）；690 个赝势相关文件／标签全部忽略。用户报告本套为 6.4，本地标签为用户提供的 PBE 6.4，非发行验证。不得暂存库文件或打包进 Windows。
 - 路径调整后 9 项 POTCAR 测试、实际 GTK 回归及本地 6.4 自动发现／头部读取通过，旧 potcars 已保存路径和元素偏好兼容到新路径。此后续未重跑无关广泛套件；下列广泛测试为本日功能实现时的证据。
 - Linux/WSLg、Python 3.14.4：合成库的 8 项测试包含无显示 CLI、重复物种、精确字节、保存／重启、推荐更新后个人覆盖、缺失势、混合类型、覆盖及失败保护。实际 GTK 入口、默认保存重开和元素编辑失败回滚通过；现有个人数据 GUI、5 资源、1 个人数据、元素数据、10 GTK、34 applet、59 核心及编译／diff 检查通过。用真实本地库经 `p4v.sh pp Cu O H` 生成临时文件，核对顺序和原始字节／源文件哈希，随后自动删除输出；未运行 VASP 或核验发行版完整性。

@@ -125,5 +125,28 @@ class Potcar(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn('Order: O',result.stdout)
 
+    def test_structure_toolbar_plan_uses_source_and_full_initial_counts(self):
+        from types import SimpleNamespace
+        from p4vasp.potcar import prepare_for_system
+        class Geometry:
+            def __len__(self): return 3
+            info = SimpleNamespace(atomspertype=[1,1,1], getRecord=lambda i:SimpleNamespace(element=['Cu','O','Cu'][i]))
+        path=self.root/'source folder'/'POSCAR';path.parent.mkdir();path.write_text(POSCAR)
+        system=SimpleNamespace(URL=path.as_uri(), INITIAL_STRUCTURE=Geometry())
+        with patch('p4vasp.potcar.library_root',return_value=self.root/'potcars'):
+            result=prepare_for_system(system,self.store)
+        self.assertEqual(result['output'],path.parent/'POTCAR')
+        self.assertEqual(result['electrons'],18)
+        self.assertEqual([r['count'] for r in result['records']],[1,1,1])
+        self.assertEqual(path.read_text(),POSCAR)
+        self.assertFalse(result['output'].exists())
+
+    def test_structure_toolbar_rejects_unsaved_and_remote_sources(self):
+        from types import SimpleNamespace
+        from p4vasp.potcar import prepare_for_system
+        for system in (None,SimpleNamespace(URL=''),SimpleNamespace(URL='https://example.org/POSCAR'),
+                       SimpleNamespace(URL=str(self.root/'missing-POSCAR'))):
+            with self.assertRaises(ValueError):prepare_for_system(system,self.store)
+
 
 if __name__ == '__main__': unittest.main()

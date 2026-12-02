@@ -54,7 +54,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         ('sphere_size_tool','front_button',
          'bottom_button','ortho_button','persp_button',
          'home_button','zoom_in_button','zoom_out_button'),
-        ('rotate_x_tool','rotate_y_tool','rotate_z_tool','zoom_11_button','cuc_button',
+        ('rotate_x_tool','rotate_y_tool','rotate_z_tool','potcar_button','zoom_11_button','cuc_button',
          'tuc_button','showcell_button','hidecell_button','bonds_button','background_button','foto_button'),
     )
 
@@ -104,6 +104,18 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
         for names in cls.VIEW_TOOLS:
             for name in names:
+                if name == 'potcar_button':
+                    item = gtk.Gtk.ToolButton(label='Generate POTCAR', icon_widget=gtk.Gtk.Label(label='POTCAR'))
+                    item.set_name(name)
+                    item.set_tooltip_text('Generate POTCAR beside the loaded structure using saved defaults')
+                    def generate_potcar(*_):
+                        from p4vasp.gtk3.potcar import generate_from_view
+                        window = owner.swin if preview else owner._cairo_window
+                        source_owner = window.view.owner if preview else owner
+                        generate_from_view(window.view.get_toplevel(), getattr(source_owner, 'system', None))
+                    item.connect('clicked', generate_potcar)
+                    first.insert(item, -1); buttons.append(item)
+                    continue
                 if name == 'sphere_size_tool':
                     scale = gtk.Gtk.Scale.new_with_range(gtk.Gtk.Orientation.HORIZONTAL, 1., 3., .1)
                     scale.set_name('sphere_size_toolbar_scale')

@@ -42,8 +42,42 @@ def main():
             exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0],str(ROOT/'p4v.py'),'exec'),ns)
             ns['schedule'](ns['init']());pump(1)
             frame=getAppletFrame();parent=frame.root_window;parent.resize(1000,700);pump()
-            frame.getMenuItem(['File','Generate POTCAR…']).activate();pump()
-            from p4vasp.gtk3.potcar import PotcarDialog
+            file_menu=frame.getMenuItem(['File']).get_submenu()
+            assert not any('Generate POTCAR' in (w.get_label() or '') for w in file_menu.get_children())
+            from p4vasp.gtk3.potcar import PotcarDialog, PotcarSummary
+            def tool(tools):
+                return next(item for row in tools.get_children() for item in row.get_children() if item.get_name()=='potcar_button')
+            elsewhere=folder/'elsewhere';elsewhere.mkdir();os.chdir(elsewhere)
+            preview=frame.embedded_applet
+            tool(preview.view_tools).emit('clicked');pump()
+            summary=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,PotcarSummary))
+            assert summary.result['output']==folder/'POTCAR'
+            assert summary.result['electrons']==18 and len(summary.result['records'])==3
+            assert all(cell.get_selectable() for cell in summary.table.get_children())
+            assert not (elsewhere/'POTCAR').exists()
+            expected=b''.join((library/n/'POTCAR').read_bytes() for n in ('Cu_pv','O','Cu_pv'))
+            assert (folder/'POTCAR').read_bytes()==expected
+            stamp=(folder/'POTCAR').stat().st_mtime_ns
+            summary.present();pump()
+            for _ in range(20):
+                if summary.get_allocated_height()<650:break
+                pump(.1)
+            if summary.get_allocated_height()>=650:
+                def sizes(widget, depth=0):
+                    rows=[(depth,type(widget).__name__,widget.get_allocated_width(),widget.get_allocated_height(),tuple(widget.get_preferred_height()))]
+                    if depth<4 and isinstance(widget,Gtk.Container):
+                        for child in widget.get_children(): rows+=sizes(child,depth+1)
+                    return rows
+                raise AssertionError(sizes(summary))
+            shot=cairo.ImageSurface(cairo.FORMAT_ARGB32,summary.get_allocated_width(),summary.get_allocated_height())
+            summary.draw(cairo.Context(shot));shot.write_to_png('/tmp/p4vasp-potcar-summary.png')
+            summary.response(Gtk.ResponseType.CLOSE)
+            tool(preview.view_tools).emit('clicked');pump()
+            assert (folder/'POTCAR').stat().st_mtime_ns==stamp
+            summary=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,PotcarSummary))
+            summary.response(Gtk.ResponseType.CLOSE);(folder/'POTCAR').unlink()
+            frame.xml.get_widget('astart p4vasp.applet.IncarApplet.IncarApplet').emit('clicked');pump()
+            frame.embedded_applet.potcar_button.clicked();pump()
             dialog=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,PotcarDialog))
             assert dialog.species==['Cu','O','Cu']
             assert [c.get_active_text() for c in dialog.choices]==['Cu_pv','O','Cu_pv']
@@ -104,8 +138,26 @@ def main():
             dialog=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,PotcarDialog) and w.get_visible())
             assert [c.get_active_text() for c in dialog.choices]==['Cu','O','Cu']
             dialog.response(Gtk.ResponseType.CLOSE)
+            frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked');pump()
+            owner=frame.model_owner
+            tool(owner._cairo_window.view_tools).emit('clicked');pump()
+            confirm=next((w for w in Gtk.Window.list_toplevels() if isinstance(w,Gtk.MessageDialog) and w.get_visible()),None)
+            if confirm is None:
+                def texts(widget):
+                    if isinstance(widget,Gtk.Label):return [widget.get_text()]
+                    return [text for child in widget.get_children() for text in texts(child)] if isinstance(widget,Gtk.Container) else []
+                raise AssertionError([(w.get_title(),texts(w)) for w in Gtk.Window.list_toplevels() if w.get_visible()])
+            confirm.response(Gtk.ResponseType.CANCEL)
+            assert (folder/'POTCAR').read_bytes()==expected
+            tool(owner._cairo_window.view_tools).emit('clicked');pump()
+            confirm=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,Gtk.MessageDialog) and w.get_visible())
+            confirm.response(Gtk.ResponseType.ACCEPT);pump()
+            summary=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,PotcarSummary))
+            assert [r['name'] for r in summary.result['records']]==['Cu','O','Cu']
+            assert (folder/'POTCAR').read_bytes()==b''.join((library/n/'POTCAR').read_bytes() for n in ('Cu','O','Cu'))
+            summary.response(Gtk.ResponseType.CLOSE)
             assert source.read_text()==POSCAR and not errors,errors
-            print('PASS POTCAR File/INCAR entry points, bounded generator, exact output, overwrite policy, element save/reopen and shared defaults',flush=True)
+            print('PASS POTCAR toolbar preview/Show, source folder not cwd, copyable summary, identical output, replace/cancel, no File entry, advanced INCAR and element defaults',flush=True)
 
 
 if __name__=='__main__':

@@ -235,20 +235,20 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         window.draw(cairo.Context(image))
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
-    window.resize(1180,650)
-    pump(lambda: first_row.get_n_items()==19 and not second_row.get_mapped()
+    window.resize(1400,650)
+    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
     pump(lambda: first_row.get_n_items()==8 and second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert second_row.get_n_items()==11
+    assert second_row.get_n_items()==12
     assert all(button.get_mapped() for group in viewer.view_tools.axis_rotations
                for button in group.get_child().get_children())
     save_wrap_screenshot('two-rows')
-    window.resize(1180,650)
-    pump(lambda: first_row.get_n_items()==19 and not second_row.get_mapped())
+    window.resize(1400,650)
+    pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')

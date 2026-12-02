@@ -232,3 +232,84 @@ def show_potcar(parent, structure=None):
     except (OSError, ValueError) as error:
         from p4vasp import msg
         msg().confirm_error('Cannot open POTCAR generator: '+str(error))
+
+
+class PotcarSummary(Gtk.Dialog):
+    """Read-only, copyable generation report; no source or output selectors."""
+    def __init__(self, parent, result=None, error=None, unchanged=False):
+        super().__init__(title='POTCAR information', transient_for=parent, modal=True,
+                         destroy_with_parent=True, use_header_bar=False)
+        self.result = result
+        self.add_button('Close', Gtk.ResponseType.CLOSE)
+        fit_dialog(self, parent, 720, 380)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); box.set_border_width(12)
+        def label(text):
+            widget = Gtk.Label(label=text, xalign=0)
+            widget.set_selectable(True); widget.set_line_wrap(True); widget.set_max_width_chars(85)
+            widget.set_width_chars(45)
+            box.pack_start(widget, False, False, 0)
+            return widget
+        if error is not None:
+            label('POTCAR was not generated.\n'+str(error))
+        else:
+            label(('POTCAR already matches the selected defaults: ' if unchanged else 'Saved POTCAR: ')+str(result['output']))
+            label('Version / library: '+result['version'])
+            scroll = Gtk.ScrolledWindow(); scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+            scroll.set_min_content_height(min(180,28*(len(result['records'])+1)))
+            scroll.set_max_content_height(220); scroll.set_propagate_natural_height(True)
+            self.table = Gtk.Grid(column_spacing=18, row_spacing=6)
+            headers = ('Element', 'Atoms', 'Potential', 'ENMAX (eV)', 'ZVAL', 'Electrons')
+            rows = [headers] + [(r['symbol'],str(r['count']),r['name'],'%g'%r['enmax'],
+                                '%g'%r['zval'],'%g'%r['electrons']) for r in result['records']]
+            for row, values in enumerate(rows):
+                for column, text in enumerate(values):
+                    cell = Gtk.Label(label=text, xalign=0); cell.set_selectable(True)
+                    if row == 0: cell.get_style_context().add_class('heading')
+                    self.table.attach(cell,column,row,1,1)
+            scroll.add(self.table); box.pack_start(scroll, False, False, 0)
+            label('POTCAR cutoff (max ENMAX): %g eV    Neutral valence electrons: %g' % (result['cutoff'], result['electrons']))
+            label('ENMAX is the POTCAR cutoff; INCAR ENCUT and charge-dependent NELECT are unchanged.\nFull initial structure; display copies/hidden atoms are excluded. Save structure edits separately.')
+        self.get_content_area().pack_start(box, False, False, 0)
+        self.connect('response', lambda dialog, response: dialog.destroy())
+        self.show_all()
+        # Wrapped labels settle their height after the first allocation. Avoid
+        # retaining an oversized initial dialog request on XWayland/WSLg.
+        from p4vasp.gtk3 import GLib
+        GLib.idle_add(self.resize, *self.get_default_size())
+
+
+def generate_from_view(parent, system):
+    """One-click defaults; only a different existing output needs confirmation."""
+    from p4vasp.potcar import prepare_for_system
+    from p4vasp import msg
+    try:
+        result = prepare_for_system(system, ResourceStore())
+        output = result['output']; records = result['records']
+        payload = b''.join(r['data'] for r in records)
+        if output.is_symlink(): raise ValueError('Refusing to replace a symbolic link.')
+        if output.exists():
+            original = output.read_bytes()
+            if original == payload:
+                return PotcarSummary(parent, result, unchanged=True)
+            confirm = Gtk.MessageDialog(transient_for=parent, modal=True, destroy_with_parent=True,
+                                        message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                                        text='Replace the existing POTCAR?', use_header_bar=False)
+            confirm.format_secondary_text(str(output))
+            confirm.add_buttons('Cancel',Gtk.ResponseType.CANCEL,'Replace',Gtk.ResponseType.ACCEPT)
+            def replace(dialog, response):
+                dialog.destroy()
+                if response != Gtk.ResponseType.ACCEPT: return
+                try:
+                    if output.is_symlink() or output.read_bytes() != original:
+                        raise ValueError('POTCAR changed while confirming. Click POTCAR again to review.')
+                    write_potcar(records,output,overwrite=True)
+                    msg().status('Saved '+str(output))
+                    PotcarSummary(parent,result)
+                except (OSError,ValueError) as error: PotcarSummary(parent,error=error)
+            confirm.connect('response',replace); confirm.show_all()
+            return confirm
+        write_potcar(records,output)
+        msg().status('Saved '+str(output))
+        return PotcarSummary(parent,result)
+    except (OSError,ValueError) as error:
+        return PotcarSummary(parent,error=error)
