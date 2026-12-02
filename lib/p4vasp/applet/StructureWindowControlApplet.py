@@ -54,8 +54,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         ('sphere_size_tool','front_button',
          'bottom_button','ortho_button','persp_button',
          'home_button','zoom_in_button','zoom_out_button'),
-        ('rotate_x_tool','rotate_y_tool','rotate_z_tool','potcar_button','zoom_11_button','cuc_button',
-         'tuc_button','showcell_button','hidecell_button','bonds_button','background_button','foto_button'),
+        ('rotate_x_tool','rotate_y_tool','rotate_z_tool','zoom_11_button','cuc_button',
+         'tuc_button','showcell_button','hidecell_button','bonds_button','background_button','foto_button','potcar_button'),
     )
 
     @classmethod

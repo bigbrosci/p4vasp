@@ -49,6 +49,7 @@ def main():
                 return next(item for row in tools.get_children() for item in row.get_children() if item.get_name()=='potcar_button')
             elsewhere=folder/'elsewhere';elsewhere.mkdir();os.chdir(elsewhere)
             preview=frame.embedded_applet
+            assert [item.get_name() for row in preview.view_tools.get_children() for item in row.get_children()][-1]=='potcar_button'
             tool(preview.view_tools).emit('clicked');pump()
             summary=next(w for w in Gtk.Window.list_toplevels() if isinstance(w,PotcarSummary))
             assert summary.result['output']==folder/'POTCAR'

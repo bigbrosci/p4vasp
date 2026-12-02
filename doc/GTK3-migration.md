@@ -31,7 +31,7 @@ contents remain ignored; labels are not release verification.
 
 The frame still loads `frame.glade` through the GTK3 adapter; the File generation
 entry is removed. `StructureWindowControlApplet.createViewTools` inserts a
-POTCAR ToolButton next to axis rotation groups, shared by startup preview,
+POTCAR ToolButton at the end of the toolbar, shared by startup preview,
 Show and hosted Control/Build. Its callback resolves the view's own system,
 then `prepare_for_system` plans from the full initial structure and local source
 URL, never the process cwd. `generate_from_view` writes beside that source and

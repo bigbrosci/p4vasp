@@ -707,7 +707,7 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 ## Cairo 结构视图
 
-结构视图旋转按钮旁的 **POTCAR** 使用已保存默认值，在当前载入结构文件的目录直接生成并显示可复制的信息表，无需选文件或输出位置。File 中的生成入口已移除，INCAR 页保留高级生成窗口。**Models → p4vasp data → 元素属性 → POTCAR defaults** 继续保存每套库的默认种类；命令行仍为 `p4v pp`。详见 [POTCAR 指南](potcar-zh.md)。
+结构视图工具栏末尾的 **POTCAR** 使用已保存默认值，在当前载入结构文件的目录直接生成并显示可复制的信息表，无需选文件或输出位置。File 中的生成入口已移除，INCAR 页保留高级生成窗口。**Models → p4vasp data → 元素属性 → POTCAR defaults** 继续保存每套库的默认种类；命令行仍为 `p4v pp`。详见 [POTCAR 指南](potcar-zh.md)。
 
 工具栏 **Show** 与独立的 **Structure → Window** 共用GTK/Cairo球棍绘图组件，原子颜色、球半径、晶胞线和鼠标操作沿用共同设置。保留空格/Shift框选/Esc、Delete及方向键编辑；只有初始结构允许修改，最终结构和轨迹帧不作为初始结构编辑。File → Save仍保存当前体系的初始结构，不自动保存正在播放的轨迹帧。
 
