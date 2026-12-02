@@ -5,7 +5,8 @@ Last updated: 2026-12-01. This is a repository navigation and handoff document. 
 ## 接手检查点：本地 POTCAR 生成（2026-12-01）
 
 - 已实现 `p4v pp`／`p4v potcar`（GUI 导入前分派）、File／INCAR 的 Generate POTCAR 窗口和 p4vasp data 元素属性中的种类选择。`potcar.py` 负责本地库、顺序、验证及原样拼接；`gtk3/potcar.py` 共用 GUI，`resource_data.py` 把 potcar 加入个人字段覆盖。`data/resources/potcar.json` 保存来源、日期及当前标准 DFT 推荐；个人选择按库保存于 `~/.p4vasp/resources/potcar.json`。用法见 `doc/potcar-zh.md`。
-- 用户明确表示本地赝势不得上传。`database/potcars/` 除 README 外全部忽略，用户报告本套为 6.4；本地忽略的 `.p4vasp-library.json` 标注 PBE 6.4（用户提供，非发行验证）。未移动或改写赝势文件。曾核验原 689 个本地文件全部忽略且未跟踪；后续新增本地标签同样必须排除。不得暂存库文件或打包进 Windows。
+- 用户明确表示本地赝势不得上传。按用户要求将原 `database/potcars/` 整目录改名为 `database/6.4/`，并跟踪其中双语 README，其他版本使用 `database/5.4/` 等并列目录。已核验全部 691 个文件的 inode／尺寸和三个赝势样本哈希不变（README 随后更新）；690 个赝势相关文件／标签全部忽略。用户报告本套为 6.4，本地标签为用户提供的 PBE 6.4，非发行验证。不得暂存库文件或打包进 Windows。
+- 路径调整后 9 项 POTCAR 测试、实际 GTK 回归及本地 6.4 自动发现／头部读取通过，旧 potcars 已保存路径和元素偏好兼容到新路径。此后续未重跑无关广泛套件；下列广泛测试为本日功能实现时的证据。
 - Linux/WSLg、Python 3.14.4：合成库的 8 项测试包含无显示 CLI、重复物种、精确字节、保存／重启、推荐更新后个人覆盖、缺失势、混合类型、覆盖及失败保护。实际 GTK 入口、默认保存重开和元素编辑失败回滚通过；现有个人数据 GUI、5 资源、1 个人数据、元素数据、10 GTK、34 applet、59 核心及编译／diff 检查通过。用真实本地库经 `p4v.sh pp Cu O H` 生成临时文件，核对顺序和原始字节／源文件哈希，随后自动删除输出；未运行 VASP 或核验发行版完整性。
 - 未验收 macOS／Windows或打包 EXE；不自动生成 NELECT，不自动接入 Models 的输入文件导出；仅支持解压后的种类/POTCAR。无新增依赖。实现和详细证据见 [12 月 1 日更新](update_history/update_2026_12_01.md)。下一步等待用户实际使用反馈，不自动升级库或生成 Windows。
 

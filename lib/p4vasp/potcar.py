@@ -48,7 +48,7 @@ def library_root():
     # Frozen distributions keep user data beside the launcher, outside _MEIPASS.
     import sys
     home = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(p4vasp.p4vasp_home)
-    return home/'database'/'potcars'
+    return home/'database'
 
 
 def potentials(folder):
@@ -78,6 +78,9 @@ def choose_library(config, requested=None, root=None):
     value = requested or config['library']
     if value:
         direct = Path(value).expanduser()
+        base = Path(root) if root is not None else library_root()
+        if direct.resolve() == (base/'potcars').resolve() and not direct.exists() and (base/'6.4').is_dir():
+            direct = base/'6.4'
         if not direct.is_dir():
             matches = [p for p in libraries(root) if p.name == value]
             if len(matches) != 1: raise ValueError('Library not found: '+str(value))
@@ -86,13 +89,17 @@ def choose_library(config, requested=None, root=None):
         return direct.resolve()
     found = libraries(root)
     if len(found) == 1: return found[0]
-    if not found: raise ValueError('No POTCAR library. Copy element/POTCAR folders into '+str(root or library_root()))
+    if not found: raise ValueError('No POTCAR library. Copy element/POTCAR folders into '+str((Path(root) if root is not None else library_root())/'6.4'))
     raise ValueError('Several libraries found. Select one in Generate POTCAR, or use --library PATH.')
 
 
 def preferred(config, library, symbol):
-    return config['preferences'].get(str(Path(library).resolve()), {}).get(symbol,
-                    config['recommendation']['standard'].get(symbol, ''))
+    library = Path(library).resolve()
+    default = config['recommendation']['standard'].get(symbol, '')
+    old = library_root()/'potcars'
+    if library == (library_root()/'6.4').resolve() and not old.exists():
+        default = config['preferences'].get(str(old.resolve()), {}).get(symbol, default)
+    return config['preferences'].get(str(library), {}).get(symbol, default)
 
 
 def save_preferences(store, library, choices=None, remember=True, expected=None):

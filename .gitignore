@@ -44,3 +44,5 @@ odpdom/cODP_wrap.cpp
 # User-supplied VASP potential libraries stay local.
 /database/potcars/*
 !/database/potcars/README.md
+/database/[0-9]*/*
+!/database/[0-9]*/README.md

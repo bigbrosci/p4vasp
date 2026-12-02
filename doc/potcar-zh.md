@@ -20,19 +20,14 @@ p4v pp --help
 
 ## 本地库
 
-把用户自己的赝势放入 `database/potcars/`。支持平铺布局：
+把用户自己的 6.4 赝势放入 `database/6.4/`，保留元素子目录：
 
 ```text
-database/potcars/Cu_pv/POTCAR
-database/potcars/O/POTCAR
+database/6.4/Cu_pv/POTCAR
+database/6.4/O/POTCAR
 ```
 
-也支持按版本分目录：
-
-```text
-database/potcars/potpaw_PBE.54/Cu_pv/POTCAR
-database/potcars/potpaw_PBE.64/Cu_pv/POTCAR
-```
+其他版本放入并列目录，例如 `database/5.4/Cu_pv/POTCAR`。不同交换关联类型也分开，例如 `database/6.4-LDA/`。旧的已保存 `database/potcars` 路径在该目录不存在时自动接到 `database/6.4`，并沿用其元素偏好。
 
 多套库需要明确选择，不自动混用。生成窗口可 Browse 选择外部目录。目前读取解压后的 `种类/POTCAR`，不自动解压 `.Z`／`.gz`。
 
@@ -44,7 +39,7 @@ database/potcars/potpaw_PBE.64/Cu_pv/POTCAR
 
 这只是用户标签，不代表已验证发行版本；单个文件日期不足以可靠确认整套库版本。没有标签时显示目录名及版本未核验提示。
 
-Git 只跟踪该目录的 README，实际赝势及本地标签均被忽略，不随 GitHub 或 Windows 程序分发。Windows 冻结程序在启动程序旁的 `database/potcars/` 查找，也可 Browse 指定外部库；尚未在 Windows 实测。
+Git 只跟踪该目录的 README，实际赝势及本地标签均被忽略，不随 GitHub 或 Windows 程序分发。Windows 冻结程序在启动程序旁的 `database/6.4/` 等版本目录查找，也可 Browse 指定外部库；尚未在 Windows 实测。
 
 ## 图形界面和默认种类
 
@@ -66,6 +61,6 @@ POSCAR 须有明确物种行及匹配计数，支持重复物种块，不排序�
 
 Run `p4v pp` (alias of `p4v potcar`) in a calculation directory to assemble POTCAR in POSCAR species order. Use `p4v pp Cu O H` for explicit order, `Cu_pv` for a variant, or `Cu=Cu` to force the bare potential for that run. Output is protected unless `--force` is supplied.
 
-Copy your unpacked `variant/POTCAR` directories into `database/potcars/`, directly or inside version folders. A sole library is selected automatically; multiple libraries require a choice. File → Generate POTCAR and the INCAR button share the implementation. Edit per-element choices in Models → p4vasp data; personal per-library overrides live outside Git. The bundled standard-DFT recommendation records its official source and date; missing recommended variants require an explicit choice.
+Copy your unpacked `variant/POTCAR` directories into `database/6.4/`, with sibling folders such as `database/5.4/` for other versions. A sole library is selected automatically; multiple libraries require a choice. File → Generate POTCAR and the INCAR button share the implementation. Edit per-element choices in Models → p4vasp data; personal per-library overrides live outside Git. The bundled standard-DFT recommendation records its official source and date; missing recommended variants require an explicit choice.
 
 The tool concatenates validated local files without changing their bytes, rejects mixed exchange-correlation families and does not infer release versions from dates. It does not modify INCAR, calculate NELECT or distribute potential files. See the update history for Linux/WSLg verification; Windows/macOS remain unverified.

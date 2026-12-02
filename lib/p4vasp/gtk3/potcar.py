@@ -19,7 +19,7 @@ class LibraryChoice(Gtk.Box):
         self.combo.get_child().set_max_width_chars(28)
         for path in libraries(): self.combo.append_text(str(path))
         try: selected = str(choose_library(config))
-        except (OSError, ValueError): selected = config['library'] or str(library_root())
+        except (OSError, ValueError): selected = config['library'] or str(library_root()/'6.4')
         self.combo.get_child().set_text(selected)
         self.pack_start(self.combo, True, True, 0)
         browse = Gtk.Button(label='Browse…'); browse.connect('clicked', self.browse)

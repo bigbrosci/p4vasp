@@ -8,6 +8,10 @@ choices, PAW header checks and atomic exact-byte output. `data/resources/potcar.
 stores the dated standard-DFT recommendation; ResourceStore adds `potcar` to its
 personal field-overlay resources. Source libraries remain outside bundled `data/`
 and are ignored by Git. No optional scientific dependency is introduced.
+Discovery now uses version folders under `database/`, initially `database/6.4/`
+with a tracked README. The former missing `database/potcars` saved path and its
+preferences remain compatible with that new location. Version-labelled library
+contents remain ignored; labels are not release verification.
 
 The frame still loads `frame.glade` through the GTK3 adapter, then adds File →
 Generate POTCAR programmatically with `getMenuItem`. `IncarApplet.createPanel`

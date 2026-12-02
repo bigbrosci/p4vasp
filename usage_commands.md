@@ -30,7 +30,7 @@ p4v pp Cu_pv O H    # 明确指定赝势变体
 ```
 
 `p4v potcar` 与 `p4v pp` 等价；已有 POTCAR 默认不覆盖，明确替换加 `--force`。
-首次需将自己的赝势放入 `database/potcars/`；多库时在生成窗口保存默认库。
+首次需将自己的赝势放入 `database/6.4/`；多库时在生成窗口保存默认库。
 参见 [POTCAR 指南](doc/potcar-zh.md)。
 
 从 POSCAR 导出俯视图和侧视图，无需打开图形窗口：
