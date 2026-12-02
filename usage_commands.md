@@ -21,6 +21,18 @@ p4v OUTCAR-freq     # 同样支持 OUTCAR-*，如 OUTCAR-frequency
 
 XYZ 导入和频率分析需要 ASE。普通优化 OUTCAR 不包含完整振动模式。
 
+生成 POTCAR（只用本地赝势，无需科学环境）：
+
+```bash
+p4v pp              # 按当前目录 POSCAR 和保存的默认种类生成
+p4v pp Cu O H       # 手动指定物种顺序
+p4v pp Cu_pv O H    # 明确指定赝势变体
+```
+
+`p4v potcar` 与 `p4v pp` 等价；已有 POTCAR 默认不覆盖，明确替换加 `--force`。
+首次需将自己的赝势放入 `database/potcars/`；多库时在生成窗口保存默认库。
+参见 [POTCAR 指南](doc/potcar-zh.md)。
+
 从 POSCAR 导出俯视图和侧视图，无需打开图形窗口：
 
 ```bash

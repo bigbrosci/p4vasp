@@ -13,7 +13,8 @@ import xml.etree.ElementTree as ET
 import p4vasp
 
 FILES = {'elements': 'atomtypes.xml', 'incar': 'incar/presets.json',
-         'websites': 'resources/websites.json', 'periodic': 'resources/elements.json'}
+         'websites': 'resources/websites.json', 'periodic': 'resources/elements.json',
+         'potcar': 'resources/potcar.json'}
 
 
 def _pairs(pairs):
@@ -54,6 +55,9 @@ def validate(key, text):
         return root
     data = json.loads(text, object_pairs_hook=_pairs,
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Invalid number: '+value)))
+    if key == 'potcar':
+        from p4vasp.potcar import validate_settings
+        return validate_settings(data)
     if key == 'periodic':
         from p4vasp.element_data import SYMBOLS
         if not isinstance(data, dict) or not isinstance(data.get('elements'), list):
@@ -136,7 +140,7 @@ class ResourceStore:
         self.backups = Path(backups) if backups is not None else Path.home()/'.p4vasp/backups'
 
     def path(self, key):
-        if self.user_root is not None and key in ('periodic', 'incar'):
+        if self.user_root is not None and key in ('periodic', 'incar', 'potcar'):
             return self.user_root/(key+'.json')
         return self.root/FILES[key]
 
@@ -158,7 +162,7 @@ class ResourceStore:
         return text.encode('utf-8')
 
     def _personal(self, key):
-        return self.user_root is not None and key in ('periodic', 'incar')
+        return self.user_root is not None and key in ('periodic', 'incar', 'potcar')
 
     def read(self, key):
         content = self._effective(key) if self._personal(key) else self.path(key).read_bytes()

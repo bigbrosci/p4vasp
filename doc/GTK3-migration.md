@@ -1,5 +1,30 @@
 # GTK3 runtime migration
 
+## Local POTCAR generation (2026-12-01)
+
+`p4v.py` dispatches `pp`/`potcar` to `potcar_cli.py` before GUI imports. The
+stdlib-only `potcar.py` handles library discovery, strict species order, personal
+choices, PAW header checks and atomic exact-byte output. `data/resources/potcar.json`
+stores the dated standard-DFT recommendation; ResourceStore adds `potcar` to its
+personal field-overlay resources. Source libraries remain outside bundled `data/`
+and are ignored by Git. No optional scientific dependency is introduced.
+
+The frame still loads `frame.glade` through the GTK3 adapter, then adds File →
+Generate POTCAR programmatically with `getMenuItem`. `IncarApplet.createPanel`
+adds the companion button; both open `gtk3/potcar.py::PotcarDialog`. The dialog
+uses bounded folder/file browsers and a vertical scroller, with current initial
+structure or an explicit POSCAR as source. `gtk3/element_table.py::ElementEditor`
+embeds the shared library/variant selector, read-only ZVAL/ENMAX and saves its
+preferences with the element settings. A failed preference save rolls back the
+other element edits. No Glade resource or adapter changes are required.
+
+Run `test/testPotcar.py` for synthetic-library and headless CLI checks, and
+`test/testPotcarGtk.py` for actual File/INCAR activation, bounded layout,
+generation and personal-default save/reopen/rollback. The latter captures
+`/tmp/p4vasp-potcar-{generator,element}.png`. Existing ResourceData, PersonalData,
+ElementData and PersonalDataGtk tests cover the affected settings path.
+See [POTCAR usage](potcar-zh.md). Windows/macOS have not been validated.
+
 ## Compact hosted model panels (2026-12-01)
 
 Control and Build still load `swincontrol.glade` and `builder.glade` through the

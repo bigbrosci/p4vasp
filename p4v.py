@@ -8,6 +8,9 @@
 import sys
 if __name__ == "__main__":
     cli_args = sys.argv[1:]
+    if cli_args and cli_args[0] in ('potcar', 'pp'):
+        from p4vasp.potcar_cli import main as potcar_main
+        raise SystemExit(potcar_main(cli_args[1:]))
     if cli_args and cli_args[0] == 'bulk':
         from p4vasp.bulk_cli import main as bulk_main
         raise SystemExit(bulk_main(cli_args[1:]))
@@ -311,6 +314,7 @@ class Frame(SystemListListener):
         self.system_options.show()
         self.menubar=xml.get_widget("menubar")
         self.getMenuItem(["Edit", "Copy for ChatGPT..."]).connect("activate", self.copy_chat_context)
+        self.getMenuItem(["File", "Generate POTCAR…"]).connect("activate", self.generate_potcar)
         self.toolbar=xml.get_widget("toolbar")
         # File icons are 32 px; use the same size for theme/stock icons too.
         self.toolbar.set_icon_size(gtk.IconSize.DND)
@@ -402,6 +406,11 @@ class Frame(SystemListListener):
             return ChatContextDialog(self.root_window, structure, source, loader)
         except Exception as error:
             msg().confirm_error('Cannot copy chat context: %s' % error)
+
+    def generate_potcar(self, *args):
+        from p4vasp.gtk3.potcar import show_potcar
+        system = getCurrentSystemPM()
+        return show_potcar(self.root_window, system.INITIAL_STRUCTURE if system is not None else None)
 
     def createHelpMenu(self):
         helpitem=gtk.MenuItem("Help")

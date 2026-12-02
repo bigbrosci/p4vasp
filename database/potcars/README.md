@@ -17,8 +17,11 @@ database/potcars/
 
 These version names are examples, not pre-created or verified libraries.
 Only this README is tracked by Git; local libraries are ignored.
-Automatic scanning and POTCAR generation are not implemented yet.
+Flat `database/potcars/Fe_pv/POTCAR` layouts also work. Run `p4v pp` in a
+calculation directory to assemble from POSCAR. Local `.p4vasp-library.json` labels
+are also ignored. See [the POTCAR guide](../../doc/potcar-zh.md).
 
 上述版本名仅为示例，目录尚未预建，赝势内容尚未核验。
 Git 只跟踪本说明，本目录中的本地赝势库均被忽略。
-自动扫描和 POTCAR 生成功能尚未实现。
+也支持 `database/potcars/Fe_pv/POTCAR` 平铺布局。在计算目录运行 `p4v pp` 即可按 POSCAR 顺序生成。
+库内可选 `.p4vasp-library.json` 版本标签也被忽略；版本和图形界面用法见上述指南。

@@ -22,7 +22,7 @@ class ElementEditor(Gtk.Dialog):
         self.add_button('Cancel',Gtk.ResponseType.CANCEL)
         self.save_button=self.add_button('Save',Gtk.ResponseType.APPLY)
         self.set_default_response(Gtk.ResponseType.APPLY)
-        fit_dialog(self,owner.parent_window(),440,440)
+        fit_dialog(self,owner.parent_window(),520,720)
         scroll=Gtk.ScrolledWindow();scroll.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8);box.set_border_width(12)
         identity=Gtk.Label(xalign=0)
@@ -54,6 +54,10 @@ class ElementEditor(Gtk.Dialog):
         rgba=Gdk.RGBA();rgba.red,rgba.green,rgba.blue=tile_color(self.data.catalog['elements'][self.index]);rgba.alpha=1
         self.color.set_rgba(rgba);self.color.connect('color-set',self.color_changed)
         box.pack_start(grid,False,False,0)
+        from p4vasp.gtk3.potcar import ElementPotential
+        self.potential=ElementPotential(owner.store,self,symbol)
+        potcar_frame=Gtk.Frame(label='POTCAR defaults')
+        potcar_frame.add(self.potential);box.pack_start(potcar_frame,False,False,0)
         self.error=error_label();box.pack_start(self.error,False,False,0)
         for field in self.fields.values():field.connect('changed',lambda *_:self.error.set_text(''))
         scroll.add(box);self.get_content_area().pack_start(scroll,True,True,0)
@@ -81,7 +85,17 @@ class ElementEditor(Gtk.Dialog):
         try:
             rows=[row[:] for row in self.data.rows]
             for column,field in self.fields.items():rows[self.index][column]=check_value(column,field.get_text())
+            self.potential.validate()
+            previous=[row[:] for row in self.data.rows]
             backups=self.data.save(rows)
+            try:
+                result=self.potential.save()
+                if result is not None:backups.append(result[1])
+            except Exception as error:
+                try:self.data.save(previous)
+                except Exception as rollback:
+                    raise RuntimeError('Save incomplete. Restore element backups: '+str(backups)+'; '+str(rollback)) from error
+                raise
         except Exception as error:
             self.error.set_text(str(error));return
         self.owner.saved(backups);self.destroy()

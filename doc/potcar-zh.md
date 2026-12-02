@@ -1,0 +1,71 @@
+# POTCAR 生成 / POTCAR generation
+
+在计算目录运行最短命令：
+
+```bash
+p4v pp
+```
+
+与 `p4v potcar` 等价。自动读取当前目录的 POSCAR，按物种顺序生成 POTCAR，使用保存的库和元素默认种类；只有一套本地库时无需先配置。已有输出默认不覆盖。
+
+```bash
+p4v pp Cu O H           # 手动给出物种顺序，采用个人默认／官方推荐
+p4v pp Cu_pv O H        # 明确指定 Cu_pv
+p4v pp Cu=Cu O          # 本次明确使用无后缀 Cu，覆盖个人默认
+p4v pp --force          # 明确允许替换已有 POTCAR
+p4v pp --help
+```
+
+偶尔需要时可用 `--poscar PATH`、`--library PATH`（或本地子目录名）和 `-o PATH`。设置保存后，日常仍只需 `p4v pp`。命令在加载 GTK／FLTK 之前分派，不需要显示环境、ASE 或 pymatgen。不修改 POSCAR 或 INCAR，也不自动计算 NELECT。
+
+## 本地库
+
+把用户自己的赝势放入 `database/potcars/`。支持平铺布局：
+
+```text
+database/potcars/Cu_pv/POTCAR
+database/potcars/O/POTCAR
+```
+
+也支持按版本分目录：
+
+```text
+database/potcars/potpaw_PBE.54/Cu_pv/POTCAR
+database/potcars/potpaw_PBE.64/Cu_pv/POTCAR
+```
+
+多套库需要明确选择，不自动混用。生成窗口可 Browse 选择外部目录。目前读取解压后的 `种类/POTCAR`，不自动解压 `.Z`／`.gz`。
+
+可在库根目录放可选 `.p4vasp-library.json`：
+
+```json
+{"label": "PBE 6.4", "release": "6.4", "functional": "PBE"}
+```
+
+这只是用户标签，不代表已验证发行版本；单个文件日期不足以可靠确认整套库版本。没有标签时显示目录名及版本未核验提示。
+
+Git 只跟踪该目录的 README，实际赝势及本地标签均被忽略，不随 GitHub 或 Windows 程序分发。Windows 冻结程序在启动程序旁的 `database/potcars/` 查找，也可 Browse 指定外部库；尚未在 Windows 实测。
+
+## 图形界面和默认种类
+
+1. 点击 **File → Generate POTCAR…**，或 INCAR 界面的 **Generate POTCAR…**。
+2. 使用当前系统的初始结构，保留物种块及顺序；也可通过 **Open POSCAR…** 指定来源。
+3. 选择库和各物种的赝势，查看 ZVAL、ENMAX。**Save defaults** 保存个人选择，**Generate POTCAR** 写出文件。
+
+在 **Models → p4vasp data → 点击元素** 的属性窗口中，POTCAR defaults 显示官方标准 DFT 推荐、本地可选种类及所选文件的 ZVAL／ENMAX。**Save** 保存选择。ZVAL 和 ENMAX 从文件读取，只读。
+
+个人配置为 `~/.p4vasp/resources/potcar.json`，采用字段覆盖，重启后保留且不会被 `git pull` 重置。不同库的种类选择分别保存；生成窗口和命令行下次读取这些设置。
+
+内置推荐为 `data/resources/potcar.json`，来源为 [VASP Wiki 推荐赝势表](https://vasp.at/wiki/Recommended_pseudopotentials)，核对日期 2026-12-01，采用 2026-10 起的标准 DFT 推荐，不是 GW 或极高精度参考预设。官方说明旧库也应在可用时采用当前推荐名称。缺少推荐或本地文件时要求用户明确选择，不偷偷换成普通势、`_sv` 或另一版本；个人选择优先于推荐更新。
+
+生成前检查每个文件的单数据集完整性、目录／TITEL 名称、正数 ZVAL／ENMAX 和 LEXCH，禁止混合交换关联类型。逐字节拼接，不重写内容。输出先写临时文件，再发布到目标；默认独占创建，覆盖需显式选择。不写入选定源库。
+
+POSCAR 须有明确物种行及匹配计数，支持重复物种块，不排序或去重。缺少明确物种的 VASP4 文件需手动指定，不从注释猜元素。此功能检查组织和拼接，不替代赝势适用性、收敛性或 VASP 计算验收。
+
+## English quick reference
+
+Run `p4v pp` (alias of `p4v potcar`) in a calculation directory to assemble POTCAR in POSCAR species order. Use `p4v pp Cu O H` for explicit order, `Cu_pv` for a variant, or `Cu=Cu` to force the bare potential for that run. Output is protected unless `--force` is supplied.
+
+Copy your unpacked `variant/POTCAR` directories into `database/potcars/`, directly or inside version folders. A sole library is selected automatically; multiple libraries require a choice. File → Generate POTCAR and the INCAR button share the implementation. Edit per-element choices in Models → p4vasp data; personal per-library overrides live outside Git. The bundled standard-DFT recommendation records its official source and date; missing recommended variants require an explicit choice.
+
+The tool concatenates validated local files without changing their bytes, rejects mixed exchange-correlation families and does not infer release versions from dates. It does not modify INCAR, calculate NELECT or distribute potential files. See the update history for Linux/WSLg verification; Windows/macOS remain unverified.

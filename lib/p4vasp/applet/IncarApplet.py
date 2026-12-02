@@ -99,6 +99,9 @@ class IncarApplet(Applet):
         self.status = self.label("")
         self.panel.pack_start(self.status, False, False, 0)
         actions = gtk.Box(spacing=8)
+        self.potcar_button = gtk.Button(label='Generate POTCAR…')
+        self.potcar_button.connect('clicked', self.on_potcar)
+        actions.pack_start(self.potcar_button, False, False, 0)
         refresh = gtk.Button(label="Refresh")
         refresh.connect("clicked", self.reset)
         actions.pack_start(refresh, False, False, 0)
@@ -109,6 +112,10 @@ class IncarApplet(Applet):
         self.custom.get_buffer().connect("changed", self.refresh)
         self.panel.show_all()
         return self.panel
+
+    def on_potcar(self, *_):
+        from p4vasp.gtk3.potcar import show_potcar
+        return show_potcar(self.panel.get_toplevel(), self.system.INITIAL_STRUCTURE if self.system is not None else None)
 
     def initUI(self):
         self.refresh()
