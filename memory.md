@@ -2,6 +2,11 @@
 
 Last updated: 2026-12-01. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## POTCAR 准备目录（2026-12-01）
+
+- 已创建 `database/potcars/`，除 README 外全部由根 `.gitignore` 忽略，供用户按版本复制自己的赝势库。已检查忽略规则；尚未读取或核验赝势文件。
+- 当前仅授权创建准备目录；GUI、个人默认赝势配置和命令行生成仍是方案，尚未实现，等待用户复制文件及后续指令。
+
 ## 接手检查点：Control／Build 紧凑右栏（2026-12-01）
 
 - 已完成主窗口右栏紧凑分组和自动换行，取消横向滚动，仅在高度不足时上下滚动。`gtk3/model_panels.py` 复用 Glade 已连接的控件，两个 applet 的幂等 `compactHostedPanel` 接入 `Frame.packAppletPanel`。Build 坐标显示六位有效数字，编辑时恢复完整存储精度。

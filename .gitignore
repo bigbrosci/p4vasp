@@ -40,3 +40,7 @@ odpdom/cODP_wrap.cpp
 .venv-pymatgen/
 
 .venv-science/
+
+# User-supplied VASP potential libraries stay local.
+/database/potcars/*
+!/database/potcars/README.md
