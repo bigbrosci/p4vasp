@@ -5,6 +5,7 @@ import sys
 import tempfile
 import time
 import traceback
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -36,9 +37,20 @@ def main():
         window.resize(640,480);pump()
         ns['startApplet'](None,'p4vasp.applet.ModelsApplet.ModelsApplet',frame);pump()
         models=frame.embedded_applet
-        models.store=ResourceStore(ROOT,folder/'backups',user_root=folder/'profile')
-        models.notebook.set_current_page(5);pump()
-        page=models.element_table
+        assert models.notebook.get_n_pages()==5 and not hasattr(models,'element_table')
+        labels=[item.get_label() for item in frame.menubar.get_children()]
+        assert labels.index('Settings')+1==labels.index('Help')
+        main_window=window
+        settings_item=frame.getMenuItem(['Settings'])
+        help_item=frame.menubar.get_children()[labels.index('Help')]
+        assert settings_item.translate_coordinates(window,0,0)[0]<help_item.translate_coordinates(window,0,0)[0]
+        store=ResourceStore(ROOT,folder/'backups',user_root=folder/'profile')
+        with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
+            frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
+        window=frame._settings_dialog;page=window.table
+        assert frame.embedded_applet is models
+        assert frame.show_settings() is window
+        window.resize(640,480);pump()
         def check():
             assert len(page.buttons)==118
             width,height=page.grid.get_allocated_width(),page.grid.get_allocated_height()
@@ -67,6 +79,9 @@ def main():
         assert window.get_window().get_state() & Gdk.WindowState.MAXIMIZED
         capture('/tmp/p4vasp-periodic-fit-maximized.png')
         window.unmaximize();window.resize(640,480);pump(.8);check()
+        window.response(Gtk.ResponseType.CLOSE);pump()
+        assert frame._settings_dialog is None and frame.embedded_applet is models
+        window=main_window
         # Single atom uses the same fitter with its original 18-column/9-row layout.
         models.notebook.set_current_page(0);pump()
         page=models._page_contents[0]
@@ -82,9 +97,26 @@ def main():
         window.unmaximize();window.resize(640,480);pump(.8);check()
         page.buttons['H'].clicked();assert page.symbol=='H'
         page.atom_dialog.response(Gtk.ResponseType.CANCEL)
-        models.notebook.set_current_page(5);pump();page=models.element_table;check()
+        with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
+            frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
+        window=frame._settings_dialog;page=window.table;check()
+        assert models._page_contents[0].symbol=='H'
         assert not (folder/'profile').exists(),'Layout checks must not save user settings'
-        print('PASS full-frame initial/resize/maximize/restore: both periodic pages fit all 118 tiles; editing/selection preserved',flush=True)
+        page.buttons['Cu'].clicked();pump()
+        page.editor.fields[7].set_text('1.25')
+        page.editor.save_button.clicked();pump()
+        assert page.data.rows[28][7]=='1.25'
+        window.present();pump()
+        capture('/tmp/p4vasp-settings-periodic.png')
+        window.response(Gtk.ResponseType.CLOSE);pump()
+        assert frame._settings_dialog is None
+        with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
+            frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
+        assert frame._settings_dialog.table.data.rows[28][7]=='1.25'
+        frame._settings_dialog.response(Gtk.ResponseType.CLOSE);pump()
+        shot=cairo.ImageSurface(cairo.FORMAT_ARGB32,main_window.get_allocated_width(),main_window.get_allocated_height())
+        main_window.draw(cairo.Context(shot));shot.write_to_png('/tmp/p4vasp-settings-menu.png')
+        print('PASS Settings before Help, no Models data tab, reusable/close/reopen settings window, both periodic grids fit all sizes and model state preserved',flush=True)
 
 if __name__=='__main__':
     main();os._exit(0)

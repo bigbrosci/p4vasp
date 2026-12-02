@@ -1,13 +1,10 @@
-"""Lazy single-atom, molecular, bulk, surface, adsorption and element-data pages."""
+"""Lazy single-atom, molecular, bulk, surface and adsorption pages."""
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.single_atom import SingleAtomPage
 from p4vasp.gtk3.gas_phase import GasPhasePage
 from p4vasp.gtk3.bulk import BulkPage
 from p4vasp.gtk3.surface import SurfacePage
-from p4vasp.gtk3.element_table import ElementTable
-from p4vasp.resource_data import ResourceStore
-from p4vasp.applet.ResourceHubApplet import message
 
 
 class ModelsApplet(Applet):
@@ -17,7 +14,6 @@ class ModelsApplet(Applet):
     def __init__(self):
         super().__init__()
         self.name = 'Models'
-        self.store = ResourceStore()
         self.gladefile = 'models.glade'
         self.gladename = 'applet_frame'
 
@@ -25,7 +21,7 @@ class ModelsApplet(Applet):
         self.notebook = Gtk.Notebook(scrollable=True)
         self._page_contents = {}
         self._page_hosts = {}
-        for index, title in enumerate(('single atom', 'gas phase', 'bulk', 'surface', 'adsorption', 'p4vasp data')):
+        for index, title in enumerate(('single atom', 'gas phase', 'bulk', 'surface', 'adsorption')):
             if index == 0:
                 page = SingleAtomPage()
                 self.single_atom_page = page
@@ -63,9 +59,6 @@ class ModelsApplet(Applet):
                 lambda: getattr(self._page_contents.get(1), 'molecule', None),
                 lambda: getattr(self._page_contents.get(3), 'result', None))
             self.adsorption_page = content
-        elif index == 5:
-            content = ElementTable(self.store, self.parent_window, message)
-            self.element_table = content
         else:
             return
         host = self._page_hosts[index]
@@ -75,7 +68,3 @@ class ModelsApplet(Applet):
             host.pack_start(content, True, True, 0)
         self._page_contents[index] = content
         host.show_all()
-
-    def parent_window(self):
-        parent=self.panel.get_toplevel()
-        return parent if isinstance(parent,Gtk.Window) else None

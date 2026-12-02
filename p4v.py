@@ -407,6 +407,8 @@ class Frame(SystemListListener):
             msg().confirm_error('Cannot copy chat context: %s' % error)
 
     def createHelpMenu(self):
+        self.getMenuItem(['Settings','p4vasp data']).connect('activate',self.show_settings)
+        self.getMenuItem(['Settings']).set_right_justified(1)
         helpitem=gtk.MenuItem("Help")
         helpitem.set_right_justified(1)
         helpmenu=gtk.Menu()
@@ -422,6 +424,17 @@ class Frame(SystemListListener):
         lic.connect("activate",self.show_license_dialog)
         acknowledgment.connect("activate",self.show_acknowledgment_dialog)
         helpitem.show_all()
+
+    def show_settings(self,*args):
+        dialog=getattr(self,'_settings_dialog',None)
+        if dialog is not None:
+            dialog.present()
+            return dialog
+        from p4vasp.gtk3.element_table import ElementSettings
+        dialog=ElementSettings(self.root_window)
+        self._settings_dialog=dialog
+        dialog.connect('destroy',lambda *_:setattr(self,'_settings_dialog',None))
+        return dialog
 
 
     def saveSetup(self,f="setup.xml",closeflag=0,obj=None):

@@ -6,6 +6,7 @@ from unittest.mock import patch
 from p4vasp.gtk3 import Gtk
 from p4vasp.applet.DBApplet import DBApplet
 from p4vasp.applet.ModelsApplet import ModelsApplet
+from p4vasp.gtk3.element_table import ElementTable
 from p4vasp.resource_data import ResourceStore, FILES
 from p4vasp.applet.ResourceHubApplet import ResourceEditor
 
@@ -70,13 +71,14 @@ with tempfile.TemporaryDirectory() as temporary:
     assert applet.tool_buttons[1].create_pango_layout('大师兄网站').get_unknown_glyphs_count() == 0
     window.get_pixbuf().savev('/tmp/p4vasp-useful-tools.png', 'png', [], [])
     window.remove(applet.panel)
-    models=ModelsApplet();models.store=applet.store
+    models=ModelsApplet()
     window.add(models.createPanel());models.initUI();window.show_all()
     notebook=models.notebook
-    assert [notebook.get_tab_label_text(notebook.get_nth_page(i)) for i in range(notebook.get_n_pages())]==['single atom','gas phase','bulk','surface','adsorption','p4vasp data']
-    notebook.set_current_page(5)
+    assert [notebook.get_tab_label_text(notebook.get_nth_page(i)) for i in range(notebook.get_n_pages())]==['single atom','gas phase','bulk','surface','adsorption']
+    window.remove(models.panel)
+    table=ElementTable(applet.store,lambda:window,lambda *args:None)
+    window.add(table);window.show_all()
     while Gtk.events_pending(): Gtk.main_iteration()
-    table=models.element_table
     properties=table.open_element('H')
     properties.fields[2].set_text('1.02');properties.fields[7].set_text('2.5')
     properties.save_button.clicked()
@@ -88,7 +90,7 @@ with tempfile.TemporaryDirectory() as temporary:
     for _ in range(20):
         while Gtk.events_pending():Gtk.main_iteration()
         time.sleep(.01)
-    assert notebook.get_current_page()==5 and len(table.buttons)==118
+    assert len(table.buttons)==118
     assert table.grid.get_allocation().height>100
     for button in table.buttons.values():
         x,y=button.translate_coordinates(table.grid,0,0)

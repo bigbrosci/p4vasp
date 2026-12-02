@@ -1,5 +1,23 @@
 # GTK3 runtime migration
 
+## Settings menu for element data (2026-12-01)
+
+`p4v.py::createHelpMenu` inserts Settings → p4vasp data immediately before Help.
+`show_settings` reuses one `gtk3/element_table.py::ElementSettings` window until
+it closes, then clears its reference. It hosts the same ElementTable, editor and
+ResourceStore personal overlays. Closing it also closes child editors; the
+model, applet and unfinished Models inputs remain in the main window.
+The dialog uses the existing monitor-bounded sizing and fitted periodic grid.
+No Glade adapter or resource changes are needed. Models still uses models.glade,
+but now has five lazy model tabs and no element-data tab/import/store.
+
+`testPeriodicFitGtk.py` activates the real Settings menu, checks ordering and
+reuse/close/reopen, fits both grids across resize/maximize, saves a temporary
+element override and checks it after reopening while retaining the selected
+single atom. Screenshots: `/tmp/p4vasp-settings-{menu,periodic}.png`.
+Models lazy/smoke and resource-hub tests now check the five-tab layout;
+element-editor/POTCAR regressions retain the existing persistence coverage.
+
 ## Structure toolbar wrapping without overflow (2026-12-01)
 
 `StructureWindowControlApplet.createViewTools` reuses the Glade actions and adds
@@ -420,7 +438,7 @@ no longer contains the removed directory, but no new bundle was built.
 
 ModelsApplet initially constructs only SingleAtomPage. Stable notebook hosts
 preserve tab labels/order and the bulk ScrolledWindow. GasPhasePage, BulkPage
-and ElementTable are created on their first switch-page signal and retained
+and SurfacePage are created on their first switch-page signal and retained
 for the applet lifetime. Show the host too, including a dynamically created
 viewport. GasPhasePage refreshes in its constructor; revisit refreshes once,
 while keeping the existing selected-molecule edit-preservation behavior.
@@ -429,7 +447,7 @@ First access to a tab still pays its construction cost.
 
 A real-GTK regression uses a temporary XYZ/resource library to verify zero
 hidden constructors/scans initially, one scan on first gas entry, refresh after
-adding a file, and retained charge/bulk/dirty-table edits without reconstruction.
+adding a file, and retained charge/bulk/surface edits without reconstruction.
 The smoke check now selects tabs before accessing their deferred contents.
 Local seven-sample initUI measurements (warm median of the final six) changed
 from 13.126 ms to 5.157 ms. These exclude imports, full startup/rendering and
@@ -606,8 +624,8 @@ full application shutdown acceptance was performed.
 
 ### Personal element data (2026-11-22)
 
-Models' `models.glade` hosts the lazy Python `ElementTable` (no XML layout
-change). `ResourceStore` overlays personal field patches in
+Settings → p4vasp data hosts the Python `ElementTable` in a separate window
+(as of 2026-12-01; no XML layout change). `ResourceStore` overlays personal field patches in
 `~/.p4vasp/resources/{periodic,incar}.json` onto bundled defaults; explicit
 root-only stores retain direct editing for isolated tools/tests. Table saves
 never touch bundled files. `getAtomtypes` reapplies explicitly saved fields
@@ -755,8 +773,8 @@ returning to Metal preset restores the user's cached preset entries.
 
 ### Periodic element editor (2026-11-25)
 
-ModelsApplet/models.glade still hosts the lazy ElementTable page through the
-GTK3 adapter. ElementTable now presents 118 colored buttons in periodic positions,
+Settings → p4vasp data now hosts ElementTable in its own GTK window
+(as of 2026-12-01). ElementTable now presents 118 colored buttons in periodic positions,
 with group/period headers and detached f-block rows, rather than a TreeView.
 PERIODS is shared from element_data.py with the unchanged SingleAtomPage layout.
 Tile CSS uses effective catalog RGB with contrasting text; missing colors have a
@@ -900,7 +918,7 @@ Run test/testMeasureGtk.py for the GTK drop and POSCAR roundtrip regression.
 
 ### Adsorption Models workspace (2026-11-29)
 
-The lazy Models notebook adds Adsorption between Surface and p4vasp data.
+The lazy Models notebook adds Adsorption after Surface; element data now lives in Settings.
 The Glade host remains unchanged. The editable species, substrate, and result
 canvases reuse StructureView with independent selections and undo histories.
 They omit the Show toolbar. The fourth quadrant contains placement controls. POSCAR scaling uses

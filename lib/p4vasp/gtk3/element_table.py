@@ -3,6 +3,7 @@ from p4vasp.gtk3 import Gtk, Gdk
 from p4vasp.element_data import ElementData, COLUMNS, NUMBERS, PERIODS, check_value
 from p4vasp.gtk3.file_dialogs import fit_dialog, entry, error_label
 from p4vasp.gtk3.periodic_grid import FittedPeriodicGrid
+from p4vasp.resource_data import ResourceStore
 
 
 
@@ -102,7 +103,7 @@ class ElementEditor(Gtk.Dialog):
 
 
 class ElementTable(Gtk.Box):
-    """Keep the Models entry point while replacing the former spreadsheet UI."""
+    """Colored periodic browser for personal element settings."""
     def __init__(self, store, parent_window, show_error):
         super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=6)
         self.set_border_width(6)
@@ -174,3 +175,17 @@ class ElementTable(Gtk.Box):
 
     def closed(self,*_):
         if self.editor is not None:self.editor.destroy()
+
+
+class ElementSettings(Gtk.Dialog):
+    """Separate element settings window; opening it does not replace the model."""
+    def __init__(self,parent,store=None):
+        super().__init__(title='Settings — p4vasp data',transient_for=parent,
+                         destroy_with_parent=True,use_header_bar=False)
+        from p4vasp.applet.ResourceHubApplet import message
+        self.add_button('Close',Gtk.ResponseType.CLOSE)
+        fit_dialog(self,parent,1100,620)
+        self.table=ElementTable(store or ResourceStore(),lambda:self,message)
+        self.get_content_area().pack_start(self.table,True,True,0)
+        self.connect('response',lambda dialog,response:dialog.destroy())
+        self.show_all()

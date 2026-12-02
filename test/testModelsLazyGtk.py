@@ -5,7 +5,6 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from p4vasp.gtk3 import Gtk
-from p4vasp.resource_data import ResourceStore
 
 module = importlib.import_module('p4vasp.applet.ModelsApplet')
 gas_module = importlib.import_module('p4vasp.gtk3.gas_phase')
@@ -24,27 +23,20 @@ class ModelsLazyTest(unittest.TestCase):
                 library = folder / 'xyz'
                 library.mkdir()
                 (library / 'H.xyz').write_text('1\nHydrogen\nH 0 0 0\n')
-                import shutil
-                from p4vasp.resource_data import FILES
-                root = Path(__file__).resolve().parents[1]
-                for relative in FILES.values():
-                    dest = folder / 'data' / relative
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(root / 'data' / relative, dest)
                 with patch('p4vasp.gtk3.gas_phase.library_path', return_value=library), \
                      patch.object(gas_module, 'scan_library', wraps=gas_module.scan_library) as scans, \
                      patch.object(module, 'GasPhasePage', wraps=module.GasPhasePage) as gas_factory, \
                      patch.object(module, 'BulkPage', wraps=module.BulkPage) as bulk_factory, \
-                     patch.object(module, 'SurfacePage', wraps=module.SurfacePage) as surface_factory, \
-                     patch.object(module, 'ElementTable', wraps=module.ElementTable) as table_factory:
+                     patch.object(module, 'SurfacePage', wraps=module.SurfacePage) as surface_factory:
                     applet = module.ModelsApplet()
-                    applet.store = ResourceStore(folder, folder / 'backups')
                     window = Gtk.OffscreenWindow()
                     try:
                         window.add(applet.createPanel())
                         applet.initUI()
                         window.show_all()
-                        self.assertEqual([gas_factory.call_count, bulk_factory.call_count, table_factory.call_count], [0, 0, 0])
+                        self.assertEqual([gas_factory.call_count, bulk_factory.call_count], [0, 0])
+                        self.assertEqual(applet.notebook.get_n_pages(),5)
+                        self.assertFalse(hasattr(applet,'element_table'))
                         self.assertEqual(scans.call_count, 0)
                         self.assertEqual(surface_factory.call_count, 0)
                         tabs = applet.notebook
@@ -58,11 +50,6 @@ class ModelsLazyTest(unittest.TestCase):
                         tabs.set_current_page(2)
                         bulk = applet.bulk_page
                         bulk.name.set_text('Si')
-                        tabs.set_current_page(5)
-                        table = applet.element_table
-                        editor=table.open_element('H')
-                        editor.fields[2].set_text('1.02');editor.save_button.clicked()
-                        self.assertIsNone(table.editor)
                         tabs.set_current_page(3)
                         self.assertIsNone(applet.surface_page.result)
                         surface=applet.surface_page
@@ -82,11 +69,7 @@ class ModelsLazyTest(unittest.TestCase):
                             Gtk.main_iteration_do(False)
                         self.assertTrue(bulk.get_mapped())
                         window.get_pixbuf().savev('/tmp/p4vasp-models-lazy-bulk.png', 'png', [], [])
-                        tabs.set_current_page(5)
-                        self.assertIs(applet.element_table, table)
-                        self.assertIsNone(table.editor)
-                        self.assertEqual(table.data.rows[0][2], '1.02')
-                        self.assertEqual([gas_factory.call_count, bulk_factory.call_count, table_factory.call_count], [1, 1, 1])
+                        self.assertEqual([gas_factory.call_count, bulk_factory.call_count], [1, 1])
                         tabs.set_current_page(3)
                         self.assertIs(applet.surface_page,surface)
                         self.assertEqual(surface.layers.get_text(),'5')
