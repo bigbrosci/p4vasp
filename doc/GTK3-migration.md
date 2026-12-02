@@ -1,5 +1,24 @@
 # GTK3 runtime migration
 
+## Compact hosted model panels (2026-12-01)
+
+Control and Build still load `swincontrol.glade` and `builder.glade` through the
+GTK3 adapter. Their `compactHostedPanel` hooks reparent the existing wired widgets
+using `gtk3/model_panels.py`: FlowBox rows wrap actions, short entries avoid fixed
+wide tables, and Control's outer GtkTable is replaced by a vertical Box so
+height-for-width requests propagate. The hooks also handle already initialized
+applets and run once per instance. Standalone applets retain their original layout.
+`Frame.packAppletPanel` uses vertical-only scrolling for the hosted sidebar.
+Build's table uses compact columns and six significant display digits; starting
+an edit restores the full stored value, without rounding structure coordinates.
+Its text editor wraps lines. Existing callbacks and shared-model ownership remain.
+
+`test/testModelPanelsGtk.py` exercises real toolbar activations at three sizes,
+widget bounds, scrollbar policies, cell and sphere controls, Build flags/add/remove,
+text/table switching and full-precision edits with synthetic input files. It saves
+Control/Build screenshots under `/tmp`. `testMeasureGtk.py` waits for allocation
+and allows the shared model toolbar to use one or two rows according to its width.
+
 The Python GUI uses PyGObject with GTK 3. The `p4vasp.gtk3` package centralizes
 GTK3 widgets, GLib callbacks, GDK helpers, and the resource/table adapters.
 Startup and diagnostics no longer request PyGTK 2.

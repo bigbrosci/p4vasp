@@ -278,7 +278,15 @@ class BuilderApplet(Applet,p4vasp.Selection.SelectionListener):
         self.treeview.connect("drag-motion", self.highlight_row_drop)
         self.treeview.connect("drag-drop", self.drop_rows)
         self.treeview.connect("destroy", self.clear_row_drop, None, 0)
+        if getattr(self,'model_owner',None):
+            self.compactHostedPanel()
         self.notifyAtomSelection(p4vasp.Selection.selection(),self)
+
+    def compactHostedPanel(self):
+        if getattr(self,'_compact_panel',False):return
+        from p4vasp.gtk3.model_panels import compact_builder
+        compact_builder(self)
+        self._compact_panel=True
 
     def begin_row_drag(self, view, context):
         model, paths = self.treeselect.get_selected_rows()

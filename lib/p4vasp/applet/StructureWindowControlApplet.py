@@ -523,6 +523,14 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
             item.show()
         applets().notify_on_activate.append(self.applet_activated)
         self.swin()
+        if getattr(self,'model_owner',None):
+            self.compactHostedPanel()
+
+    def compactHostedPanel(self):
+        if getattr(self,'_compact_panel',False):return
+        from p4vasp.gtk3.model_panels import compact_control
+        compact_control(self)
+        self._compact_panel=True
 
     def getSWinApplet(self):
         if getattr(self,'model_owner',None):

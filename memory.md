@@ -1,6 +1,12 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-11-30. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-12-01. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## 接手检查点：Control／Build 紧凑右栏（2026-12-01）
+
+- 已完成主窗口右栏紧凑分组和自动换行，取消横向滚动，仅在高度不足时上下滚动。`gtk3/model_panels.py` 复用 Glade 已连接的控件，两个 applet 的幂等 `compactHostedPanel` 接入 `Frame.packAppletPanel`。Build 坐标显示六位有效数字，编辑时恢复完整存储精度。
+- Linux/WSLg、系统 Python 3.14.4：实际 GTK 三种窗口尺寸检查、截图查看、Control／Build 回调及精度、工具栏反复切换、Measure／Build 编辑与撤销回归通过；10 GTK、34 applet、59 核心及编译／diff 检查通过。本机此次 GTK 资源检查通过，历史其他环境的枚举失败记录不改写。
+- 详见 [12 月 1 日更新](update_history/update_2026_12_01.md)。未验收 macOS／Windows、实体鼠标或独立 applet 的新布局（独立模式保留原布局）。本次不生成 Windows 包，不改依赖。下一步等待用户使用反馈；无自动执行其他旧待办的授权。
 
 ## X／Y／Z 双向视角旋转（2026-11-30）
 

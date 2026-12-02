@@ -260,7 +260,11 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         assert isinstance(sidebar,applet_class)
         assert viewer.view.get_toplevel() is sidebar.panel.get_toplevel() is window
         assert viewer.view.get_mapped() and sidebar.panel.get_mapped()
-        assert first_row.get_mapped() and second_row.get_mapped()
+        # Compact sidebars allow a wider model; its toolbar may fit one row.
+        pump(lambda: viewer.view.translate_coordinates(window,0,0)[0]
+             < sidebar.panel.translate_coordinates(window,0,0)[0]
+             and viewer.view.get_allocated_width()>200)
+        assert first_row.get_mapped()
         left,_=viewer.view.translate_coordinates(window,0,0)
         right,_=sidebar.panel.translate_coordinates(window,0,0)
         assert left < right and viewer.view.get_allocated_width()>200

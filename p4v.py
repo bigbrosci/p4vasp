@@ -735,6 +735,8 @@ class Frame(SystemListListener):
             self.packEmbeddedAppletPanel(applet.panel)
             return
         Gtk=gtk.Gtk
+        if applet.applet_ready and hasattr(applet,'compactHostedPanel'):
+            applet.compactHostedPanel()
         viewer=owner._cairo_window
         model=viewer.widget
         for child in (model,applet.panel):
@@ -742,6 +744,7 @@ class Frame(SystemListListener):
                 child.get_parent().remove(child)
         split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL,wide_handle=True)
         scroll=Gtk.ScrolledWindow(min_content_width=240)
+        scroll.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
         scroll.set_overlay_scrolling(False)
         scroll.add(applet.panel)
         split.pack1(model,resize=True,shrink=False)
