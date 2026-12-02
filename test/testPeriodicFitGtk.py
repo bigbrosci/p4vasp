@@ -40,6 +40,9 @@ def main():
         assert models.notebook.get_n_pages()==5 and not hasattr(models,'element_table')
         labels=[item.get_label() for item in frame.menubar.get_children()]
         assert labels.index('Settings')+1==labels.index('Help')
+        assert frame.xml.get_widget('save_settings') is None
+        file_labels=[item.get_label() for item in frame.getMenuItem(['File']).get_submenu().get_children()]
+        assert 'Save Settings' not in file_labels and any('Save' in (label or '') for label in file_labels)
         main_window=window
         settings_item=frame.getMenuItem(['Settings'])
         help_item=frame.menubar.get_children()[labels.index('Help')]

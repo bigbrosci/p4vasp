@@ -2,6 +2,11 @@
 
 ## Settings menu for element data (2026-12-01)
 
+Removed the legacy File → Save Settings resource item and its unused signal
+callback. Normal File/Save and the existing setup.xml core read/write methods
+remain. The menu regression checks absence of the old action and presence of
+normal Save; startup-preview editing checks actual File/Save behavior.
+
 `p4v.py::createHelpMenu` inserts Settings → p4vasp data immediately before Help.
 `show_settings` reuses one `gtk3/element_table.py::ElementSettings` window until
 it closes, then clears its reference. It hosts the same ElementTable, editor and

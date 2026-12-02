@@ -351,7 +351,6 @@ class Frame(SystemListListener):
                                               self.show_save_system_fileselection)
         x.signal_connect('load_system_selected', self.load_system_selected)
         x.signal_connect('save_system_selected', self.save_system_selected)
-        x.signal_connect('on_save_setup',        self.on_save_setup)
         x.signal_connect('on_reload_activate',   self.on_reload_activate)
         x.signal_connect('show_applet',          self.on_show_applet)
         x.signal_connect('ext_applet',           self.on_ext_applet)
@@ -509,9 +508,6 @@ class Frame(SystemListListener):
 #         a.setSystem(getCurrentSystemPM())
         msg().step(0,1)
         msg().status("Setup %s loaded."%url)
-    def on_save_setup(self,*arg):
-        self.saveSetup()
-
     def load_system_selected(self,*arg):
         w=self.load_system_fileselection
         path=w.get_filename()

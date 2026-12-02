@@ -4,6 +4,8 @@ Last updated: 2026-12-01. This is a repository navigation and handoff document. 
 
 ## Settings 菜单接手点（2026-12-01）
 
+- File → Save Settings 旧工作区保存入口已删除，移除 frame.glade 对应项及 p4v.py 旧信号／回调；保留既有 setup.xml 核心读写和正常结构保存。GTK 菜单／Settings 回归、启动预览实际 File/Save、10 GTK、XML／编译／diff 检查通过；未验收 macOS／Windows。工作区发现用户的未跟踪 `database/setup.xml`，未读取、修改或暂存。
+
 - p4vasp data 已从 Models 移至顶部 Settings → p4vasp data，Settings 紧靠 Help 左侧。`p4v.py::show_settings` 复用一个 `gtk3/element_table.py::ElementSettings` 独立窗口，关闭后清引用；沿用个人配置、周期表和元素／POTCAR 编辑器，不替换当前模型。Models 只剩 single atom、gas phase、bulk、surface、adsorption 五页。
 - Linux/WSLg 检查真实菜单排序、窗口复用／关闭／重开、118 元素缩放／最大化、临时个人值保存重读、单原子选择保留通过，已查看菜单和 Settings 截图；Models 懒加载、资源 GUI、个人设置 GUI、POTCAR GUI、10 GTK、59 核心及编译／diff 通过。全 applet 检查先有 33 通过及 Models 旧六页断言失败，更新为五页后单独重跑 Models 通过。Wayland 离屏及缩放测试有分配／monitor 告警，断言通过；未验收 macOS／Windows或打包。
 - 详细记录见本日更新。下一步等待用户反馈，不自动升级依赖或创建 Windows 包。
