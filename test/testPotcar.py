@@ -40,15 +40,18 @@ class Potcar(unittest.TestCase):
         self.assertEqual(choose_library(self.config, 'PBE.64', self.root/'potcars'), self.library)
 
     def test_version_directory_and_legacy_saved_preferences(self):
-        base = self.root/'database'; new = base/'6.4'
+        base = self.root/'database'; new = base/'potpaw_PBE.64'
         fake(new,'Cu');fake(new,'Cu_pv')
-        old = base/'potcars'
-        self.config['library'] = str(old)
-        self.config['preferences'][str(old)] = {'Cu':'Cu'}
         from p4vasp.potcar import preferred
         with patch('p4vasp.potcar.library_root',return_value=base):
-            self.assertEqual(choose_library(self.config),new)
-            self.assertEqual(preferred(self.config,new,'Cu'),'Cu')
+            for name in ('potcars','6.4'):
+                with self.subTest(old=name):
+                    old = base/name
+                    self.config['library'] = str(old)
+                    self.config['preferences'] = {str(old):{'Cu':'Cu'}}
+                    self.assertEqual(choose_library(self.config),new)
+                    self.assertEqual(preferred(self.config,new,'Cu'),'Cu')
+            self.assertEqual(choose_library(self.config,'potpaw_PBE.64'),new)
 
     def test_order_duplicates_and_exact_concatenation(self):
         source = self.root/'POSCAR'; source.write_text(POSCAR)

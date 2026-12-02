@@ -4,7 +4,7 @@ from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.file_dialogs import fit_dialog, entry, error_label, FolderDialog, CompactFileDialog
 from p4vasp.potcar import (settings, choose_library, libraries, library_label, library_root,
                            potentials, preferred, read_potential, save_preferences,
-                           poscar_species, structure_species, plan, write_potcar, check_name)
+                           poscar_species, structure_species, plan, write_potcar, check_name, DEFAULT_LIBRARY)
 from p4vasp.resource_data import ResourceStore
 
 
@@ -19,7 +19,7 @@ class LibraryChoice(Gtk.Box):
         self.combo.get_child().set_max_width_chars(28)
         for path in libraries(): self.combo.append_text(str(path))
         try: selected = str(choose_library(config))
-        except (OSError, ValueError): selected = config['library'] or str(library_root()/'6.4')
+        except (OSError, ValueError): selected = config['library'] or str(library_root()/DEFAULT_LIBRARY)
         self.combo.get_child().set_text(selected)
         self.pack_start(self.combo, True, True, 0)
         browse = Gtk.Button(label='Browse…'); browse.connect('clicked', self.browse)

@@ -4,6 +4,8 @@ Last updated: 2026-12-01. This is a repository navigation and handoff document. 
 
 ## 接手检查点：本地 POTCAR 生成（2026-12-01）
 
+- 最新目录按用户指定为 `database/potpaw_PBE.64/`，取代本日先前的 `database/6.4/`。已整目录重命名并核验 691 个文件 inode／尺寸及三个源文件哈希，随后仅更新 README；690 个私有文件仍全部忽略。查找默认值、说明和旧 potcars／6.4 已保存路径及偏好兼容均已更新。9 项合成测试、本地库查找／头部读取、实际 GTK 回归、编译／diff 检查通过；未做 Windows／macOS 验收。
+
 - p4vasp data 元素弹窗的 POTCAR defaults 已改为互斥、高亮、自动换行的种类按钮（如 Cu／Cu_pv）；按钮只更新选择及只读元数据，底部 Save 才持久化。生成窗口每个物种的下拉框保留。Linux/WSLg 实际 GTK 六按钮、520／420 宽度请求、保存／重开及原个人数据 GUI 检查通过，已查看截图；编译及 diff 检查通过，macOS／Windows 未验收。
 
 - 已实现 `p4v pp`／`p4v potcar`（GUI 导入前分派）、File／INCAR 的 Generate POTCAR 窗口和 p4vasp data 元素属性中的种类选择。`potcar.py` 负责本地库、顺序、验证及原样拼接；`gtk3/potcar.py` 共用 GUI，`resource_data.py` 把 potcar 加入个人字段覆盖。`data/resources/potcar.json` 保存来源、日期及当前标准 DFT 推荐；个人选择按库保存于 `~/.p4vasp/resources/potcar.json`。用法见 `doc/potcar-zh.md`。

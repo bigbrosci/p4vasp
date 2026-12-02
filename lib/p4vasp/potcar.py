@@ -12,6 +12,7 @@ from p4vasp.element_data import SYMBOLS
 from p4vasp.resource_data import ResourceStore
 
 NAME = r'[A-Z][a-z]?(?:[_.0-9][A-Za-z0-9_.+-]*)?'
+DEFAULT_LIBRARY = 'potpaw_PBE.64'
 
 
 def validate_settings(data):
@@ -79,8 +80,9 @@ def choose_library(config, requested=None, root=None):
     if value:
         direct = Path(value).expanduser()
         base = Path(root) if root is not None else library_root()
-        if direct.resolve() == (base/'potcars').resolve() and not direct.exists() and (base/'6.4').is_dir():
-            direct = base/'6.4'
+        aliases = ('potcars', '6.4')
+        if not direct.exists() and (direct.resolve() in {(base/name).resolve() for name in aliases} or value in aliases) and (base/DEFAULT_LIBRARY).is_dir():
+            direct = base/DEFAULT_LIBRARY
         if not direct.is_dir():
             matches = [p for p in libraries(root) if p.name == value]
             if len(matches) != 1: raise ValueError('Library not found: '+str(value))
@@ -89,16 +91,18 @@ def choose_library(config, requested=None, root=None):
         return direct.resolve()
     found = libraries(root)
     if len(found) == 1: return found[0]
-    if not found: raise ValueError('No POTCAR library. Copy element/POTCAR folders into '+str((Path(root) if root is not None else library_root())/'6.4'))
+    if not found: raise ValueError('No POTCAR library. Copy element/POTCAR folders into '+str((Path(root) if root is not None else library_root())/DEFAULT_LIBRARY))
     raise ValueError('Several libraries found. Select one in Generate POTCAR, or use --library PATH.')
 
 
 def preferred(config, library, symbol):
     library = Path(library).resolve()
     default = config['recommendation']['standard'].get(symbol, '')
-    old = library_root()/'potcars'
-    if library == (library_root()/'6.4').resolve() and not old.exists():
-        default = config['preferences'].get(str(old.resolve()), {}).get(symbol, default)
+    if library == (library_root()/DEFAULT_LIBRARY).resolve():
+        for name in ('potcars', '6.4'):
+            old = library_root()/name
+            if not old.exists():
+                default = config['preferences'].get(str(old.resolve()), {}).get(symbol, default)
     return config['preferences'].get(str(library), {}).get(symbol, default)
 
 

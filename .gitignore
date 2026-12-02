@@ -46,3 +46,5 @@ odpdom/cODP_wrap.cpp
 !/database/potcars/README.md
 /database/[0-9]*/*
 !/database/[0-9]*/README.md
+/database/potpaw_*/*
+!/database/potpaw_*/README.md
