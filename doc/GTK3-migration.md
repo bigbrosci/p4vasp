@@ -21,6 +21,11 @@ structure or an explicit POSCAR as source. `gtk3/element_table.py::ElementEditor
 embeds the shared library/variant selector, read-only ZVAL/ENMAX and saves its
 preferences with the element settings. A failed preference save rolls back the
 other element edits. No Glade resource or adapter changes are required.
+The element selector uses mutually exclusive ToggleButtons in a wrapping FlowBox,
+with the current variant highlighted; switching buttons updates metadata only,
+and the existing Save button persists the choice. The generator dialog retains
+its per-species dropdowns. The GTK regression checks six variant buttons at
+520/420 px requested widths and that button changes alone do not write settings.
 
 Run `test/testPotcar.py` for synthetic-library and headless CLI checks, and
 `test/testPotcarGtk.py` for actual File/INCAR activation, bounded layout,

@@ -32,7 +32,7 @@ def main():
     with tempfile.TemporaryDirectory() as temporary:
         folder=Path(temporary); os.chdir(folder)
         library=folder/'potcars'/'PBE.64'
-        for name in ('Cu','Cu_pv','O'):fake(library,name)
+        for name in ('Cu','Cu_pv','Cu_sv','Cu_GW','Cu_pv_GW','Cu_h','O'):fake(library,name)
         source=folder/'POSCAR';source.write_text(POSCAR)
         store=ResourceStore(ROOT,folder/'backups',folder/'profile')
         with patch('p4vasp.potcar.library_root',return_value=folder/'potcars'), \
@@ -67,13 +67,25 @@ def main():
             dialog.response(Gtk.ResponseType.CLOSE);pump()
             table=ElementTable(store,lambda:parent,lambda *args:errors.append(args))
             editor=table.open_element('Cu');pump()
-            choices=[r[0] for r in editor.potential.combo.get_model()]
-            editor.potential.combo.set_active(choices.index('Cu'))
+            assert editor.potential.buttons['Cu_pv'].get_active()
+            before=store.read('potcar')[1]
+            editor.potential.buttons['Cu'].clicked()
+            assert editor.potential.selected=='Cu'
+            assert sum(b.get_active() for b in editor.potential.buttons.values())==1
+            editor.potential.buttons['Cu'].clicked()
+            assert editor.potential.buttons['Cu'].get_active()
+            assert store.read('potcar')[1]==before  # Only Save persists the choice.
             assert 'ZVAL:' in editor.potential.metadata.get_text()
             editor.save_button.clicked();pump()
             assert preferred(settings(store),library,'Cu')=='Cu'
             editor=table.open_element('Cu');pump()
-            assert editor.potential.combo.get_active_text()=='Cu'
+            assert editor.potential.selected=='Cu' and editor.potential.buttons['Cu'].get_active()
+            for width in (520,420):
+                editor.resize(width,720);pump()
+                for button in editor.potential.buttons.values():
+                    assert button.get_mapped()
+                    x,_=button.translate_coordinates(editor.potential,0,0)
+                    assert x>=0 and x+button.get_allocated_width()<=editor.potential.get_allocated_width()
             editor.present();pump()
             assert editor.save_button.get_mapped()
             shot=cairo.ImageSurface(cairo.FORMAT_ARGB32,editor.get_allocated_width(),editor.get_allocated_height())

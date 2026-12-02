@@ -41,29 +41,49 @@ class ElementPotential(Gtk.Box):
         self.library = LibraryChoice(parent, self.config)
         self.pack_start(self.library, False, False, 0)
         self.label = error_label(); self.pack_start(self.label, False, False, 0)
-        self.combo = Gtk.ComboBoxText(); self.pack_start(self.combo, False, False, 0)
+        self.buttons = {}; self.selected = None; self._selecting = False
+        self.variants = Gtk.FlowBox()
+        self.variants.set_selection_mode(Gtk.SelectionMode.NONE)
+        self.variants.set_min_children_per_line(1); self.variants.set_max_children_per_line(4)
+        self.variants.set_column_spacing(4); self.variants.set_row_spacing(4)
+        self.pack_start(self.variants, False, False, 0)
         self.metadata = error_label(); self.metadata.set_selectable(True)
         self.pack_start(self.metadata, False, False, 0)
         self.library.combo.get_child().connect('changed', self.refresh)
-        self.combo.connect('changed', self.describe)
         self.refresh()
 
     def refresh(self, *_):
-        self.combo.remove_all()
+        for child in self.variants.get_children(): self.variants.remove(child)
+        self.buttons = {}; self.selected = None; self.metadata.set_text('')
         try:
             folder = self.library.path()
             choices = [n for n in potentials(folder) if check_name(n) == self.symbol]
             default = preferred(self.config, folder, self.symbol)
-            for name in choices: self.combo.append_text(name)
-            self.combo.set_active(choices.index(default) if default in choices else -1)
+            for name in choices:
+                button = Gtk.ToggleButton(label=name)
+                button.set_tooltip_text('Select '+name+'; click Save to store this default.')
+                button.connect('toggled', self.select, name)
+                self.buttons[name] = button; self.variants.add(button)
+            if default in self.buttons: self.buttons[default].set_active(True)
+            self.variants.show_all()
             recommendation = self.config['recommendation']['standard'].get(self.symbol, 'Not listed')
             self.label.set_text(library_label(folder)+'\nOfficial standard DFT recommendation: '+recommendation)
             if not choices: self.metadata.set_text('No local potential for this element. Browse to an element/POTCAR library.')
             elif default not in choices: self.metadata.set_text('Preferred potential is unavailable. Select a local variant explicitly.')
         except (OSError, ValueError) as error: self.metadata.set_text(str(error))
 
+    def select(self, button, name):
+        if self._selecting: return
+        self._selecting = True
+        try:
+            # Keep exactly one choice after selection; no implicit disk writes.
+            self.selected = name
+            for variant, other in self.buttons.items(): other.set_active(variant == name)
+        finally: self._selecting = False
+        self.describe()
+
     def describe(self, *_):
-        name = self.combo.get_active_text()
+        name = self.selected
         if not name: return
         try:
             record = read_potential(potentials(self.library.path())[name], name)
@@ -71,7 +91,7 @@ class ElementPotential(Gtk.Box):
         except (OSError, ValueError) as error: self.metadata.set_text(str(error))
 
     def validate(self):
-        name = self.combo.get_active_text()
+        name = self.selected
         # No library/no choice does not prevent editing unrelated element fields.
         if not name: return None
         if self.store.read('potcar')[1] != self.expected:
