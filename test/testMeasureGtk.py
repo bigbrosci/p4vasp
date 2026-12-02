@@ -221,9 +221,9 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert not bond_toggle.get_active() and not viewer.view.show_bonds
     bond_toggle.set_active(True)
     assert bond_toggle.get_active() and viewer.view.show_bonds
-    first_row,second_row=viewer.view_tools.get_children()
+    first_row,second_row=viewer.view_tools.get_children()[:2]
     removed = {'back_button', 'left_button', 'right_button', 'top_button', 'side_button'}
-    assert removed.isdisjoint(item.get_name() for row in (first_row, second_row) for item in row.get_children())
+    assert removed.isdisjoint(item.get_name() for row in viewer.view_tools.get_children() for item in row.get_children())
     assert first_row.get_parent().get_parent() is viewer.widget
 
     def save_wrap_screenshot(layout):
@@ -231,6 +231,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         GLib.timeout_add(100,lambda: (ready.append(True),False)[1])
         pump(lambda: bool(ready))
         window.check_resize()
+        pump()
         image=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.get_allocated_width(),window.get_allocated_height())
         window.draw(cairo.Context(image))
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
@@ -240,13 +241,30 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: first_row.get_n_items()==8 and second_row.get_mapped()
+    pump(lambda: second_row.get_mapped()
          and second_row.get_allocated_height()>20
          and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert second_row.get_n_items()==12
     assert all(button.get_mapped() for group in viewer.view_tools.axis_rotations
                for button in group.get_child().get_children())
     save_wrap_screenshot('two-rows')
+    def all_tools_fit():
+        rows=viewer.view_tools.get_children()
+        items=[item for row in rows for item in row.get_children()]
+        return len(items)==20 and all(not row.get_show_arrow() for row in rows) and all(
+            item.get_mapped() and item.translate_coordinates(item.get_parent(),0,0)[0]>=0 and
+            item.translate_coordinates(item.get_parent(),0,0)[0]+item.get_allocated_width()<=item.get_parent().get_allocated_width()
+            for item in items)
+    pump(all_tools_fit)
+    window.resize(1000,750)
+    click('StructureWindowControlApplet')
+    viewer.widget.get_parent().set_position(420)
+    pump(lambda: len([row for row in viewer.view_tools.get_children() if row.get_mapped()])==3 and all_tools_fit())
+    assert all(button.get_mapped() for group in viewer.view_tools.axis_rotations
+               for button in group.get_child().get_children())
+    save_wrap_screenshot('three-rows')
+    viewer.widget.get_parent().set_position(250)
+    pump(lambda: len([row for row in viewer.view_tools.get_children() if row.get_mapped()])>=3 and all_tools_fit())
+    click('StructureWindowApplet')
     window.resize(1400,650)
     pump(lambda: first_row.get_n_items()==20 and not second_row.get_mapped())
     window.resize(900,650)

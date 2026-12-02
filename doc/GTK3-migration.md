@@ -1,5 +1,21 @@
 # GTK3 runtime migration
 
+## Structure toolbar wrapping without overflow (2026-12-01)
+
+`StructureWindowControlApplet.createViewTools` reuses the Glade actions and adds
+the existing custom controls to nonhomogeneous ToolItems. Rows have
+`show_arrow=False`; a small Toolbar width-request override allows the window to
+shrink below the unwrapped row width. The idle layout measures each item and
+repartitions controls in order into as many rows as needed. Empty rows stay
+hidden across show_all; each axis rotation pair remains a single item.
+This applies to startup preview, Show, Measure and hosted Control/Build.
+
+`testMeasureGtk.py` checks all 20 mapped items and row-relative bounds at one,
+two and three rows and a narrower split, with no arrow policy. Screenshots use
+GTK widget drawing and cover the three normal layouts. It also checks
+returning to a single row and existing editing/navigation. The POTCAR toolbar
+regression, preview, Show and compact hosted-panel checks cover neighboring flows.
+
 ## Local POTCAR generation (2026-12-01)
 
 `p4v.py` dispatches `pp`/`potcar` to `potcar_cli.py` before GUI imports. The
@@ -59,7 +75,7 @@ Its text editor wraps lines. Existing callbacks and shared-model ownership remai
 widget bounds, scrollbar policies, cell and sphere controls, Build flags/add/remove,
 text/table switching and full-precision edits with synthetic input files. It saves
 Control/Build screenshots under `/tmp`. `testMeasureGtk.py` waits for allocation
-and allows the shared model toolbar to use one or two rows according to its width.
+and allows the shared model toolbar to use as many rows as needed for its width.
 
 The Python GUI uses PyGObject with GTK 3. The `p4vasp.gtk3` package centralizes
 GTK3 widgets, GLib callbacks, GDK helpers, and the resource/table adapters.
@@ -1015,8 +1031,8 @@ translates at the existing worker and saved-line boundaries so stored
 projections, CLI calls and analysis exports keep their original meaning.
 
 The hosted model reuses the view actions from `swincontrol.glade` above the
-canvas. Front and Bottom are the remaining fixed-view presets. The toolbar uses one row when all buttons fit, wraps to two rows as
-the model pane narrows, and uses GTK overflow menus if two rows still need space. Show,
+canvas. Front and Bottom are the remaining fixed-view presets. The toolbar uses one row when all buttons fit and greedily wraps into two, three or more rows as
+the model pane narrows. Overflow arrows are disabled; all controls remain directly visible. Each axis rotation pair stays together. Show,
 Control, and Build use the same view buttons. Control keeps panel-specific
 pin, docking, and animation actions on the right. Perspective and orthographic projection share the structure canvas and camera.
 PNG recipes retain the in-window focal distance and pan.

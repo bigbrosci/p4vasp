@@ -80,11 +80,21 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
         sources=[loadGlade('swincontrol.glade',name) for name in ('toolbar1','toolbar2')]
         tools=gtk.Gtk.Box(orientation=gtk.Gtk.Orientation.VERTICAL)
-        first,second=[gtk.Gtk.Toolbar(show_arrow=True,toolbar_style=gtk.TOOLBAR_ICONS,
-                                      icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR) for _ in range(2)]
-        tools.pack_start(first,False,False,0)
-        tools.pack_start(second,False,False,0)
-        second.set_no_show_all(True)
+        class WrappingToolbar(gtk.Gtk.Toolbar):
+            def do_get_preferred_width(self):
+                _, natural = gtk.Gtk.Toolbar.do_get_preferred_width(self)
+                # A whole row must not impose its unwrapped width on the window.
+                minimum = max((item.get_preferred_width()[0] for item in self.get_children()), default=1)
+                return minimum, max(minimum, natural)
+
+        rows=[]
+        def add_row():
+            row=WrappingToolbar(show_arrow=False,toolbar_style=gtk.TOOLBAR_ICONS,
+                                icon_size=gtk.Gtk.IconSize.SMALL_TOOLBAR)
+            row.set_no_show_all(bool(rows))
+            tools.pack_start(row,False,False,0); rows.append(row)
+            return row
+        first=add_row();add_row();add_row()
         buttons=[]
         tools.axis_rotations = []
         rotation_style = gtk.Gtk.CssProvider()
@@ -232,7 +242,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 else:
                     source.signal_connect(signal,getattr(controller,handler))
 
-        tail=buttons[len(cls.VIEW_TOOLS[0]):]
+        for item in buttons:item.set_homogeneous(False)
 
         wrap_pending=False
 
@@ -242,15 +252,20 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
             if not tools.get_mapped():
                 return False
             padding=first.get_style_context().get_padding(first.get_state_flags())
-            full_width=sum(item.get_preferred_width()[1] for item in buttons)+padding.left+padding.right
-            wrap=tools.get_allocated_width()<full_width
-            if wrap==second.get_visible():
-                return False
-            target=second if wrap else first
-            for item in tail:
-                item.get_parent().remove(item)
-                target.insert(item,-1)
-            second.set_visible(wrap)
+            border=first.get_style_context().get_border(first.get_state_flags())
+            available=max(1,tools.get_allocated_width()-padding.left-padding.right-border.left-border.right-2)
+            groups=[[]]; used=0
+            for item in buttons:
+                width=item.get_preferred_width()[1]
+                if groups[-1] and used+width>available:
+                    groups.append([]); used=0
+                groups[-1].append(item); used+=width
+            while len(rows)<len(groups):add_row()
+            if any(row.get_children()!=(groups[i] if i<len(groups) else []) for i,row in enumerate(rows)):
+                for item in buttons:item.get_parent().remove(item)
+                for row,group in zip(rows,groups):
+                    for item in group:row.insert(item,-1);item.show_all()
+            for i,row in enumerate(rows):row.set_visible(i<len(groups))
             return False
 
         def schedule_wrap(*_):
@@ -260,6 +275,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 gtk.GLib.idle_add(wrap_tools)
 
         tools.connect('size-allocate',schedule_wrap)
+        tools.connect('map',schedule_wrap)
         return tools
 
     def __init__(self):

@@ -2,6 +2,11 @@
 
 Last updated: 2026-12-01. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构工具栏直接换行（2026-12-01）
+
+- `StructureWindowControlApplet.createViewTools` 按每个控件实际宽度分配一／二／三行，极窄时继续增行；关闭所有行的箭头溢出菜单，按钮不隐藏，各轴正反转组保持完整。通过最小宽度覆写避免禁用箭头后主窗口被整行撑宽。启动预览、Show、Measure、Control／Build 共用。
+- Linux/WSLg 实际 GTK 验证 20 项映射及栏内边界、一／二／三行和更窄分栏、回到单行、模型编辑及 POTCAR 按钮，已查看三行截图。启动预览、Cairo Show、紧凑面板、10 GTK、34 applet、59 核心及编译／diff 通过。回归脚本其他手动截图仍有一次 GTK alloc_needed 告警，功能断言及实际三行截图通过。未验收 macOS／Windows。详见本日更新；后续等待用户反馈，不自动打包。
+
 ## 接手检查点：本地 POTCAR 生成（2026-12-01）
 
 - 最新入口改为结构视图 X/Y/Z 旋转组旁的 POTCAR 按钮，移除 File 入口；启动预览和 Show／Control／Build 共用工具栏。`prepare_for_system` 使用完整初始结构与该系统的本地源 URL，将输出放在源目录，不使用 cwd 或显示副本。无源文件先保存／打开 POSCAR。INCAR 高级生成窗口保留。
