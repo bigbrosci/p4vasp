@@ -1,6 +1,12 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-12-01. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-12-04. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## 打开结构列表（2026-12-04）
+
+- 打开两个及以上结构时，主窗口左侧工具栏右边显示 Structures 列表，单击切换当前系统，无需展开 System 下拉框。实现：`lib/p4vasp/gtk3/system_list.py::SystemListPanel`（按打开顺序显示，避免 `systemlist().activate` 把当前项移到首位造成行跳动）；`p4v.py Frame.createSystemListPanel` 把 frame.glade 的 vbox1 移入可调 `Gtk.Paned`；`Frame.notifySystemActivated` 同步下拉框与列表；`updateContextControls` 在隐藏 System／Selection 的页面一并隐藏列表。
+- macOS arm64（.venv-macos）：新增 `test/testSystemListPanelGtk.py` 实际 GTK 通过（三个结构、点击切换、顺序不变、下拉框双向同步、Build 面板载入所选系统、Models 页隐藏），已查看截图；59 核心、10 GTK、34 applet、Model 工具栏切换、Cairo Show、Measure 通过。`testPotcarGtk.py` 在本机改动前后同样失败于默认库保存断言（line 93），属既有问题，未调查。未验收 Linux／Windows、实体鼠标。
+- 用户要求 GUI 测试不得弹窗打扰；本机 Homebrew GTK 无 broadwayd／Xvfb，以后需先征得同意或交由用户运行。详见 [12 月 4 日更新](update_history/update_2026_12_04.md)。
 
 ## Settings 菜单接手点（2026-12-01）
 

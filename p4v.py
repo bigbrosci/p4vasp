@@ -175,6 +175,8 @@ class Frame(SystemListListener):
         self.menubar=None
         self.root_widget=None
         self.systemitems=[]
+        self.system_item_targets=[]
+        self.system_list_panel=None
         self.load_system_fileselection=None
         self.init3d_flag=0
         self.last_system_path=""
@@ -225,10 +227,24 @@ class Frame(SystemListListener):
 #      item.activate()
             self.systemitems.append(item)
 
+        self.system_item_targets=list(systemlist())
         self.system_options.show_all()
 #    self.system_options.set_history(len(systemlist())-1)
 #
         self.system_options.set_history(0)
+        if self.system_list_panel is not None:
+            self.system_list_panel.update(systemlist(),getCurrentSystemPM())
+
+    def notifySystemActivated(self,l,system):
+        # Keep the dropdown and the side list on the system activated from
+        # either of them, or from elsewhere (loading, the startup preview).
+        for i,x in enumerate(self.system_item_targets):
+            if x is system:
+                if self.system_options.get_history()!=i:
+                    self.system_options.set_history(i)
+                break
+        if self.system_list_panel is not None:
+            self.system_list_panel.set_current(system)
 
     def _system_activate(self,menuitem,system):
 #    print "activate system",system.NAME
@@ -312,6 +328,7 @@ class Frame(SystemListListener):
         self.system_menu=self.system_options.get_menu()
 #    self.system_options.set_menu(menu)
         self.system_options.show()
+        self.createSystemListPanel(xml)
         self.menubar=xml.get_widget("menubar")
         self.getMenuItem(["Edit", "Copy for ChatGPT..."]).connect("activate", self.copy_chat_context)
         self.toolbar=xml.get_widget("toolbar")
@@ -767,12 +784,33 @@ class Frame(SystemListListener):
         split.show()
         if not viewer._legacy_visible:viewer.show()
 
+    def createSystemListPanel(self,xml):
+        # Open systems listed left of the panels, between toolbar and vbox1;
+        # shown with two or more systems, beside the System dropdown.
+        from p4vasp.gtk3.system_list import SystemListPanel
+        row=xml.get_widget("hbox4")
+        content=xml.get_widget("vbox1")
+        if row is None or content is None:
+            return
+        self.system_list_panel=SystemListPanel(lambda system:systemlist().activate(system))
+        paned=gtk.Paned(orientation=gtk.Orientation.HORIZONTAL)
+        row.remove(content)
+        paned.pack1(self.system_list_panel.widget,False,False)
+        paned.pack2(content,True,False)
+        paned.set_position(210)
+        row.pack_start(paned,True,True,0)
+        paned.show()
+        self.system_list_paned=paned
+        self.system_list_panel.update(systemlist(),getCurrentSystemPM())
+
     def updateContextControls(self):
         controls = self.xml.get_widget('table1')
+        visible = getattr(self.embedded_applet, 'show_system_selection', True)
         if controls is not None:
-            visible = getattr(self.embedded_applet, 'show_system_selection', True)
             controls.set_no_show_all(not visible)
             controls.set_visible(visible)
+        if self.system_list_panel is not None:
+            self.system_list_panel.set_context_visible(visible)
 
     def showApplet(self,applet):
         if applet is self.model_owner:
