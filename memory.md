@@ -4,7 +4,7 @@ Last updated: 2026-12-04. This is a repository navigation and handoff document. 
 
 ## 本地示例目录（2026-12-04）
 
-- `examples/`（如 `examples/neb`）为用户本地示例，不得提交或推送。本机由 `.git/info/exclude` 排除（不随 Git 同步）；其他设备若有该目录需同样排除，勿加入 `.gitignore` 以外的跟踪文件。
+- `examples/`（如 `examples/neb`）为用户本地示例，不得提交或推送。本机由 `.git/info/exclude` 排除（不随 Git 同步）；其他设备若有该目录需同样在 `.git/info/exclude` 排除，不得 `git add`。
 
 ## 打开结构列表（2026-12-04）
 
