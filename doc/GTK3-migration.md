@@ -644,8 +644,10 @@ Focused checks: `test/testPersonalData.py`, `test/testPersonalDataGtk.py`,
 
 `install/install-science.sh` installs ASE/RDKit/pymatgen into `.venv-science`,
 independently of GTK. Bulk, Surface, SMILES and vibration dependency hints copy
-this same installer command; their widget layout is unchanged. Existing
-feature installers forward to it. `model_worker.scientific_python` centralizes
+this same installer command; their widget layout is unchanged. The former
+per-library installers (`install-ase.sh`, `install-pymatgen.sh`,
+`install-rdkit.sh`) were removed on 2026-12-05; `install-science.sh` is the
+only science installer. `model_worker.scientific_python` centralizes
 source interpreter selection while retaining legacy variables/environments;
 packaged Windows worker selection remains unchanged. Projected DOS analysis
 controls are described in the next section. See `doc/dependencies/README.md` for precedence

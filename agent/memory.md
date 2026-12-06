@@ -8,6 +8,12 @@ Last updated: 2026-12-05. This is a repository navigation and handoff document. 
 - 已改：移动后脚本的 ROOT 计算（上一级）、Windows 启动器、安装器提示与别名目标、`model_worker`／`render_recipe` 生成的重放命令、相关测试与当前文档链接。历史记录正文不改，仅修复因目录移动失效的相对链接。
 - 本机 `~/.zshrc` 的 p4v 别名块已改指向 `bin/p4v.sh`。**其他设备拉取后需重新指向**：运行 `bash install/install.sh --build-only`（会重写别名块），或手动改别名。Windows 启动器路径逻辑未在 Windows 上实测。详见 [12 月 5 日更新](update_history/update_2026_12_05.md)。
 
+## 科学环境只保留 install-science.sh（2026-12-05）
+
+- 按用户要求删除转发脚本 `install/install-ase.sh`、`install-pymatgen.sh`、`install-rdkit.sh`；唯一科学环境安装入口为 `bash install/install-science.sh`（`.venv-science`：ASE 3.29.0、RDKit 2026.9.2、pymatgen 2026.10.24，本机 check-science 通过）。错误提示、测试、依赖目录来源和 GTK3 文档已更新。本机旧环境 `.venv-ase`、`.venv-smiles` 已删除（用户同意）。`model_worker.scientific_python` 仍保留旧环境变量／目录回退，目录中的 legacy profile 描述仍有效。
+- 更正：本机 DOS CLI 测试失败并非缺少 pymatgen；pymatgen 在 `.venv-science` 中，而 `dos_analysis.analyze` 在 GUI 解释器（.venv-macos）内直接导入 pymatgen。未修复，待处理。
+- `utils/` 28 个旧脚本已审阅（未改）：拟用 `.venv-science` 的 ASE／pymatgen 重写少量常用命令放入 `bin/`，等待用户确认清单及测试数据来源。
+
 ## 本地示例目录（2026-12-04）
 
 - `examples/`（如 `examples/neb`）为用户本地测试用示例，不得提交或推送；助手未经要求不读取或使用。本机由 `.git/info/exclude` 排除（不随 Git 同步）；其他设备若有该目录需同样在 `.git/info/exclude` 排除，不得 `git add`。

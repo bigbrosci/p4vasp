@@ -1,5 +1,6 @@
 """Real optional ASE worker: geometry, cell policy, errors and legacy dispatch."""
 from pathlib import Path
+import shutil
 import tempfile
 import subprocess
 import unittest
@@ -60,8 +61,8 @@ class AseImportTest(unittest.TestCase):
         self.assertIsInstance(getSystem(self.root/'vasprun.xml'),XMLSystemPM)
         self.assertIsInstance(getSystem(self.root/'DOSCAR'),DoscarSystemPM)
         from p4vasp.ase_import import load_structure
-        with patch('p4vasp.ase_bulk.worker_command',return_value=['/bin/false','unused','--worker']):
-            with self.assertRaisesRegex(RuntimeError,'install-ase.sh'):load_structure(self.root/'one.xyz')
+        with patch('p4vasp.ase_bulk.worker_command',return_value=[shutil.which('false') or '/usr/bin/false','unused','--worker']):
+            with self.assertRaisesRegex(RuntimeError,'install-science.sh'):load_structure(self.root/'one.xyz')
 
     def test_other_advertised_formats(self):
         from p4vasp.ase_bulk import worker_command

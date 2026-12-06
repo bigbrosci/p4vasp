@@ -271,7 +271,7 @@ def run_request(request):
         if request['action']=='thermo':return thermochemistry(request)
         raise ValueError('Unknown vibration operation.')
     except ImportError as error:
-        raise RuntimeError('ASE vibration environment is unavailable. Run bash install/install-ase.sh in the p4vasp checkout.') from error
+        raise RuntimeError('ASE vibration environment is unavailable. Run bash install/install-science.sh in the p4vasp checkout.') from error
 
 
 def worker_command():
@@ -292,7 +292,7 @@ def load(path):
     process=subprocess.run(command,input=json.dumps({'action':'read','path':str(Path(path).resolve())}),
                            capture_output=True,text=True,encoding='utf-8',timeout=90,**launch_options(command))
     try:response=json.loads(process.stdout)
-    except ValueError:raise RuntimeError('Cannot start ASE vibration worker. Run bash install/install-ase.sh. '+process.stderr[-300:])
+    except ValueError:raise RuntimeError('Cannot start ASE vibration worker. Run bash install/install-science.sh. '+process.stderr[-300:])
     if process.returncode or not response.get('ok'):raise ValueError(response.get('error','Vibration import failed.'))
     return response['result']
 

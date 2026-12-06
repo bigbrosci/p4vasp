@@ -17,7 +17,7 @@ def read_structure(request):
         import numpy as np
         from ase.io import read, write
     except ImportError as error:
-        raise RuntimeError('ASE is unavailable. Run bash install/install-ase.sh in the p4vasp checkout.') from error
+        raise RuntimeError('ASE is unavailable. Run bash install/install-science.sh in the p4vasp checkout.') from error
     path = Path(request['path']).resolve()
     format = FORMATS.get(path.suffix.lower())
     if format is None:
@@ -65,7 +65,7 @@ def load_structure(path, timeout=60):
     try:
         response = json.loads(process.stdout)
     except ValueError as error:
-        raise RuntimeError('ASE import worker could not start. Run bash install/install-ase.sh '
+        raise RuntimeError('ASE import worker could not start. Run bash install/install-science.sh '
                            'or check P4VASP_ASE_PYTHON. '+process.stderr[-400:]) from error
     if process.returncode or not response.get('ok'):
         raise RuntimeError(response.get('error', 'ASE structure import failed.'))
