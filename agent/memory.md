@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-05. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 接手检查点：Windows EXE 已完成（2026-12-05，WSL 驱动本机 Windows 构建）
+
+- 成功产物：`C:\msys64\home\lqlhz\p4vasp-checkout\dist\windows-releases\p4vasp-20261205-223138-eed68c07-b_pid7uh\p4vasp.exe`，同级同名 `.zip` 为 190.4 MiB。完整路径、SHA256、验收范围见 [Windows 更新流程](../doc/windows-update-workflow-zh.md)。`SOURCE-COMMIT.txt` 为 `eed68c07f37b6ccb2d9bb19e9075ef40fe3a0436`。ZIP 和 EXE 未上传 GitHub，代码与记录按工作流发布。
+- 必要修复：`windows_dos_check.py` 的 GUI 选区从旧 `1` 改为 `0`，并断言 worker 收到 `[1]`；GUI 已是零基，CLI／worker 仍一基。初次包在此验收失败，未改 DOS 科学算法。原生扩展及科学 worker 从 `043da59c` 全量构建；确认两提交只差此诊断后复用它们，增量重打 GUI。复用来源写入产物 `BUILD-RESUME.json`，失败目录仍标记 FAILED，不能当成功版使用。
+- 本机 Windows：UCRT64 Python 3.14.9、GTK 3.24.52；独立 CPython 3.13.17 worker 内 ASE 3.29.0、RDKit 2026.09.1、pymatgen 2026.10.24。已用两个实际解释器采集 `doc/dependencies/snapshots/2026-12-05-windows-{gui,model}-eed68c0.json`，不改变依赖。版本来源为执行脚本和报告，不沿用 Mac 版本。
+- 验收在未切换到用户桌面的 Windows 私有桌面执行：runtime 5、主 GUI 2、models 9 组检查全部 `ok/frozen=true`，包括原生渲染、PNG、真实 bulk/surface/SMILES GUI、DOSCAR/XML s/p/d/f、DOS CLI、表面重放及 worker 取消。ZIP CRC、SHA256、三个 EXE 的 PE x64 检查通过。包无用户赝势库／私有示例；仅 ASE 自带 20 个 10–23 字节的 fake_pseudos 测试样本。依赖清单检查及 3 项快照测试通过。
+- 未完成范围保持明确：另一台干净 Windows、正常关闭与全部科研流程未验收；新 `energy/structure/minforce/extract/supercell/unselect/sortz` CLI 仍仅源码使用，未打入 EXE；`bin/p4v-windows.cmd` 源码启动器未单独实测。Mac 上此前 DOS／POTCAR 问题未因本机 Windows 通过而视为解决。本次保留 Linux 未提交的 `odpdom/cODP.py` 修改及未跟踪 `database/setup.xml`。任务已完成，下一步等待用户反馈，不自动处理其他旧待办。
+
 ## 接手检查点：换到 Windows 电脑构建 EXE（2026-12-05 结束于 macOS）
 
 - 下一项任务（用户已说明）：在另一台 Windows 电脑构建 EXE。入口与步骤见 [安装指南 Windows 部分](../install/install.md#windows-native-build--windows-原生构建试验) 与 [Windows 更新流程](../doc/windows-update-workflow-zh.md)；构建脚本 `install/build-windows-py3.sh`、`install/package-windows.sh`、`install/update-windows.sh`、`install/windows/*.spec` 未引用今日移动的文件（已检查）。按 AGENTS 规则在该机分别核验 MSYS2/Python/GTK/原生扩展，必须在该机重编译，不沿用 Mac 结果。

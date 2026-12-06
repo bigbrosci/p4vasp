@@ -1,10 +1,40 @@
 # Linux 更新后构建 Windows 版本：操作流程
 
-更新日期：2026-11-26。本文保存在同一 Git 仓库，Linux checkout 中也可查阅。
+更新日期：2026-12-05。本文保存在同一 Git 仓库，Linux checkout 中也可查阅。
 前提：Windows 已安装 MSYS2 UCRT64 和项目构建依赖，且已建立独立 Git checkout。
 首次安装、依赖和构建细节见 [安装指南](../install/install.md#windows-native-build--windows-原生构建试验)。
 
-## 当前交付（2026-11-26）
+## 当前交付（2026-12-05）
+
+源码提交：`eed68c07f37b6ccb2d9bb19e9075ef40fe3a0436`。本次包含此前的结构工具栏、Settings、POTCAR 及 Structures 列表更新，修正 Windows 打包诊断使用旧 DOS 原子编号的问题，不改科学算法。
+
+主程序：
+
+```text
+C:\msys64\home\lqlhz\p4vasp-checkout\dist\windows-releases\p4vasp-20261205-223138-eed68c07-b_pid7uh\p4vasp.exe
+```
+
+完整 ZIP（190.4 MiB）：
+
+```text
+C:\msys64\home\lqlhz\p4vasp-checkout\dist\windows-releases\p4vasp-20261205-223138-eed68c07-b_pid7uh.zip
+```
+
+同级 `.zip.sha256` 内容对应：
+
+```text
+0f777f3e4e63c290e819f59838f15bba8620e024db5287c252f21ed9890240ff
+```
+
+解压整个目录，双击 p4vasp.exe；必须保留 `_internal` 和 `model-worker`，不能只复制 EXE。科学 worker 内置 ASE 3.29.0、RDKit 2026.09.1、pymatgen 2026.10.24。用户自己的赝势库不随包分发，可在 Settings 中指定本地目录。
+
+本机 Windows 的冻结 runtime、主 GUI、models 共 5／2／9 组检查全部通过，包含真实 bulk／surface／SMILES 操作、DOSCAR/XML s/p/d/f、DOS CLI 和表面重放；在私有桌面执行，没有在用户工作桌面弹窗。ZIP CRC／SHA256、三个 EXE 的 x64 头及来源记录已核验。另一台干净 Windows、正常关闭及全部科研任务仍未验收。
+
+新 `energy/structure/minforce/extract/supercell/unselect/sortz` 命令仍仅用于源码环境，尚未接入冻结程序；本次不宣称 EXE 支持它们。旧 Mac 上的 DOS／POTCAR 测试问题也未因此视为解决。`bin/p4v-windows.cmd` 源码启动器未单独验收。
+
+构建日志：`build/windows-update/043da59c-lvvy7n1e/`（原生及科学完整构建）、`build/windows-update/desktop-20261205-223103-5b0db4/`（主程序增量冻结及隔离验收）。报告位于成品同级的 `p4vasp-20261205-223138-eed68c07-b_pid7uh-checks/`。新依赖快照见 `doc/dependencies/snapshots/2026-12-05-windows-{gui,model}-eed68c0.json`；它们是解释器元数据，不是锁文件或功能证明。初次 `043da59c` 产物标记 FAILED，请使用上述 eed68c07 成功版。
+
+## 上次交付（2026-11-26）
 
 冻结源码`b448be94bf82d9d3d91b1b58973810b1d517dbd4`，包含近期Cairo Show/可编辑启动结构、元素周期表及单原子参考/晶型、数据库链接和Gas Build 3D默认Charge=0、Multiplicity=1等更新。ASE、RDKit、pymatgen继续随包，无需另配Python/PATH。
 
