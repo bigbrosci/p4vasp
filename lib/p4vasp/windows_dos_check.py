@@ -18,7 +18,9 @@ def check_dos(out,pump,report):
     applet=SimpleNamespace(system=getSystem(source/'DOSCAR'),queue_plot_redraw=lambda:None)
     window=Gtk.Window();window.set_default_size(540,700)
     panel=DosAnalysis(applet);window.add(panel);window.show_all()
-    panel.mode.set_active(2);panel.selection.set_text('1')
+    # GUI indices are zero-based; the worker and positional CLI stay one-based.
+    panel.mode.set_active(2);panel.selection.set_text('0')
+    assert panel.request()['atoms']==[1], 'GUI atom 0 must select worker atom 1'
     try:
         assert len(panel.orbital_rows)==3
         assert 'included' in panel.hint.caption.get_text()
