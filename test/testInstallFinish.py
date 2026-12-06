@@ -14,8 +14,8 @@ BEGIN='# >>> p4vasp command >>>'
 
 class FinishTest(unittest.TestCase):
     def run_finish(self,directory,code=0,display=':0',launch=1,rc=None,shell='bash',configure=1,zdotdir=None,receipt=None):
-        directory.mkdir(parents=True,exist_ok=True)
-        (directory/'p4v.sh').write_text('exit '+str(code)+'\n')
+        (directory/'bin').mkdir(parents=True,exist_ok=True)
+        (directory/'bin'/'p4v.sh').write_text('exit '+str(code)+'\n')
         env=dict(os.environ,DISPLAY=display,WAYLAND_DISPLAY='',TEST_ROOT=str(directory),
                  FINISH_SCRIPT=str(ROOT/'install/finish-install.sh'),TEST_LAUNCH=str(launch),
                  TEST_CONFIGURE=str(configure),SHELL='/bin/'+shell,PYTHON=sys.executable,
@@ -38,10 +38,10 @@ class FinishTest(unittest.TestCase):
                 self.assertNotIn(command,result.stdout)
             self.assertIn('usage_commands.md',result.stdout)
             original=rc.read_bytes();mtime=rc.stat().st_mtime_ns
-            (root/'p4v.sh').write_text('printf "%s\\n" "$0"\n')
+            (root/'bin'/'p4v.sh').write_text('printf "%s\\n" "$0"\n')
             check=subprocess.run(['bash','-O','expand_aliases','-c','source '+shlex.quote(str(rc))+'\np4v'],capture_output=True,text=True)
             self.assertEqual(check.returncode,0,check.stderr)
-            self.assertEqual(check.stdout.strip(),str(root/'p4v.sh'))
+            self.assertEqual(check.stdout.strip(),str(root/'bin'/'p4v.sh'))
             self.assertEqual(self.run_finish(root).returncode,0)
             self.assertEqual(rc.read_bytes(),original)
             self.assertEqual(rc.stat().st_mtime_ns,mtime)
@@ -62,8 +62,8 @@ class FinishTest(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr)
             data=rc.read_bytes()
             self.assertEqual(data.count(BEGIN.encode()),1)
-            self.assertIn(str(root/'second/p4v.sh').encode(),data)
-            self.assertNotIn(str(root/'first/p4v.sh').encode(),data)
+            self.assertIn(str(root/'second/bin/p4v.sh').encode(),data)
+            self.assertNotIn(str(root/'first/bin/p4v.sh').encode(),data)
             self.assertTrue(any(p.read_bytes()==first for p in root.glob('.bashrc.p4vasp-backup-*')))
 
     def test_failure_skip_gui_and_dependency_only(self):

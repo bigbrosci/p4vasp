@@ -63,7 +63,7 @@ python rebuild_bulk.py -o POSCAR.python
 bash rebuild_bulk.sh POSCAR.command
 ```
 
-新命令在无界面模式下通过同一 ASE worker 生成一个 POSCAR。`--repeat` 默认 `1 1 1`；其他晶型按需使用 `--b`、`--c`、`--alpha` 或 `--u`。运行 `p4v bulk --help` 查看选项，源码版也可用 `bash p4v.sh bulk ...`。已有输出文件不会被覆盖。
+新命令在无界面模式下通过同一 ASE worker 生成一个 POSCAR。`--repeat` 默认 `1 1 1`；其他晶型按需使用 `--b`、`--c`、`--alpha` 或 `--u`。运行 `p4v bulk --help` 查看选项，源码版也可用 `bash bin/p4v.sh bulk ...`。已有输出文件不会被覆盖。
 
 Python 脚本只需 ASE，可编辑其中的 `REQUEST`，建议使用保存时标注的 ASE 版本。Bash 脚本内含可复制编辑的 `p4v bulk` 命令，使用 PATH 上的 `p4v`，也可回退到导出机器的启动器。两个脚本未指定输出时都在当前目录创建 `POSCAR.rebuilt`。
 

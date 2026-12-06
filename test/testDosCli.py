@@ -24,16 +24,16 @@ class DosCliTest(unittest.TestCase):
             root=Path(tmp);source=projected_calculation(root/'source space',xml=True)
             output=root/'result.csv'
             args=[str(source/'DOSCAR'),'1-2','dxy,dyz','both','-6','0',str(output)]
-            run=subprocess.run(['bash',str(ROOT/'p4v.sh'),*args],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
+            run=subprocess.run(['bash',str(ROOT/'bin/p4v.sh'),*args],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stderr)
             self.assertTrue(output.is_file())
             original=output.read_bytes()
             xml_args=[str(source/'vasprun.xml'),*args[1:-1],str(root/'xml.csv')]
-            xml_run=subprocess.run(['bash',str(ROOT/'p4v.sh'),*xml_args],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
+            xml_run=subprocess.run(['bash',str(ROOT/'bin/p4v.sh'),*xml_args],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
             self.assertEqual(xml_run.returncode,0,xml_run.stderr)
-            missing=subprocess.run(['bash',str(ROOT/'p4v.sh'),*args[:-1]],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
+            missing=subprocess.run(['bash',str(ROOT/'bin/p4v.sh'),*args[:-1]],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
             self.assertEqual(missing.returncode,2);self.assertIn('output',missing.stderr)
-            again=subprocess.run(['bash',str(ROOT/'p4v.sh'),*args],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
+            again=subprocess.run(['bash',str(ROOT/'bin/p4v.sh'),*args],cwd=root,env=self.env(),capture_output=True,text=True,timeout=30)
             self.assertNotEqual(again.returncode,0);self.assertEqual(output.read_bytes(),original)
             # Deny GTK imports entirely, not just display access.
             output2=root/'guard.csv'

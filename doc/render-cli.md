@@ -1,7 +1,7 @@
 # 无窗口导出结构图片 / Headless structure images
 
-配置好 `p4v` 别名后，可直接使用以下命令；也可以将 `p4v` 替换为仓库中的 `bash p4v.sh`。
-With the `p4v` alias configured, use these commands; otherwise use `bash p4v.sh` from the checkout.
+配置好 `p4v` 别名后，可直接使用以下命令；也可以将 `p4v` 替换为仓库中的 `bash bin/p4v.sh`。
+With the `p4v` alias configured, use these commands; otherwise use `bash bin/p4v.sh` from the checkout.
 
 ```bash
 p4v POSCAR -o top.png
@@ -128,7 +128,7 @@ GUI 每次导出 PNG 时都保存重放脚本与其所需文件。成功后，�
 
 Every GUI PNG export saves its replay files alongside the image. Copy the last successful export command from the panel, or read its `command_for_<image-name>.sh` script later. Existing companions are preserved with a new replay suffix. The snapshot contains rendering geometry, not calculation settings or selective-dynamics flags.
 
-生成的命令优先使用当前 checkout 的绝对 `p4v.sh` 路径，确保从其他目录运行时也能找到程序；已有 `p4v` 别名时可以简写为：
+生成的命令优先使用当前 checkout 的绝对 `bin/p4v.sh` 路径，确保从其他目录运行时也能找到程序；已有 `p4v` 别名时可以简写为：
 
 ```bash
 p4v model.png.POSCAR -o model.png --preset model.png.view.json

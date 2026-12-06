@@ -3,7 +3,7 @@
 先安装并在当前终端加载命令：
 
 ```bash
-bash install.sh
+bash install/install.sh
 source ~/.zshrc    # macOS 默认 zsh；Bash 使用 source ~/.bashrc
 ```
 
@@ -32,7 +32,7 @@ p4v pp Cu_pv O H    # 明确指定赝势变体
 `p4v potcar` 与 `p4v pp` 等价；已有 POTCAR 默认不覆盖，明确替换加 `--force`。
 首次需将自己的赝势放入 `database/potpaw_PBE.64/`；多库时在生成窗口保存默认库。
 图形界面可点击结构工具栏末尾的 POTCAR，直接在载入结构的目录生成并显示信息表。
-参见 [POTCAR 指南](doc/potcar-zh.md)。
+参见 [POTCAR 指南](potcar-zh.md)。
 
 从 POSCAR 导出俯视图和侧视图，无需打开图形窗口：
 
@@ -41,7 +41,7 @@ p4v POSCAR -o top.png --view top
 p4v POSCAR -o side.png --view side
 ```
 
-图片保存在当前目录；已有同名图片会被覆盖。更多参数见 [图片导出指南](doc/render-cli.md)。
+图片保存在当前目录；已有同名图片会被覆盖。更多参数见 [图片导出指南](render-cli.md)。
 
 请以安装末尾打印的 source 路径为准：zsh 使用 `.zshrc`（尊重 `ZDOTDIR`），Bash 使用 `.bashrc`。新开的对应 shell 终端自动加载别名。
 
@@ -65,7 +65,7 @@ p4v --dos-analysis --help
 
 参数顺序为：文件、原子编号/范围、轨道、自旋、Emin、Emax、输出CSV。
 多个原子或轨道用逗号，各轨道总壳层与自身分量不能混用；能量相对EF=0，已有CSV不覆盖。
-单参数`p4v DOSCAR`仍打开界面。Export scripts生成Python快照脚本和调用该入口的Bash脚本，详见[分析与脚本说明](doc/dos-analysis-zh.md)。
+单参数`p4v DOSCAR`仍打开界面。Export scripts生成Python快照脚本和调用该入口的Bash脚本，详见[分析与脚本说明](dos-analysis-zh.md)。
 
 
 ## 无界面 Bulk 生成与重建
@@ -78,7 +78,7 @@ p4v bulk --help
 
 Bulk 的 **Save POSCAR** 同时保存 `rebuild_bulk.py` 和 `rebuild_bulk.sh`。可运行
 `python rebuild_bulk.py -o POSCAR.python` 或 `bash rebuild_bulk.sh POSCAR.command`。
-已有输出文件不会被覆盖。用法与依赖见 [Bulk 保存与重建](doc/ase-bulk-zh.md#4-保存与重建-poscar)。
+已有输出文件不会被覆盖。用法与依赖见 [Bulk 保存与重建](ase-bulk-zh.md#4-保存与重建-poscar)。
 
 ## 重建已保存的Surface
 
@@ -92,8 +92,8 @@ p4v --surface-replay surface.json rebuilt_cli
 
 Python需要ASE，可脱离p4vasp及原始体相文件；Bash/CLI需要p4vasp的ASE环境。
 记录最终切面、超胞、真空、固定层和摆放参数，不包含完整VASP计算输入。
-详见[Surface保存与重建](doc/ase-surface-zh.md#4-文件与依赖)。
+详见[Surface保存与重建](ase-surface-zh.md#4-文件与依赖)。
 
 DOS分析还支持s/p/d/f：`p4v DOSCAR all p both -6 0 p.csv`。
 多个壳层可用`s,p`；f分量负编号写`f_3,f_2,f_1`，正编号写`f0,f1,f2,f3`。
-源文件缺少所选投影时报错，详见[轨道分析说明](doc/dos-analysis-zh.md#spdf投影分析)。
+源文件缺少所选投影时报错，详见[轨道分析说明](dos-analysis-zh.md#spdf投影分析)。

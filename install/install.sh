@@ -1,25 +1,26 @@
 #!/usr/bin/env bash
 # Unified installation entry point for Linux and macOS.
 if [ -z "${BASH_VERSION:-}" ]; then
-    printf '%s\n' 'This installer requires Bash. Run: bash install.sh' >&2
+    printf '%s\n' 'This installer requires Bash. Run: bash install/install.sh' >&2
     return 2 2>/dev/null || exit 2
 fi
 # Sourcing would apply installer options/exec to the user's terminal.
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
-    printf '%s\n' 'Run: bash install.sh' >&2
+    printf '%s\n' 'Run: bash install/install.sh' >&2
     return 2
 fi
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# This script lives in install/; ROOT is the checkout.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
     cat <<'HELP'
-Usage: bash install.sh [options] [-- p4vasp arguments]
+Usage: bash install/install.sh [options] [-- p4vasp arguments]
 
 Automatically selects Ubuntu/Debian, other Linux, or macOS installation.
 Successful builds configure p4v in your shell rc file (zsh: ~/.zshrc; Bash: ~/.bashrc).
 After installation, run the source command shown at the end.
-Common commands: usage_commands.md
+Common commands: doc/usage_commands.md
 Ubuntu/Debian: install apt dependencies, rebuild, then preview the GUI for 2 seconds if a display exists.
 Other Linux: use preinstalled dependencies, rebuild, then preview the GUI for 2 seconds if possible.
 macOS: use the existing Homebrew/Python environment installation flow.
@@ -36,7 +37,7 @@ macOS: use the existing Homebrew/Python environment installation flow.
 
 macOS requires Homebrew and Xcode Command Line Tools already installed.
 Other Linux requires Python development files, GTK3/PyGObject/Cairo, FLTK 1.3,
-OpenGL/GLU, a C++ compiler, SWIG, NumPy and PyOpenGL; see install.md.
+OpenGL/GLU, a C++ compiler, SWIG, NumPy and PyOpenGL; see install/install.md.
 HELP
 }
 
@@ -92,7 +93,7 @@ case "$(uname -s)" in
             *)
                 ROUTE="Other Linux (${DIST_ID:-unknown}; preinstalled dependencies)"
                 if [[ "$DEPS_ONLY" -eq 1 ]]; then
-                    echo "Automatic dependency installation is not supported for ${DIST_ID:-this Linux distribution}. See install.md." >&2
+                    echo "Automatic dependency installation is not supported for ${DIST_ID:-this Linux distribution}. See install/install.md." >&2
                     exit 2
                 fi
                 SKIP_DEPS=1

@@ -14,9 +14,9 @@ class UnifiedInstallerTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(prefix='p4vasp installer ')
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        shutil.copy(ROOT / 'install.sh', self.root)
         (self.root / 'bin').mkdir()
         (self.root / 'install').mkdir()
+        shutil.copy(ROOT / 'install' / 'install.sh', self.root / 'install')
         for backend in ('ubuntu', 'macos'):
             (self.root / 'install' / (backend + '-bootstrap.sh')).write_text(
                 "printf 'BACKEND:%s\\n' " + backend + "\nprintf '<%s>\\n' \"$@\"\nexit \"${BACKEND_EXIT:-0}\"\n")
@@ -31,7 +31,7 @@ class UnifiedInstallerTest(unittest.TestCase):
         env = dict(os.environ, PATH=str(self.root / 'bin') + ':' + os.environ['PATH'],
                    TEST_KERNEL=kernel, P4VASP_OS_RELEASE=str(release_file),
                    BACKEND_EXIT=str(exitcode))
-        return subprocess.run(['bash', str(self.root / 'install.sh'), *args],
+        return subprocess.run(['bash', str(self.root / 'install' / 'install.sh'), *args],
                               env=env, cwd='/tmp', capture_output=True, text=True)
 
     def test_debian_family(self):
@@ -92,7 +92,7 @@ class UnifiedInstallerTest(unittest.TestCase):
         self.assertFalse(marker.exists())
 
     def test_source_rejected_without_changing_parent(self):
-        env=dict(os.environ, TEST_ENTRY=str(self.root/'install.sh'))
+        env=dict(os.environ, TEST_ENTRY=str(self.root/'install'/'install.sh'))
         result=subprocess.run(['bash','-c','''ROOT=keep
 before=$-
 if source "$TEST_ENTRY"; then exit 99; fi
@@ -100,7 +100,7 @@ if source "$TEST_ENTRY"; then exit 99; fi
 echo PARENT_ALIVE
 '''],env=env,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
-        self.assertIn('Run: bash install.sh',result.stderr)
+        self.assertIn('Run: bash install/install.sh',result.stderr)
         self.assertIn('PARENT_ALIVE',result.stdout)
 
 if __name__ == '__main__':

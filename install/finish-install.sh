@@ -8,15 +8,15 @@ finish_install() {
         else
             echo 'Launching p4vasp; the GUI will close automatically after about 2 seconds...'
             if [[ "${APP_ARGS+x}" ]] && ((${#APP_ARGS[@]})); then
-                P4VASP_INSTALL_PREVIEW=1 bash "$ROOT/p4v.sh" "${APP_ARGS[@]}" || return $?
+                P4VASP_INSTALL_PREVIEW=1 bash "$ROOT/bin/p4v.sh" "${APP_ARGS[@]}" || return $?
             else
-                P4VASP_INSTALL_PREVIEW=1 bash "$ROOT/p4v.sh" || return $?
+                P4VASP_INSTALL_PREVIEW=1 bash "$ROOT/bin/p4v.sh" || return $?
             fi
             gui_result='PASSED (GUI displayed and closed successfully).'
         fi
     fi
     local launch_command alias_definition
-    printf -v launch_command 'bash %q' "$ROOT/p4v.sh"
+    printf -v launch_command 'bash %q' "$ROOT/bin/p4v.sh"
     # Quote the alias value as literal shell text, including unusual path names.
     printf -v alias_definition 'alias p4v=%q' "$launch_command"
     local rc_file config_output shell_result='SKIPPED (--deps-only).' configured=0
@@ -58,11 +58,11 @@ finish_install() {
     elif [[ "${CONFIGURE_SHELL:-1}" -eq 1 ]]; then
         echo 'NEXT STEP: Resolve the command-setup error above and rerun the installer.'
     else
-        echo 'NEXT STEP: Run bash install.sh to build and configure p4vasp.'
+        echo 'NEXT STEP: Run bash install/install.sh to build and configure p4vasp.'
     fi
     echo
     echo '------------------------------------------------------------'
-    echo 'Common commands and image export: usage_commands.md'
+    echo 'Common commands and image export: doc/usage_commands.md'
     echo '------------------------------------------------------------'
     echo '============================================================'
 }

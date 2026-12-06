@@ -9,9 +9,11 @@ if not exist "%P4VASP_PYTHON%" (
     exit /b 1
 )
 set "PATH=%P4VASP_MSYS2%\ucrt64\bin;%PATH%"
-set "P4VASP_HOME=%~dp0"
-set "PYTHONPATH=%~dp0lib;%PYTHONPATH%"
-"%P4VASP_PYTHON%" "%~dp0p4v.py" %*
+rem This launcher lives in bin\; the checkout is its parent folder.
+for %%I in ("%~dp0..") do set "P4VASP_ROOT=%%~fI\"
+set "P4VASP_HOME=%P4VASP_ROOT%"
+set "PYTHONPATH=%P4VASP_ROOT%lib;%PYTHONPATH%"
+"%P4VASP_PYTHON%" "%P4VASP_ROOT%p4v.py" %*
 set "P4VASP_EXIT=%ERRORLEVEL%"
 if not "%P4VASP_EXIT%"=="0" pause
 exit /b %P4VASP_EXIT%

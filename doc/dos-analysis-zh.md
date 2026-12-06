@@ -42,7 +42,7 @@ bash /path/to/analysis.sh
 bash /path/to/analysis.sh /path/to/another-result.csv
 ```
 
-Python默认写`analysis_results.csv`，Bash默认写`analysis_cli.csv`，都拒绝覆盖已有文件。Python脚本开头有依赖安装命令，版本变化会提示。Bash非交互执行不自动加载`.bashrc`别名，因此脚本在找不到`p4v`命令时，使用导出机器的`p4v.sh`路径定义兼容函数；换机后可修改该路径或把正确的p4v安装到PATH。
+Python默认写`analysis_results.csv`，Bash默认写`analysis_cli.csv`，都拒绝覆盖已有文件。Python脚本开头有依赖安装命令，版本变化会提示。Bash非交互执行不自动加载`.bashrc`别名，因此脚本在找不到`p4v`命令时，使用导出机器的`bin/p4v.sh`路径定义兼容函数；换机后可修改该路径或把正确的p4v安装到PATH。
 
 ## 命令行分析（不打开GUI）
 

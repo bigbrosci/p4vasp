@@ -172,7 +172,7 @@ class StructureWindow:
         if self.structure is None or not len(self.structure): return False
         nav, drawer = self.navigator, self.structure_drawer
         if not hasattr(_cp4vasp,"VisNavDrawer_centerOn"):
-            raise RuntimeError("Native extension is out of date; run bash install.sh --build-only and restart p4vasp")
+            raise RuntimeError("Native extension is out of date; run bash install/install.sh --build-only and restart p4vasp")
         rotation = [[nav.getRotMatElement(i,j) for j in range(3)] for i in range(3)]
         structure = p4vasp.cStructure.Structure(self.structure)
         structure.setCarthesian()

@@ -38,7 +38,7 @@ Dependency maintenance / 依赖维护
 --------------------------------
 
 The maintained dependency inventory, environment roles and read-only version snapshots live in
-[doc/dependencies/README.md](doc/dependencies/README.md).
+[doc/dependencies/README.md](../doc/dependencies/README.md).
 It separates GUI, optional scientific workers, native/system libraries and build tools.
 The existing platform scripts remain the installation/version authority; snapshots are not lockfiles.
 
@@ -53,10 +53,10 @@ From the checkout root, run the same command on Ubuntu, other Linux distribution
 and macOS (including WSL with a Linux distribution):
 
 ```bash
-bash install.sh
+bash install/install.sh
 ```
 
-统一入口 `install.sh` 会自动判断系统，无需手动选择 Ubuntu、其他 Linux 或 macOS 脚本。
+统一入口 `install/install.sh` 会自动判断系统，无需手动选择 Ubuntu、其他 Linux 或 macOS 脚本。
 
 | Detected system / 检测到的系统 | Installation flow / 安装流程 |
 | --- | --- |
@@ -78,30 +78,30 @@ not automatically install Homebrew itself.
 Useful options / 常用选项：
 
 ```bash
-bash install.sh --help
-bash install.sh --dry-run          # Show detection/command only; no changes
-bash install.sh --no-launch        # Install and rebuild without opening GUI
-bash install.sh --build-only       # Rebuild after git pull; no GUI launch
-bash install.sh --skip-deps        # Use existing system packages
-bash install.sh --deps-only        # Dependencies only: Ubuntu/Debian or macOS
-bash install.sh -- '/path with spaces/POSCAR'
+bash install/install.sh --help
+bash install/install.sh --dry-run          # Show detection/command only; no changes
+bash install/install.sh --no-launch        # Install and rebuild without opening GUI
+bash install/install.sh --build-only       # Rebuild after git pull; no GUI launch
+bash install/install.sh --skip-deps        # Use existing system packages
+bash install/install.sh --deps-only        # Dependencies only: Ubuntu/Debian or macOS
+bash install/install.sh -- '/path with spaces/POSCAR'
 ```
 
 Linux 和 macOS 统一使用：
 
 ```bash
-bash install.sh
+bash install/install.sh
 ```
 
 安装成功后，按末尾英文提示加载命令：macOS 常用的 zsh 执行 `source ~/.zshrc`，Bash 执行 `source ~/.bashrc`。
 
-安装器按用户登录 shell（`$SHELL`）选择配置文件，zsh 使用 `${ZDOTDIR:-$HOME}/.zshrc`，其他 shell 沿用 `.bashrc`；仅提供 Bash/zsh 别名配置。显式 `P4VASP_SHELL_RC` 优先，末尾打印实际写入文件的 source 命令。新开的对应 shell 终端会自动读取配置，无需重复手动加载。不要使用 `source install.sh`；安装脚本仍通过 `bash install.sh` 执行。
+安装器按用户登录 shell（`$SHELL`）选择配置文件，zsh 使用 `${ZDOTDIR:-$HOME}/.zshrc`，其他 shell 沿用 `.bashrc`；仅提供 Bash/zsh 别名配置。显式 `P4VASP_SHELL_RC` 优先，末尾打印实际写入文件的 source 命令。新开的对应 shell 终端会自动读取配置，无需重复手动加载。不要使用 `source install.sh`；安装脚本仍通过 `bash install/install.sh` 执行。
 
 配置使用独立标记区块，重复安装只更新该区块，保留其他内容；修改已有文件前在实际配置文件同目录备份，保留权限与符号链接。`--deps-only` 不配置别名；`--no-launch`／`--build-only` 成功后仍配置。失败会显示原因，不提示配置成功。
 
-启动、结构查看与 top／side 图片导出命令见 [常用命令](usage_commands.md)。安装末尾只保留安装结果、对应配置文件的 `source` 下一步及该文档入口。
+启动、结构查看与 top／side 图片导出命令见 [常用命令](../doc/usage_commands.md)。安装末尾只保留安装结果、对应配置文件的 `source` 下一步及该文档入口。
 
-无显示环境时跳过预览并明确提示GUI未验证；`--no-launch`、`--build-only`、`--deps-only` 不打开界面。启动失败不会显示GUI成功，初始化超过60秒会退出。两秒预览仅验证启动，不代表完整功能或科学计算验证。日常 `bash p4v.sh`／`p4v` 不会自动关闭。
+无显示环境时跳过预览并明确提示GUI未验证；`--no-launch`、`--build-only`、`--deps-only` 不打开界面。启动失败不会显示GUI成功，初始化超过60秒会退出。两秒预览仅验证启动，不代表完整功能或科学计算验证。日常 `bash bin/p4v.sh`／`p4v` 不会自动关闭。
 
 `--skip-apt` and `--skip-brew` are aliases for `--skip-deps` at the unified entry.
 macOS still prepares its Python environment and OpenGL bindings with
@@ -115,11 +115,11 @@ selection; `git pull` alone does not update a locally compiled `_cp4vasp` librar
 Avoid `--skip-build` when upgrading native features.
 
 Linux installation can finish without a graphical display; launch later with
-`bash p4v.sh`. WSL GUI use needs a working WSLg/X11 display connection.
+`bash bin/p4v.sh`. WSL GUI use needs a working WSLg/X11 display connection.
 
 The obsolete platform-specific entry wrappers have been removed. Use
-`install.sh` for installation and `p4v.sh` for daily startup.
-For dependency-only installation, use `bash install.sh --deps-only`.
+`install/install.sh` for installation and `bin/p4v.sh` for daily startup.
+For dependency-only installation, use `bash install/install.sh --deps-only`.
 The scripts under `install/` remain internal installation/build backends. Advanced testing can
 set `P4VASP_OS_RELEASE` to an alternate os-release file; normal installation
 reads `/etc/os-release` and identifies the kernel with `uname -s`.
@@ -143,14 +143,14 @@ pacman -S --needed git make \
 bash install/build-windows-py3.sh
 ```
 
-构建会检查 GTK/Cairo 和 `_cp4vasp` 导入。通过后可尝试双击 `p4v-windows.cmd`；
+构建会检查 GTK/Cairo 和 `_cp4vasp` 导入。通过后可尝试双击 `bin\p4v-windows.cmd`；
 它依赖本机 MSYS2（默认 `C:\msys64`，可用 `P4VASP_MSYS2` 指定其他位置），不是便携安装包。
 失败时保留终端错误。启动器的 `--help` 调用已验证，双击 GUI 交互尚待验收。
 
 2026-10-29 本机 Windows 编译和链接成功，但导入被 Application Control 策略拦截。
 CodeIntegrity 日志事件 3077/3033 指向新编译的 `.pyd`。需由有权限的管理员确认签名或批准要求，
 再继续导入和 GUI 测试；不要把这个结果当作 DLL 缺失或 p4vasp 已在 Windows 运行成功。
-本次没有修改安全策略。详细结果见 [更新记录](update_history/update_2026_10_29.md)。
+本次没有修改安全策略。详细结果见 [更新记录](../agent/update_history/update_2026_10_29.md)。
 
 同日后续：用户报告关闭拦截功能后，原有扩展导入成功，57 个基础测试、31 个 GTK 面板启动检查通过。
 主界面加载合成 POSCAR、原生分子绘制、POSCAR 保存重读和当前视角 PNG 导出通过，截图已检查。
@@ -191,7 +191,7 @@ GLUT k 点查看器和外部数据库未验证。Windows 图片重放生成 `.ps
 
 ### Update from Git / 从 Git 一键更新 Windows 版
 
-完整日常步骤见 [Linux → Windows 更新操作流程](doc/windows-update-workflow-zh.md)，
+完整日常步骤见 [Linux → Windows 更新操作流程](../doc/windows-update-workflow-zh.md)，
 包含如何进入目录、确认成功、人工验收、替换和保留旧版。
 
 先将 Linux 上需要同步的修改提交并推送到 `origin/p4vasp-py3`。Windows 更新只能取得已发布的提交，
@@ -228,8 +228,8 @@ Python/C++/资源变化统一重编译打包；本机依赖更新不包含在该
 
 ## Changing computers / 换机接续
 
-从新设备的实际 checkout 根目录开始，先读 [AGENTS.md](AGENTS.md) 和
-[memory.md](memory.md) 的接手检查点，再按任务查看历史证据。不要直接照搬旧电脑的绝对路径。
+从新设备的实际 checkout 根目录开始，先读 [AGENTS.md](../AGENTS.md) 和
+[memory.md](../agent/memory.md) 的接手检查点，再按任务查看历史证据。不要直接照搬旧电脑的绝对路径。
 
 1. 核对 `pwd`、`git status --short`、`git branch --show-current` 和 `git remote get-url origin`。
    本项目发布目标为 `p4vasp-py3` / `https://github.com/bigbrosci/p4vasp.git`。
@@ -237,20 +237,20 @@ Python/C++/资源变化统一重编译打包；本机依赖更新不包含在该
 2. 获取完整源码与资源；不能只复制一个 applet 或 Python 脚本。保留 `lib/`、`src/`、
    `data/`、`install/` 和项目入口文件。不要复用另一台机器的 `.venv-macos` 或已编译原生扩展；
    依照本页安装流程重建。云盘可见文件名不等于内容已离线可读。
-3. 新设备首次安装用 `bash install.sh --no-launch`；依赖已经准备好、仅更新源码时可用
-   `bash install.sh --build-only`。以下为待执行建议，不代表新设备已安装或编译成功。
-4. 安装完成后用 `bash p4v.sh` 检查启动，并按任务运行
-   [GTK3 与原生选择检查](doc/GTK3-migration.md#verification)。无显示环境时可先按
-   [导出指南](doc/render-cli.md) 检查无窗口 PNG；导出成功不能代替 GUI 检查。
+3. 新设备首次安装用 `bash install/install.sh --no-launch`；依赖已经准备好、仅更新源码时可用
+   `bash install/install.sh --build-only`。以下为待执行建议，不代表新设备已安装或编译成功。
+4. 安装完成后用 `bash bin/p4v.sh` 检查启动，并按任务运行
+   [GTK3 与原生选择检查](../doc/GTK3-migration.md#verification)。无显示环境时可先按
+   [导出指南](../doc/render-cli.md) 检查无窗口 PNG；导出成功不能代替 GUI 检查。
 5. 在 memory 接手检查点记录日期、平台/设备（未知写未标识）、实际检查范围、失败或未验证项。
    Linux 通过不能代替 macOS、HiDPI 或另一台电脑的验证。
 
 迁移用户计算数据时应独立保存所需 POSCAR/CONTCAR、INCAR、KPOINTS、POTCAR 等实际输入，
 不随代码提交这些文件或凭据。图片重放需要配套的 `.POSCAR`、`.view.json` 和
 `command_for_*.sh`，其中结构快照不保存选择性动力学标记或完整计算设置，不能替代计算输入。
-详见 [重放说明](doc/render-cli.md)。
+详见 [重放说明](../doc/render-cli.md)。
 保存的命令脚本含生成设备的绝对路径，换机后应核对并改用本机入口，例如在新 checkout 根目录运行
-`bash p4v.sh /实际位置/model.png.POSCAR -o /实际位置/replayed.png --preset /实际位置/model.png.view.json`。
+`bash bin/p4v.sh /实际位置/model.png.POSCAR -o /实际位置/replayed.png --preset /实际位置/model.png.view.json`。
 以上路径为待替换示例，不能直接当作本机已有文件。
 
 Rebuild the environment and native extension on the destination machine. Keep complete source/resource
@@ -260,11 +260,11 @@ calculation inputs. Record destination-machine checks separately from historical
 Starting with the magic `p4v` command
 --------------------------
 
-Run `bash install.sh`, then use the source command printed at the end.
+Run `bash install/install.sh`, then use the source command printed at the end.
 The installer selects the rc file from `$SHELL`: zsh uses `${ZDOTDIR:-$HOME}/.zshrc`
 (normally `source ~/.zshrc` on macOS); Bash uses `~/.bashrc`.
 `P4VASP_SHELL_RC` overrides the destination. New matching shell terminals load
-the alias automatically. See [usage commands](usage_commands.md).
+the alias automatically. See [usage commands](../doc/usage_commands.md).
 
 GTK3 GUI runtime
 --------------------------
@@ -276,17 +276,17 @@ may need the Cairo bridge package:
 sudo apt-get install python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
 ```
 
-See [GTK3 migration and verification](doc/GTK3-migration.md) for details and GUI tests.
+See [GTK3 migration and verification](../doc/GTK3-migration.md) for details and GUI tests.
 
 ## 无窗口导出 PNG / Headless PNG export
 
 ```bash
-bash p4v.sh POSCAR -o top.png
-bash p4v.sh POSCAR -o rotated.png --rotate=30x,-20y,10z --size 1200x900
+bash bin/p4v.sh POSCAR -o top.png
+bash bin/p4v.sh POSCAR -o rotated.png --rotate=30x,-20y,10z --size 1200x900
 ```
 
-配置 `p4v` 别名后也可使用 `p4v POSCAR -o top.png`。无需启动 GUI 或显示服务器；依赖安装流程已包含的 NumPy 和 pycairo。更多视角、透明背景和覆盖选项见 [图片导出指南](doc/render-cli.md)。
-With the alias configured, use `p4v POSCAR -o top.png`. No GUI or display server is needed. See the [rendering guide](doc/render-cli.md) for options and rendering limitations.
+配置 `p4v` 别名后也可使用 `p4v POSCAR -o top.png`。无需启动 GUI 或显示服务器；依赖安装流程已包含的 NumPy 和 pycairo。更多视角、透明背景和覆盖选项见 [图片导出指南](../doc/render-cli.md)。
+With the alias configured, use `p4v POSCAR -o top.png`. No GUI or display server is needed. See the [rendering guide](../doc/render-cli.md) for options and rendering limitations.
 
 ## 可选：SMILES 气相结构生成
 
@@ -296,13 +296,13 @@ XYZ 本地分子库及其他原有功能不依赖 RDKit。需要在 gas phase �
 bash install/install-science.sh
 ```
 
-依赖安装在独立 `.venv-science`，不替换 GTK 应用的 Python；运行时按需启动隔离计算进程。也可设置 `P4VASP_SMILES_PYTHON` 指向已有 RDKit 的 Python。当前仅本机 Linux 验证，完整操作及平台限制见 [SMILES 气相建模](doc/smiles-gas-phase-zh.md)。
+依赖安装在独立 `.venv-science`，不替换 GTK 应用的 Python；运行时按需启动隔离计算进程。也可设置 `P4VASP_SMILES_PYTHON` 指向已有 RDKit 的 Python。当前仅本机 Linux 验证，完整操作及平台限制见 [SMILES 气相建模](../doc/smiles-gas-phase-zh.md)。
 
 ## Optional ASE bulk builder / 可选ASE体相建模
 
-For Models → bulk, run `bash install/install-science.sh` from the checkout. This installs ASE, RDKit and pymatgen into `.venv-science` without changing the GTK interpreter. The GUI starts one bounded worker only when building; `P4VASP_ASE_PYTHON` can select an existing compatible interpreter. Windows packages use a separately frozen scientific worker; see the dated release evidence below. See [bulk usage](doc/ase-bulk-zh.md).
+For Models → bulk, run `bash install/install-science.sh` from the checkout. This installs ASE, RDKit and pymatgen into `.venv-science` without changing the GTK interpreter. The GUI starts one bounded worker only when building; `P4VASP_ASE_PYTHON` can select an existing compatible interpreter. Windows packages use a separately frozen scientific worker; see the dated release evidence below. See [bulk usage](../doc/ase-bulk-zh.md).
 
-Models → bulk使用前，在项目目录运行 `bash install/install-science.sh`，安装独立ASE环境，不替换GTK解释器。当前维护设备已安装；其他设备需自行安装并核验。详见[体相建模说明](doc/ase-bulk-zh.md)，Windows新版包含独立科学worker，具体版本与验证范围见[交付记录](doc/windows-update-workflow-zh.md)。
+Models → bulk使用前，在项目目录运行 `bash install/install-science.sh`，安装独立ASE环境，不替换GTK解释器。当前维护设备已安装；其他设备需自行安装并核验。详见[体相建模说明](../doc/ase-bulk-zh.md)，Windows新版包含独立科学worker，具体版本与验证范围见[交付记录](../doc/windows-update-workflow-zh.md)。
 
 ## Windows bundled scientific libraries / Windows随包科学依赖
 
@@ -317,9 +317,9 @@ Current native build / 当前原生构建入口
 From the repository root:
 
 ```bash
-bash install.sh
+bash install/install.sh
 # Rebuild only, without system package installation or GUI launch:
-bash install.sh --build-only
+bash install/install.sh --build-only
 ```
 
 Platform wrappers use `install/build-unix-py3.sh`, which compiles src/ and
@@ -339,7 +339,7 @@ C++/ODP源码、生成包装文件位置和当前构建脚本保留原位。其�
 现有Windows发行包需在后续重新构建才会反映本次资源清理。
 
 
-Surface与Bulk复用已有ASE环境和安装命令，不新增pymatgen依赖。表面切面、真空及底层固定操作见[ASE表面建模](doc/ase-surface-zh.md)。本次未更新Windows便携包。
+Surface与Bulk复用已有ASE环境和安装命令，不新增pymatgen依赖。表面切面、真空及底层固定操作见[ASE表面建模](../doc/ase-surface-zh.md)。本次未更新Windows便携包。
 
 ## Optional pymatgen DOS analysis environment
 
@@ -355,7 +355,7 @@ imports. Python 3.11 or newer with venv/pip is required; select another Python
 with `PYTHON=/path/to/python3 bash install/install-science.sh`. Internet access
 is needed. This Bash installer targets Linux/WSL and macOS; it does not modify
 or rebuild Windows EXE packages. For the integrated analysis controls and scientific definitions, see
-[the DOS analysis guide](doc/dos-analysis-zh.md).
+[the DOS analysis guide](../doc/dos-analysis-zh.md).
 After an actual installation, record its dependency baseline using:
 
 ```bash
@@ -366,4 +366,4 @@ Choose a new output filename if it already exists. The snapshot is metadata,
 not a functional DOS-analysis test. Official package information:
 https://pypi.org/project/pymatgen/
 
-2026-11-23 Windows新版含Surface及pymatgen s/p/d/f DOS分析，当前设备的冻结成品检查通过；安装目录、ZIP及验证范围见[Windows更新流程](doc/windows-update-workflow-zh.md)。
+2026-11-23 Windows新版含Surface及pymatgen s/p/d/f DOS分析，当前设备的冻结成品检查通过；安装目录、ZIP及验证范围见[Windows更新流程](../doc/windows-update-workflow-zh.md)。

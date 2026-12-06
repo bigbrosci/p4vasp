@@ -1,6 +1,12 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-12-04. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-12-05. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## 接手检查点：目录整理（2026-12-05）
+
+- 按用户要求整理顶层：`install.sh`、`install.md`、`diagnostic.py` 移入 `install/`；`p4v.sh`、`p4v-windows.cmd` 移入新建 `bin/`（今后命令行脚本放此处）；`usage_commands.md` 移入 `doc/`；`memory.md`、`update_history/` 移入新建 `agent/`；删除误提交的 WSL 日志 `error` 和无引用的 `vinfo.py`。`p4v.py`、`AGENTS.md`、`.agents/skills/` 留在根目录（后两者工具只从根目录加载）。不留旧路径转发脚本；`utils/` 暂不动。
+- 已改：移动后脚本的 ROOT 计算（上一级）、Windows 启动器、安装器提示与别名目标、`model_worker`／`render_recipe` 生成的重放命令、相关测试与当前文档链接。历史记录正文不改，仅修复因目录移动失效的相对链接。
+- 本机 `~/.zshrc` 的 p4v 别名块已改指向 `bin/p4v.sh`。**其他设备拉取后需重新指向**：运行 `bash install/install.sh --build-only`（会重写别名块），或手动改别名。Windows 启动器路径逻辑未在 Windows 上实测。详见 [12 月 5 日更新](update_history/update_2026_12_05.md)。
 
 ## 本地示例目录（2026-12-04）
 
@@ -203,7 +209,7 @@ Last updated: 2026-12-04. This is a repository navigation and handoff document. 
 ## 收工接手检查点（2026-11-26）
 
 - 今日已完成：内嵌结构选择/编辑/File保存、普通Show共用Cairo、Gas Build 3D默认Charge=0/Multiplicity=1，以及最新Windows成品；详细证据见下方条目及[当日双语记录](update_history/update_2026_11_26.md)。
-- Windows有效包为p4vasp-20261126-021129-b448be94-oavti_ej，冻结源码b448be94；最终交付说明/环境快照已推送至21b4189，JSON权限已规范为非可执行。EXE/ZIP/SHA及runtime/gui/models通过记录见[Windows交付指南](doc/windows-update-workflow-zh.md)；333c69a首轮失败产物不交付。
+- Windows有效包为p4vasp-20261126-021129-b448be94-oavti_ej，冻结源码b448be94；最终交付说明/环境快照已推送至21b4189，JSON权限已规范为非可执行。EXE/ZIP/SHA及runtime/gui/models通过记录见[Windows交付指南](../doc/windows-update-workflow-zh.md)；333c69a首轮失败产物不交付。
 - 本次收尾仅核对Git状态/既有记录和文档差异，没有重跑或新增应用验收。Windows干净机器及macOS仍未验收，等值面/透视仍用专用native后端，不能据普通Show迁移删除依赖。
 - 用户明确收工，当前任务全部结束，无后台构建/待自动执行任务。下次仅“开工”时按AGENTS做有限只读接手检查，等待用户指定下一项；不要自动重建Windows、重跑已通过检查或继续扩大渲染迁移范围。
 
@@ -1109,7 +1115,7 @@ Last updated: 2026-12-04. This is a repository navigation and handoff document. 
 
 ## Windows 原生构建检查点（2026-10-29）
 
-- 日常使用入口已整理为 [Linux → Windows 更新操作流程](doc/windows-update-workflow-zh.md)，同一仓库的 Linux checkout 可直接查阅；install.md 已添加导航。覆盖 Linux 发布、UCRT64 命令、成功/失败判断、输出位置、人工验收及旧版回退。本次仅补文档，未重新构建或改变既有 ZIP；先前构建结果仍为历史证据。
+- 日常使用入口已整理为 [Linux → Windows 更新操作流程](../doc/windows-update-workflow-zh.md)，同一仓库的 Linux checkout 可直接查阅；install.md 已添加导航。覆盖 Linux 发布、UCRT64 命令、成功/失败判断、输出位置、人工验收及旧版回退。本次仅补文档，未重新构建或改变既有 ZIP；先前构建结果仍为历史证据。
 - Git 更新配置：已独立克隆 `origin/p4vasp-py3` 到 Windows `/home/lqlhz/p4vasp-checkout`，旧 `/home/lqlhz/p4vasp-windows` 和 Downloads 便携版保留。新增 `install/update-windows.sh` / `install/windows/update_build.py`，干净仓库 fast-forward 后从提交创建隔离构建副本，检查通过才生成版本目录/ZIP/SHA256；不覆盖旧版。7 个保护/验证器测试通过。修正 GUI 入口和 Windows 子进程退出码传递后，首次完整成功构建提交 `877fb28`，runtime/GUI、ZIP CRC/SHA256 及构建后干净 Git 状态均核验通过。成功目录为 `dist/windows-releases/p4vasp-20261029-003727-877fb283-9k24i9wj`（相对新 Windows checkout）。此前失败目录保留失败标记，未覆盖旧版。用法见 install.md 的 Update from Git。
 - 最新任务已推进至便携目录：用户实际双击开发启动器成功（用户反馈，非助手复测）。新增 `install/package-windows.sh`、`install/windows/p4vasp.spec`/runtime hook/README；PyInstaller 6.22.3 生成 GUI/console 两个 EXE，共享 `_internal`。本机交付目录 `C:\Users\lqlhz\Downloads\p4vasp-portable-20261029`；整目录 ZIP 同级保存。仍未签名/制作安装器，须在干净 Windows 设备验收。
 - 本次助手独立核验：移出 MSYS2 目录并清空开发环境变量后，冻结 EXE 导入所有注册 applet 模块、加载 40 个资源（本机无 property errors）、原生绘制/截图、PNG、POSCAR 标记、直接 CLI preset 重放通过；GUI 截图已检查，运行中 DLL 清单无 `C:\msys64` 来源。报告/截图和模块清单位于交付目录同级 `-checks/`，未发布用户数据。未在冻结版重跑 31 个 applet 的逐项启动或完整 GTK 回归。
@@ -1120,12 +1126,12 @@ Last updated: 2026-12-04. This is a repository navigation and handoff document. 
 - 助手实测：通过 WSL 调用 Windows 工具链；Python 3.14.9、GCC 16.2.0、SWIG 4.5.1、FLTK 1.4.5。独立源码快照在本机 `C:\msys64\home\lqlhz\p4vasp-windows`，非 Git checkout，不含后续提交的自动更新；Linux 构建产物未替换。
 - 新入口 `install/build-windows-py3.sh` 复用共享构建脚本，Windows 使用 glu32/opengl32 并重新生成 SWIG wrapper；开发启动器 `p4v-windows.cmd` 尚未运行验证，不是独立 EXE。
 - 实际编译/链接成功，得到 `_cp4vasp.cp314-mingw_x86_64_ucrt_gnu.pyd`。导入被 Windows Application Control 拦截；CodeIntegrity 3077/3033 事件明确指向该文件的签名级别/策略要求。日志在独立目录 `windows-build.log`；没有绕过或修改系统策略。
-- 最初受阻时的下一步为管理员确认签名/批准方式；随后验证进展见本节顶部。对外分发时仍需验证签名和安全策略兼容性，不能把本机设置变化当作已解决发布问题。详见 [Windows 构建](install.md#windows-native-build--windows-原生构建试验) 和 [October 29](update_history/update_2026_10_29.md)。
+- 最初受阻时的下一步为管理员确认签名/批准方式；随后验证进展见本节顶部。对外分发时仍需验证签名和安全策略兼容性，不能把本机设置变化当作已解决发布问题。详见 [Windows 构建](../install/install.md#windows-native-build--windows-原生构建试验) 和 [October 29](update_history/update_2026_10_29.md)。
 
 ## 接手检查点（2026-10-28）
 
 - 当前任务：借鉴 PFAS 的交接文档实践；本次只改项目规则、记忆、安装指南和更新记录，不改应用实现。
-- 已完成：补充简短检查点、完整依赖迁移和展示/科学输入边界；换机操作见 [install.md](install.md#changing-computers--换机接续)，详细证据见 [October 28](update_history/update_2026_10_28.md)。现有最近实现及其历史测试仍见下文 October 24 记录。
+- 已完成：补充简短检查点、完整依赖迁移和展示/科学输入边界；换机操作见 [install.md](../install/install.md#changing-computers--换机接续)，详细证据见 [October 28](update_history/update_2026_10_28.md)。现有最近实现及其历史测试仍见下文 October 24 记录。
 - 本次只读核对：当前分支 `p4vasp-py3`，origin 为约定 GitHub 地址，修改前工作树干净。读取了用户指定 PFAS 路径的交接/规则文档及状态、命令索引、记忆相关摘要；没有检查其模拟数据或执行其任务。
 - 未验证：本次没有运行 p4vasp GUI、重编译或复测科学功能；历史 GTK 属性错误、潜在 POSCAR 保存报告等仍未解决，见 Known unresolved issues。另一设备环境仍需独立核验。
 - 下一步：按用户具体目标继续；仅“开工”时做规则规定的只读接手。本文档任务的提交/推送结果以实际 Git 结果为准，不把计划写成已发布。
@@ -1230,7 +1236,7 @@ October 12 evidence: 57 bundled tests and 31 applet startup checks passed. The f
 Launch updated code after closing the existing application:
 
 ```bash
-bash p4v.sh
+bash bin/p4v.sh
 ```
 
 The launcher selects `.venv-macos/bin/python3` when available, otherwise `/usr/bin/python3` or `python3`; `PYTHON` overrides this. It sets `P4VASP_HOME` and the library path and forwards application arguments.
@@ -1244,10 +1250,10 @@ The launcher selects `.venv-macos/bin/python3` when available, otherwise `/usr/b
 
 ## Installation and startup — current state
 
-- Install/build from the checkout root using `bash install.sh`; daily startup is `bash p4v.sh`. `p4v.py` is the Python application/CLI entry, not an installer. If using a `p4v` alias, point it at the current checkout's `p4v.sh`.
-- `install.sh` detects `uname -s` and Linux os-release ID/ID_LIKE without sourcing shell code. Ubuntu/Debian uses `install/ubuntu-bootstrap.sh` with apt; other Linux uses its skip-apt path with preinstalled dependencies. Automatic dnf/pacman/zypper installation is not implemented.
+- Install/build from the checkout root using `bash install/install.sh`; daily startup is `bash bin/p4v.sh` (moved 2026-12-05). `p4v.py` is the Python application/CLI entry, not an installer. If using a `p4v` alias, point it at the current checkout's `p4v.sh`.
+- `install/install.sh` detects `uname -s` and Linux os-release ID/ID_LIKE without sourcing shell code. Ubuntu/Debian uses `install/ubuntu-bootstrap.sh` with apt; other Linux uses its skip-apt path with preinstalled dependencies. Automatic dnf/pacman/zypper installation is not implemented.
 - macOS uses `install/macos-bootstrap.sh`, Homebrew packages including GTK3/PyGObject/py3cairo, and `.venv-macos` with system site packages. Homebrew and Xcode Command Line Tools must already exist. The Ubuntu apt command in installation documentation is not a macOS command.
-- Default installation rebuilds the native extension, which is required for C++ mouse-selection changes to work on another computer. `--dry-run` previews without changes; `--deps-only` prepares dependencies; `--skip-deps` skips package installation. See [install.md](install.md) for full options.
+- Default installation rebuilds the native extension, which is required for C++ mouse-selection changes to work on another computer. `--dry-run` previews without changes; `--deps-only` prepares dependencies; `--skip-deps` skips package installation. See [install.md](../install/install.md) for full options.
 - Obsolete wrappers removed with user approval: `ubuntu-start.sh`, `macos-start.sh`, `install/install-ubuntu-dependencies.sh`. `run-p4vasp.sh` was renamed to `p4v.sh`; `ubuntu_install.sh` was renamed to `install.sh`. Keep the backend/build scripts under `install/`.
 - Installer verification: nine mocked routing/argument tests, shell syntax and local Linux dry run passed on October 24. Actual package installation, macOS execution and cross-distribution builds were not performed for the entry-point changes.
 
@@ -1268,7 +1274,7 @@ The launcher selects `.venv-macos/bin/python3` when available, otherwise `/usr/b
 - Bonds use a covalent-radius distance heuristic (default multiplier 1.15), with adjustable radius (default 0.10 Å). Pair search is quadratic. CLI connects input atoms only; automatic periodic-image bonds/replicas are not implemented.
 - CLI views: top looks from +z; side rotates −90° about Cartesian x (look from +y, x right, z up), currently matching front. The superseded +90° side change was upside down because screen y is inverted. Preserve the projected-z sign regression.
 - Ordered `--rotate` angles use the right-hand rule and affect only the image. This differs from the historical GUI Rotate applet's sign convention. GUI camera export bypasses CLI view presets.
-- `--quality 1|2|3|4` controls supersampling, capped at 64 million working pixels. Size limits and all options are in [doc/render-cli.md](doc/render-cli.md).
+- `--quality 1|2|3|4` controls supersampling, capped at 64 million working pixels. Size limits and all options are in [doc/render-cli.md](../doc/render-cli.md).
 
 ### GUI panel and camera bridge
 
@@ -1308,7 +1314,7 @@ These are recorded implementation checks, not guarantees for another device. The
 | Full GTK suite | 14 known Glade property failures | `PYTHONPATH="$PWD/lib:$PWD/src" P4VASP_HOME="$PWD" /usr/bin/python3 test/testGtk3.py` |
 
 - GUI checks need a display and compiled native extension. `testExportImage.py` checks the toolbar entry, native matrix/zoom, hidden/replicated atoms, preview, fresh camera after rotation, perspective, PNG alpha and error recovery. The standalone integration test exits without testing native FLTK worker teardown.
-- macOS installation/rendering, HiDPI behavior and full manual workflows on another computer remain unverified. See the unresolved issues above and [doc/GTK3-migration.md](doc/GTK3-migration.md).
+- macOS installation/rendering, HiDPI behavior and full manual workflows on another computer remain unverified. See the unresolved issues above and [doc/GTK3-migration.md](../doc/GTK3-migration.md).
 
 ### Studio export evidence (2026-10-24)
 

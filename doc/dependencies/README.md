@@ -9,7 +9,7 @@
 | [catalog.json](catalog.json) | 唯一的分层依赖目录：用途、运行环境、必需/功能/间接/构建/历史类别、平台包名及源码依据 | 不重复抄写安装脚本中的精确版本，不是安装器输入 |
 | [snapshots/](snapshots/) | 某个日期、设备平台、Python环境实际可发现的版本、原始Requires-Dist及ABI记录 | 不是安装锁文件、最小依赖集合、完整系统库清单或功能通过证明 |
 | [dependency_snapshot.py](../../tools/dependency_snapshot.py) | 只读生成快照，校验清单结构/源码引用；只使用Python标准库 | 不import科学/GUI依赖、不运行安装命令、不自动清理环境 |
-| [安装指南](../../install.md) | 用户如何安装和启动 | 不再另维护一套精确版本表 |
+| [安装指南](../../install/install.md) | 用户如何安装和启动 | 不再另维护一套精确版本表 |
 | [全层盘点报告](../dependency-inventory-2026-11-14-zh.md) | 当时的人工调查证据与待办 | 历史结论不会自动成为新设备的实测结果 |
 
 平台脚本仍是执行层依据：Ubuntu/Debian看`install/ubuntu-bootstrap.sh`，macOS看`install/macos-bootstrap.sh`；统一科学环境看`install/install-science.sh`和`install/science-requirements.txt`，旧install-ase/rdkit/pymatgen脚本转发到同一入口。Windows使用`prepare_model_env.py`及spec，将ASE/RDKit/pymatgen放入独立官方CPython科学worker，不与UCRT64 GTK运行时混装。精确版本只在执行源维护。
@@ -116,7 +116,7 @@ checkpoint/2026-11-14-before-legacy-interface-fixes
 第六批将旧SQL导入延迟到显式使用旧面板/结果时；现役Resources和完整注册在阻断SQL导入的进程中通过。保留类路径、Glade和注册供旧会话兼容，未迁移pysqlite2/MySQL驱动，也不代表Windows冻结依赖已移除。依赖环境未变，不重复采集快照；兼容检查范围见[GTK3架构说明](../GTK3-migration.md)。
 
 
-用户随后批准第八批删除三个旧Makefile及专用src/Configuration.mk，上一批临时历史开关已撤销。当前统一安装/重编译入口见[安装说明](../../install.md)。原生源码与库版本未变；已通过当前构建脚本完整重编译Linux扩展及8 GTK/57基础检查，未验收Mac/Windows，不重复采集环境快照。
+用户随后批准第八批删除三个旧Makefile及专用src/Configuration.mk，上一批临时历史开关已撤销。当前统一安装/重编译入口见[安装说明](../../install/install.md)。原生源码与库版本未变；已通过当前构建脚本完整重编译Linux扩展及8 GTK/57基础检查，未验收Mac/Windows，不重复采集环境快照。
 
 
 ## 11月21日Windows发布基线

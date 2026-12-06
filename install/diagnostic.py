@@ -135,7 +135,7 @@ try:
   import _cp4vasp
 except:
   print("""Can not import _cp4vasp. Have you compiled and installed it ?
-From the repository root, run: bash install.sh --build-only
+From the repository root, run: bash install/install.sh --build-only
 """)
   s="/usr/include/python/Python.h"
   if not os.path.exists(s):
@@ -145,7 +145,7 @@ It is expected to be in %s.
 Most likely you do not have the python development headders installed.
 They are usually located in a package called python-devel (or something like that).
 For the current Python 3 build requirements and interpreter selection,
-see install.md and install/build-unix-py3.sh.
+see install/install.md and install/build-unix-py3.sh.
 """)
   if "usage" not in lower(strcmd("fltk-config")):
     print("""

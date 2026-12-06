@@ -13,7 +13,7 @@ def bash_launcher():
         command=shlex.quote(launcher.as_posix())
     else:
         import p4vasp
-        launcher=Path(p4vasp.p4vasp_home).resolve()/'p4v.sh'
+        launcher=Path(p4vasp.p4vasp_home).resolve()/'bin'/'p4v.sh'
         command='bash '+shlex.quote(str(launcher))
     if not launcher.is_file():raise ValueError('Replay launcher is missing: '+str(launcher))
     return '  p4v() { '+command+' "$@"; }\n'

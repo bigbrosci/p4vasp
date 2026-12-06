@@ -1,6 +1,0 @@
-(base) qli@lqlhz:/mnt/c/Users/qli/Desktop$ p4v POSCAR
-/home/qli/opt/p4vasp/p4v.py:323: DeprecationWarning: Gtk.ToolButton.get_stock_id is deprecated
-  stock=button.get_stock_id();name=icon_names.get(stock,stock)
-/home/qli/opt/p4vasp/p4v.py:326: DeprecationWarning: Gtk.Widget.render_icon_pixbuf is deprecated
-  if pixels is None and stock:pixels=button.render_icon_pixbuf(stock,gtk.IconSize.DND)
-/home/qli/opt/p4vasp/p4v.sh: line 33: 13279 Segmentation fault      (core dumped) "$PYTHON" "$ROOT/p4v.py" "$@"

@@ -225,7 +225,7 @@ macOS默认zsh应写入 `~/.zshrc` 并执行 `source ~/.zshrc`。安装器不自
 
 Ubuntu／WSL图形环境需GTK3、PyGObject、Cairo、OpenGL及适当字体；构建依赖由安装脚本处理。现代WSL2通常使用WSLg，无需另外安装整个桌面。此前讨论的系统中文字体等手动补充命令，不代表已全部加入安装脚本或在每台设备安装。
 
-完整说明见[安装指南](../install.md)。
+完整说明见[安装指南](../install/install.md)。
 
 ## 七、Windows版本与更新流程
 
@@ -268,11 +268,11 @@ Ubuntu／WSL图形环境需GTK3、PyGObject、Cairo、OpenGL及适当字体；�
 ## 十一、详细记录与后续查阅
 
 - [完整操作指南](interface-guide-zh.md)
-- [10月13日更新记录](../update_history/update_2026_10_13.md)
-- [10月24日更新记录](../update_history/update_2026_10_24.md)
-- [10月28日更新记录](../update_history/update_2026_10_28.md)
-- [10月29日更新记录](../update_history/update_2026_10_29.md)
-- [10月31日更新记录](../update_history/update_2026_10_31.md)
-- [11月1日更新记录](../update_history/update_2026_11_01.md)
+- [10月13日更新记录](../agent/update_history/update_2026_10_13.md)
+- [10月24日更新记录](../agent/update_history/update_2026_10_24.md)
+- [10月28日更新记录](../agent/update_history/update_2026_10_28.md)
+- [10月29日更新记录](../agent/update_history/update_2026_10_29.md)
+- [10月31日更新记录](../agent/update_history/update_2026_10_31.md)
+- [11月1日更新记录](../agent/update_history/update_2026_11_01.md)
 
 本文为功能汇总与使用说明；当前维护状态仍以项目memory和各项更新证据为准。

@@ -25,7 +25,7 @@ class RenderTests(unittest.TestCase):
         env = dict(os.environ, PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1')
         env.pop('DISPLAY', None)
         env.pop('WAYLAND_DISPLAY', None)
-        result = subprocess.run(['bash', str(ROOT/'p4v.sh'), str(self.source), '-o', str(self.output), *args],
+        result = subprocess.run(['bash', str(ROOT/'bin/p4v.sh'), str(self.source), '-o', str(self.output), *args],
                                 env=env, capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         self.assertEqual(self.source.read_text(), POSCAR)

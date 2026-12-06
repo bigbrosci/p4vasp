@@ -10,7 +10,7 @@
 
 ```bash
 cd ~/opt/p4vasp
-bash p4v.sh
+bash bin/p4v.sh
 ```
 
 在 WSL 中运行时，需要可用的图形显示连接。程序包含两个常用窗口：
@@ -26,7 +26,7 @@ macOS 原生 GTK Quartz 主窗口会在启动完成时主动置前。之后仍�
 不持续抢占前台。GTK 输入框（包括 Models → gas phase → SMILES）与 FLTK 三维窗口
 共用由 GTK 管理的 Cocoa 事件队列，避免 FLTK 轮询吞掉文字按键。
 本次修复同时涉及 Python 与 C++；其他 Mac 更新源码后需执行
-`bash install.sh --build-only`，再 `bash p4v.sh`。本次维护 Mac 已重新编译。
+`bash install/install.sh --build-only`，再 `bash bin/p4v.sh`。本次维护 Mac 已重新编译。
 
 ### WSL 结构窗口鼠标大小（2026-10-29 补充）
 
@@ -35,7 +35,7 @@ macOS 原生 GTK Quartz 主窗口会在启动完成时主动置前。之后仍�
 Linux 结构窗口在显示或鼠标进入时明确使用普通箭头，不修改系统光标配置或个人配置文件。
 
 本次包含原生代码调整，更新后需要重新编译并重启。当前维护设备已重编译；其他 Linux 副本可用
-`bash install.sh --build-only` 后再 `bash p4v.sh`。WSLg 最终合成的物理光标大小仍需实际显示确认；
+`bash install/install.sh --build-only` 后再 `bash bin/p4v.sh`。WSLg 最终合成的物理光标大小仍需实际显示确认；
 不能仅凭 X11 报告的像素尺寸认定视觉问题已经解决。
 
 ### 用 ASE 打开其他结构格式（2026-11-07）
@@ -47,7 +47,7 @@ p4v test.xyz
 p4v crystal.cif
 ```
 
-也可以从仓库运行 `bash p4v.sh /path/to/test.xyz`。载入后点击 **Show** 显示结构，后续可按原来的 Build／保存方式操作；不会修改原始文件或自动写出 POSCAR。
+也可以从仓库运行 `bash bin/p4v.sh /path/to/test.xyz`。载入后点击 **Show** 显示结构，后续可按原来的 Build／保存方式操作；不会修改原始文件或自动写出 POSCAR。
 
 - 没有晶胞时，按笛卡尔坐标计算各方向跨度，盒长分别为 `跨度 + 20 Å`，平移后各方向最外侧原子距离两侧盒壁各 10 Å；单原子使用 20×20×20 Å 的盒子。
 - 已有完整晶胞（包括 extended XYZ 的 Lattice）则保留晶胞和坐标，不再加空白。仅有一维／二维晶胞时会明确报错，请提供完整三维晶胞或无晶胞结构。
@@ -470,7 +470,7 @@ INCAR 专用保存窗口的覆盖确认，不代表 POSCAR 的 Save system as �
 | 找不到新生成的 p4vasp.log | 自动文件日志已经禁用；先查看界面和启动终端信息 |
 | 更新后快捷键仍旧不对 | 确认原生扩展已编译，并完全重启当前 checkout 的程序 |
 
-相关资料：[更新记录](../update_history/)、[维护记忆](../memory.md)、[GTK3 架构与验证说明](GTK3-migration.md)、[INCAR 生成器说明](../data/incar/README.md)。旧文档与当前实现不一致时，以当前代码和较新的更新记录为准。
+相关资料：[更新记录](../agent/update_history/)、[维护记忆](../agent/memory.md)、[GTK3 架构与验证说明](GTK3-migration.md)、[INCAR 生成器说明](../data/incar/README.md)。旧文档与当前实现不一致时，以当前代码和较新的更新记录为准。
 
 ## 按当前模型视角导出透明图片
 
@@ -492,7 +492,7 @@ PNG 旁会保存 `.POSCAR` 几何快照、`.view.json` 配置和 `command_for_�
 
 Top/Side 等视图与缩放围绕模型中心进行。手动旋转后，普通结构刷新或轨迹换帧不会自动重置相机；需要重新居中适配时，点击 Control 的 **Home**。Home 同时恢复默认朝向。
 
-本次包含原生接口更新。此电脑已重编译；其他电脑更新代码后需运行 `bash install.sh --build-only` 并重启。
+本次包含原生接口更新。此电脑已重编译；其他电脑更新代码后需运行 `bash install/install.sh --build-only` 并重启。
 
 ## 数据库导航与内部资料编辑
 
@@ -591,7 +591,7 @@ Vibrations预览下方新增Cell及X/Y/Z加减控件：Cell显示晶胞线，三
 
 Show使用与频率预览相同的1像素晶胞细线，并增加线条透明覆盖抗锯齿；显卡支持时原生窗口启用多重采样，不支持则回退。柔和光照减少球体暗面和尖锐高光，原有选择、移动、旋转、删除和周期扩展保留。两个后端仍有光照差异。
 
-本机Linux已重新编译，关闭旧进程后重新运行p4v即可生效。其他源码checkout更新后需要执行 `bash install.sh --build-only`，不能只同步Python文件；旧Windows EXE需要另行重新打包。本轮只验证本机Mesa/llvmpipe，其他显卡效果待验收。
+本机Linux已重新编译，关闭旧进程后重新运行p4v即可生效。其他源码checkout更新后需要执行 `bash install/install.sh --build-only`，不能只同步Python文件；旧Windows EXE需要另行重新打包。本轮只验证本机Mesa/llvmpipe，其他显卡效果待验收。
 
 ## 左侧按钮尺寸（2026-11-09）
 
@@ -683,7 +683,7 @@ Surface新增 **Center／Bottom**：Center几何居中，Bottom将最低原子�
 
 DOS分析顶部显示实际pymatgen版本；摘要只保留原子、轨道、自旋和范围，细节见悬浮提示/CSV。Energy Range (eV)下用Emin/Emax手填相对EF范围；Use last DOS line继续保留。Export scripts可同时导出独立Python快照脚本和重新读源文件的Bash命令行脚本；参数变化仍自动取消计算。脚本用法见[分析说明](dos-analysis-zh.md#导出python和bash脚本)。
 
-Orbital分s/p、d、f三排按钮；各总壳层与自身分量互斥，分量及不同壳层可组合求和；Spin置于三排之后。新增无界面命令：`p4v DOSCAR 1-3 dxy,dyz both -6 0 result.csv`，完整参数说明见[常用命令](../usage_commands.md)。
+Orbital分s/p、d、f三排按钮；各总壳层与自身分量互斥，分量及不同壳层可组合求和；Spin置于三排之后。新增无界面命令：`p4v DOSCAR 1-3 dxy,dyz both -6 0 result.csv`，完整参数说明见[常用命令](usage_commands.md)。
 
 
 ## k点查看窗口

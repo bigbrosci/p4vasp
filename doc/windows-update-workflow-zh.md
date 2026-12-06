@@ -2,7 +2,7 @@
 
 更新日期：2026-11-26。本文保存在同一 Git 仓库，Linux checkout 中也可查阅。
 前提：Windows 已安装 MSYS2 UCRT64 和项目构建依赖，且已建立独立 Git checkout。
-首次安装、依赖和构建细节见 [安装指南](../install.md#windows-native-build--windows-原生构建试验)。
+首次安装、依赖和构建细节见 [安装指南](../install/install.md#windows-native-build--windows-原生构建试验)。
 
 ## 当前交付（2026-11-26）
 
@@ -151,7 +151,7 @@ C:\Users\lqlhz\Downloads\p4vasp-20261106-231955-7ccd76d3-isn9bffb\p4vasp.exe
 
 双击即可启动。bulk页选择晶体类型／晶格参数／超胞，点击Build bulk、Preview 3D或Save POSCAR；gas phase页输入SMILES，点击Build 3D + optimize，再预览，确认Charge／Multiplicity后Generate inputs。请将完整目录一起复制；分子力场优化得到的是初始结构。
 
-同名ZIP约149MiB，SHA256：`fc109421ddacfbf01cdd9a82fe49c6e26ce4b432bb4101eb36f9855521446823`。包的源码版本为`7ccd76d`，依赖版本另见根目录MODEL-VERSIONS.json。未核验另一台干净Windows，详细证据见[当日更新记录](../update_history/update_2026_11_06.md)。下方11月1日旧包不含这些依赖。
+同名ZIP约149MiB，SHA256：`fc109421ddacfbf01cdd9a82fe49c6e26ce4b432bb4101eb36f9855521446823`。包的源码版本为`7ccd76d`，依赖版本另见根目录MODEL-VERSIONS.json。未核验另一台干净Windows，详细证据见[当日更新记录](../agent/update_history/update_2026_11_06.md)。下方11月1日旧包不含这些依赖。
 
 ## 最近一次构建（2026-11-01）
 
@@ -265,13 +265,13 @@ PNG 重放脚本为 Windows PowerShell `.ps1`，受设备执行策略约束。
 2026-10-29，一键更新已从提交 `877fb28` 完整实跑成功，冻结 runtime/GUI、ZIP CRC、
 源提交记录和 SHA-256 检查通过，构建后 Git checkout 仍干净。
 这些是该设备当时的实际结果，不是未来每版或其他电脑的保证。
-完整历史见 [当日更新记录](../update_history/update_2026_10_29.md)，
-当前接手状态见 [memory.md](../memory.md)。
+完整历史见 [当日更新记录](../agent/update_history/update_2026_10_29.md)，
+当前接手状态见 [memory.md](../agent/memory.md)。
 
 ## 2026-11-07 本机交付
 
 最新便携包：`C:\Users\lqlhz\Downloads\p4vasp-20261107-221244-a2019291-mbolv7gc`，双击其中的 `p4vasp.exe`；分享时发送旁边的同名 ZIP，接收者完整解压后启动，不能只复制 EXE。
 
-源码提交为 `a2019291c590f6d1ef04da47b7899ace1771074a`，自带 ASE 3.29.0 和 RDKit 2026.09.1，包含频率分析与通用结构导入。构建目录和 Downloads 均通过运行环境／界面／建模检查，另通过随包频率读取与热化学校正检查；这不代替另一台干净电脑的验收。详细检查范围和限制见 [当日更新](../update_history/update_2026_11_07.md)。
+源码提交为 `a2019291c590f6d1ef04da47b7899ace1771074a`，自带 ASE 3.29.0 和 RDKit 2026.09.1，包含频率分析与通用结构导入。构建目录和 Downloads 均通过运行环境／界面／建模检查，另通过随包频率读取与热化学校正检查；这不代替另一台干净电脑的验收。详细检查范围和限制见 [当日更新](../agent/update_history/update_2026_11_07.md)。
 
 ZIP 为 156,976,870 字节；SHA256：`548390f2d818d96b3a617af4ddaf5e77bae6080df76d765dacbd38c36f6c0023`。

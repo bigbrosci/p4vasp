@@ -40,7 +40,7 @@ PYTHON=/path/to/python3 bash install/install-science.sh
 界面自动找到该环境；也可使用已经装好 RDKit 的外部 Python：
 
 ```bash
-P4VASP_SMILES_PYTHON=/path/to/python bash p4v.sh
+P4VASP_SMILES_PYTHON=/path/to/python bash bin/p4v.sh
 ```
 
 这里必须是 Python 可执行文件路径，不要附加命令参数。环境只在本设备安装有效，不要把同步来的虚拟环境视为其他设备可用环境。当前 Linux 已验证；macOS／Windows／冻结 EXE 的依赖与打包未验证，Windows 构建仍暂停。

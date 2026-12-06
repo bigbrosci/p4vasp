@@ -126,7 +126,7 @@ def command(source, output, preset):
         args += [str(source), '-o', str(output), '--preset', str(preset)]
         return '& ' + ' '.join("'"+arg.replace("'", "''")+"'" for arg in args)
     from p4vasp import p4vasp_home
-    launcher = Path(p4vasp_home)/'p4v.sh'
+    launcher = Path(p4vasp_home)/'bin'/'p4v.sh'
     args = ['bash',str(launcher.resolve())] if launcher.is_file() else ['p4v']
     return shlex.join(args+[str(source),'-o',str(output),'--preset',str(preset)])
 
