@@ -11,6 +11,10 @@ if __name__ == "__main__":
     if cli_args and cli_args[0] in ('potcar', 'pp'):
         from p4vasp.potcar_cli import main as potcar_main
         raise SystemExit(potcar_main(cli_args[1:]))
+    from p4vasp.vasp_tools_launcher import is_tools_command
+    if is_tools_command(cli_args):
+        from p4vasp.vasp_tools_launcher import main as tools_main
+        raise SystemExit(tools_main(cli_args))
     if cli_args and cli_args[0] == 'bulk':
         from p4vasp.bulk_cli import main as bulk_main
         raise SystemExit(bulk_main(cli_args[1:]))

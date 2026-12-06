@@ -8,11 +8,17 @@ Last updated: 2026-12-05. This is a repository navigation and handoff document. 
 - 已改：移动后脚本的 ROOT 计算（上一级）、Windows 启动器、安装器提示与别名目标、`model_worker`／`render_recipe` 生成的重放命令、相关测试与当前文档链接。历史记录正文不改，仅修复因目录移动失效的相对链接。
 - 本机 `~/.zshrc` 的 p4v 别名块已改指向 `bin/p4v.sh`。**其他设备拉取后需重新指向**：运行 `bash install/install.sh --build-only`（会重写别名块），或手动改别名。Windows 启动器路径逻辑未在 Windows 上实测。详见 [12 月 5 日更新](update_history/update_2026_12_05.md)。
 
+## VASP 命令行工具 p4v energy 等（2026-12-05）
+
+- 新增 `bin/vasp_tools.py`（仅依赖 ASE，由 `.venv-science` 运行）及 `lib/p4vasp/vasp_tools_launcher.py`；`p4v.py` 在 GUI 导入前分派 `p4v tools|energy|structure|minforce|extract|supercell|unselect|sortz`。输出不覆盖（`--force` 除外）；POSCAR 保留物种块顺序和 selective dynamics。用法见 `doc/usage_commands.md`。
+- 关键发现：VTST NEB 映像的 vasprun.xml 力既非 OUTCAR TOTAL-FORCE 真实力也非 NEB 力（03：0.146／0.216／0.023 eV/Å）；故检测到 `CHAIN: Running the NEB` 时 `energy`／`minforce` 用 OUTCAR 每步的 `FORCES: max atom`。ASE 无法解析该 VTST OUTCAR。vasprun.xml 不记录 IMAGES、LCLIMB、LTANGENTOLD、NCORE，`extract` 会提示。E_fermi 取 vasprun.xml，与 OUTCAR 末行 E-fermi 不同（03：−0.0406／−0.0281）。
+- 证据（macOS arm64，用户允许只读使用本地 `examples/neb`，输出在临时目录）：8 个映像能量与 OUTCAR TOTEN／sigma→0 全部一致，步数 54；POSCAR_final 与 CONTCAR 物种、计数、全部 F/T 一致，坐标差 5e-9；extract 记录值与原 INCAR 数值一致；supercell 280 原子位置及标记、sortz 原子／标记／z 顺序通过；经 `bin/p4v.sh` 运行通过。新增 `test/testVaspTools.py`（合成 vasprun，7 项，需科学 Python；GUI 解释器下跳过）通过；59 核心、渲染 CLI 15、安装器 10、依赖快照通过。未测普通（非 NEB）优化的真实 vasprun 与 OUTCAR 力一致性、Linux／Windows。
+
 ## 科学环境只保留 install-science.sh（2026-12-05）
 
 - 按用户要求删除转发脚本 `install/install-ase.sh`、`install-pymatgen.sh`、`install-rdkit.sh`；唯一科学环境安装入口为 `bash install/install-science.sh`（`.venv-science`：ASE 3.29.0、RDKit 2026.9.2、pymatgen 2026.10.24，本机 check-science 通过）。错误提示、测试、依赖目录来源和 GTK3 文档已更新。本机旧环境 `.venv-ase`、`.venv-smiles` 已删除（用户同意）。`model_worker.scientific_python` 仍保留旧环境变量／目录回退，目录中的 legacy profile 描述仍有效。
 - 更正：本机 DOS CLI 测试失败并非缺少 pymatgen；pymatgen 在 `.venv-science` 中，而 `dos_analysis.analyze` 在 GUI 解释器（.venv-macos）内直接导入 pymatgen。未修复，待处理。
-- `utils/` 28 个旧脚本已审阅（未改）：拟用 `.venv-science` 的 ASE／pymatgen 重写少量常用命令放入 `bin/`，等待用户确认清单及测试数据来源。
+- `utils/` 审阅后按用户确认，用 ASE 重写 7 个常用命令（见下节）；被替代的 10 个旧脚本已删除，`utils/README.md` 记录对照表及已知损坏脚本（scanPotcar、testdae），其余旧脚本未改未验证。
 
 ## 本地示例目录（2026-12-04）
 

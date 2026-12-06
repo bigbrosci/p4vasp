@@ -21,6 +21,25 @@ p4v OUTCAR-freq     # 同样支持 OUTCAR-*，如 OUTCAR-frequency
 
 XYZ 导入和频率分析需要 ASE。普通优化 OUTCAR 不包含完整振动模式。
 
+VASP 文件命令行工具（需要 `bash install/install-science.sh` 的科学环境；输出已存在时不覆盖，需加 `--force`）：
+
+```bash
+p4v tools                          # 列出全部命令；每个命令可加 --help
+p4v energy                         # 当前目录下所有计算的能量／力表格；p4v energy 01 02 --csv e.csv
+p4v structure .                    # 最后一步结构 → POSCAR_final（保留 selective dynamics）
+p4v structure vasprun.xml --step initial --xyz   # 初始结构 → initial.xyz；--step 10 为第 10 步（从 0 计）
+p4v minforce .                     # 力最小的一步 → POSCAR_minforce
+p4v extract .                      # 由 vasprun.xml 重建 POSCAR/INCAR/KPOINTS → inputs_from_vasprun/
+p4v supercell CONTCAR 2 2 1        # 超胞 → CONTCAR_2x2x1（元素分块及固定标记保留）
+p4v unselect CONTCAR               # 去掉 selective dynamics → CONTCAR.notselective
+p4v sortz CONTCAR                  # 各元素内按 z 排序 → CONTCAR.sorted
+```
+
+- 读取 `vasprun.xml`（无则 OUTCAR）。`fmax` 为可移动原子的最大力；VTST NEB 映像改为 OUTCAR 中 VTST 与 EDIFFG 比较的 NEB 力（标注 NEB force (VTST)），因为此时 vasprun.xml 中的力既非真实力也非 NEB 力。
+- `extract` 只能还原 vasprun.xml 记录的 INCAR 参数；IMAGES、LCLIMB、NCORE 等可能缺失，请与原 INCAR 对照。不生成 POTCAR，可用 `p4v pp`。
+- E_fermi 取自 vasprun.xml，可能与 OUTCAR 最后一行 E-fermi 略有不同。
+- 实现为 `bin/vasp_tools.py`，也可直接运行：`.venv-science/bin/python bin/vasp_tools.py energy`。
+
 生成 POTCAR（只用本地赝势，无需科学环境）：
 
 ```bash
