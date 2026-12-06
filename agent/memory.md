@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-05. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 接手检查点：换到 Windows 电脑构建 EXE（2026-12-05 结束于 macOS）
+
+- 下一项任务（用户已说明）：在另一台 Windows 电脑构建 EXE。入口与步骤见 [安装指南 Windows 部分](../install/install.md#windows-native-build--windows-原生构建试验) 与 [Windows 更新流程](../doc/windows-update-workflow-zh.md)；构建脚本 `install/build-windows-py3.sh`、`install/package-windows.sh`、`install/update-windows.sh`、`install/windows/*.spec` 未引用今日移动的文件（已检查）。按 AGENTS 规则在该机分别核验 MSYS2/Python/GTK/原生扩展，必须在该机重编译，不沿用 Mac 结果。
+- 今日已推送（`ffb4587`、`dc65555`、`f9c5ce0`，均在 origin/p4vasp-py3）：目录整理（`install/`、`bin/`、`agent/`、`doc/usage_commands.md`）；仅保留 `install/install-science.sh`；`p4v energy/structure/minforce/extract/supercell/unselect/sortz`。到新电脑先 `git pull --ff-only`。
+- Windows 上需注意：`bin/p4v-windows.cmd` 已改为以上一级目录为 checkout，**未在 Windows 实测**；p4v 别名在 Linux/WSL 需 `bash install/install.sh --build-only` 重写。新命令行工具未打包进 EXE（`vasp_tools_launcher` 只找源码 checkout 的 `.venv-science` 和 `bin/vasp_tools.py`，冻结版会误报去安装 science）——构建 EXE 时不需处理，但不要声称 EXE 支持这些命令。
+- 未完成／未验证：DOS CLI 在 GUI 解释器内直接导入 pymatgen（Mac 上因此测试失败）；`testPotcarGtk.py` 在 Mac 上默认库保存断言失败（改动前即存在）；Structures 列表及 12-01 功能未在 macOS 做变基后的 GUI 复测（需弹窗，待用户同意）；`p4v energy` 力列未用普通（非 NEB）优化的真实数据核对；`utils/` 余下 18 个旧脚本未验证。以上均无自动执行授权，等用户指示。
+- 本机（macOS）环境：`.venv-macos`（GUI）、`.venv-science`（ASE 3.29.0、RDKit 2026.9.2、pymatgen 2026.10.24）；旧 `.venv-ase`／`.venv-smiles` 已删；`examples/` 本地专用且由 `.git/info/exclude` 排除；GUI 测试不弹窗规则见 AGENTS.md。
+
 ## 接手检查点：目录整理（2026-12-05）
 
 - 按用户要求整理顶层：`install.sh`、`install.md`、`diagnostic.py` 移入 `install/`；`p4v.sh`、`p4v-windows.cmd` 移入新建 `bin/`（今后命令行脚本放此处）；`usage_commands.md` 移入 `doc/`；`memory.md`、`update_history/` 移入新建 `agent/`；删除误提交的 WSL 日志 `error` 和无引用的 `vinfo.py`。`p4v.py`、`AGENTS.md`、`.agents/skills/` 留在根目录（后两者工具只从根目录加载）。不留旧路径转发脚本；`utils/` 暂不动。
