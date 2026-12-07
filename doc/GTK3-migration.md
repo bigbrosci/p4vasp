@@ -1128,3 +1128,11 @@ subfolder and loose structure files (at most 64 subfolders). Open items are
 activated rather than duplicated; unreadable items report an error.
 Checks: `test/testDroppedPaths.py`, `test/testFileDrop.py` (never-shown
 window), `test/testFileDropFrameGtk.py` (shows the main window).
+
+### Structure sphere default 2.0× (2026-12-07)
+
+The startup preview, Show window, its toolbar Sphere slider and the Control
+sphere adjustment start at 2.0× (radius factor 1.0) from
+`viewer_style.STRUCTURE_SPHERE_SIZE`. Vibrations and Surface previews
+(`ModeView`) and the native Models preview window keep their own size.
+Checks: `test/testCairoShowGtk.py`, `test/testMeasureGtk.py` (show windows).

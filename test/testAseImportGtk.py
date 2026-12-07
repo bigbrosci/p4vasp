@@ -48,7 +48,7 @@ def main():
         radii,colors=display_values(['O'],[.66],[[1,0,0]])
         assert abs(record.radius-radii[0])<1e-6
         assert abs(record.red-colors[0][0])<1e-6
-        assert abs(owner.swin.getRadiusFactor()-.5)<1e-8
+        assert abs(owner.swin.getRadiusFactor()-1.)<1e-8
         assert abs(owner.swin.structure_drawer.getBondFactor()-1.2)<1e-8
         assert cp4vasp.getDefaultPrimitivesResolution()==32
         assert owner.swin.structure_drawer.getCellLineWidth()==1

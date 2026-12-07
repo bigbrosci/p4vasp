@@ -12,7 +12,7 @@ from p4vasp.applet.StructurePreviewApplet import StructurePreviewApplet
 from p4vasp.gtk3.mode_view import _show_rotation
 from p4vasp.Selection import selection
 from p4vasp.matrix import Matrix
-from p4vasp.viewer_style import RADIUS_FACTOR,BOND_FACTOR,BOND_COLOR,BOND_RADIUS
+from p4vasp.viewer_style import STRUCTURE_RADIUS_FACTOR,BOND_FACTOR,BOND_COLOR,BOND_RADIUS
 
 
 class ShowController(StructurePreviewApplet):
@@ -167,7 +167,7 @@ class CairoStructureWindow:
         self.owner=owner;self.atomtypes=atomtypes;self.structure=None;self.visible=True
         self.on_structure_changed=None
         self._legacy=None;self._legacy_visible=False
-        self._needs_initial_fit=True;self._radius_factor=RADIUS_FACTOR;self.multiple=(1,1,1)
+        self._needs_initial_fit=True;self._radius_factor=STRUCTURE_RADIUS_FACTOR;self.multiple=(1,1,1)
         self._last_multiple=(1,1,1)
         self.sphere_adjustment = Gtk.Adjustment(value=2 * self._radius_factor, lower=.1, upper=5.,
                                                step_increment=.1, page_increment=.5)

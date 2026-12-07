@@ -30,6 +30,7 @@ from p4vasp.applet.Applet import *
 import p4vasp.sellang
 from p4vasp.StructureWindow import *
 from p4vasp.util import getAtomtypes
+from p4vasp.viewer_style import STRUCTURE_SPHERE_SIZE
 import p4vasp.Selection
 import p4vasp.applet.StructureWindowApplet
 
@@ -132,8 +133,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     scale.set_digits(1)
                     scale.set_draw_value(False)
                     scale.set_size_request(76, -1)
-                    scale.set_value(1.)
-                    size_label = gtk.Gtk.Label(label='1.0×', width_chars=4)
+                    scale.set_value(STRUCTURE_SPHERE_SIZE)
+                    size_label = gtk.Gtk.Label(label=f'{STRUCTURE_SPHERE_SIZE:.1f}×', width_chars=4)
                     scale.set_tooltip_text('Sphere size · 1×–3×. Control offers an extended range.')
                     scale.get_accessible().set_name('Sphere size')
 
@@ -489,7 +490,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         self.csadj2.connect("value-changed",self.on_cell_scale_changed)
         self.csadj3.connect("value-changed",self.on_cell_scale_changed)
 
-        self.default_sphere_adjustment=gtk.Adjustment(value=1.0, lower=0.1, upper=5.0,
+        self.default_sphere_adjustment=gtk.Adjustment(value=STRUCTURE_SPHERE_SIZE, lower=0.1, upper=5.0,
                                     step_increment=0.1, page_increment=0.0,
                                     page_size=0.0)
         self.default_sphere_adjustment.connect("value-changed",self.on_sphere_size_scale_changed)

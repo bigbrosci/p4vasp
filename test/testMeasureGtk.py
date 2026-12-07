@@ -149,7 +149,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     choose_background(viewer.view_tools, dark, Gtk.ResponseType.OK, (1., 1., 1.))
     assert same_color(viewer.view.background, dark) and viewer.view.cell_color == (1., 1., 1.)
     startup_scale = viewer.view_tools.sphere_scale
-    assert startup_scale.get_value() == 1.
+    assert startup_scale.get_value() == 2. and viewer.view.radius_factor == 1.
     startup_scale.set_value(2.)
     assert viewer.view.radius_factor == 1.
     startup_bonds = tool(viewer.view_tools, 'bonds_button')

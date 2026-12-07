@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert window.view.ball_radii==expected_radii
     for field in ('symbols','radii','colors','cell'):assert window.view.data[field]==expected[field]
     for a,b in zip(window.view.data['positions'],expected['positions']):assert all(abs(x-y)<1e-12 for x,y in zip(a,b))
-    assert window.getRadiusFactor()==.5 and window.view.radius_factor==.5
+    assert window.getRadiusFactor()==1. and window.view.radius_factor==1.
     selection().setSelection([(2,0,0,0),(1,1,0,0),(0,0,0,0),(1,0,0,0)])
     selection().notify(None);pump()
     assert window.controller.summary.get_text().endswith('Selected: O: 0 | H: 1, 2')

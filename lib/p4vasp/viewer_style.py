@@ -6,6 +6,9 @@ import math
 INTERACTIVE_PRIMITIVES_RESOLUTION = 22
 CELL_LINE_WIDTH = 1
 RADIUS_FACTOR = .5
+# Structure preview/Show default: Sphere 2.0x (slider multiplier = 2 * radius factor).
+STRUCTURE_SPHERE_SIZE = 2.
+STRUCTURE_RADIUS_FACTOR = .5 * STRUCTURE_SPHERE_SIZE
 BOND_FACTOR = 1.2
 BOND_COLOR = (.5,.5,.7)
 BOND_RADIUS = .1

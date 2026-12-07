@@ -126,7 +126,8 @@ class StructureApplet(Applet,p4vasp.Selection.SelectionListener):
         self.required=["NAME","INITIAL_STRUCTURE","FINAL_STRUCTURE","PRIMITIVE_STRUCTURE","STRUCTURE_SEQUENCE_L"]
         self.swin=None
         self.measure=None
-        self.radius_factor=1.0
+        from p4vasp.viewer_style import STRUCTURE_SPHERE_SIZE
+        self.radius_factor=STRUCTURE_SPHERE_SIZE
         self.cell_centering=0 #0:none, 1:to unit cel, 2:centered unit cel
         self.visible_atoms=None
         self.index=-1
@@ -245,7 +246,7 @@ class StructureApplet(Applet,p4vasp.Selection.SelectionListener):
         self.csadj2.connect("value-changed",self.on_cell_scale_changed)
         self.csadj3.connect("value-changed",self.on_cell_scale_changed)
 
-        self.sss_adj=gtk.Adjustment(value=1.0, lower=0.1, upper=5.0,
+        self.sss_adj=gtk.Adjustment(value=self.radius_factor, lower=0.1, upper=5.0,
                                     step_increment=0.1, page_increment=0.0,
                                     page_size=0.0)
         sss=self.xml.get_widget("sphere_size_scale")

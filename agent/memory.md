@@ -2,6 +2,10 @@
 
 Last updated: 2026-12-07. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 结构球默认 2.0×（2026-12-07，macOS）
+
+- 结构视图（启动预览、Show、Control、Show 工具栏滑块）默认 Sphere 2.0×，来源 `viewer_style`；ModeView（Vibrations／Surface）和 Models 原生预览不变。`testAseImportGtk` 在 Mac 上第 49 行 `record.radius` 既有失败，未调查。
+
 ## 拖放打开（2026-12-07，macOS）
 
 - 主窗口拖入文件／文件夹：`lib/p4vasp/gtk3/file_drop.py`（拖放目标）、`lib/p4vasp/dropped_paths.py`（无 GTK 的路径规则）、`p4v.py Frame.openDroppedPaths`。文件夹规则与无参数启动一致（vasprun.xml > DOSCAR > POSCAR 文件夹 > CONTCAR > XDATCAR），NEB 类父文件夹逐个打开子文件夹。
