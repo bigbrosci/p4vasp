@@ -14,7 +14,9 @@ import p4vasp
 
 FILES = {'elements': 'atomtypes.xml', 'incar': 'incar/presets.json',
          'websites': 'resources/websites.json', 'periodic': 'resources/elements.json',
-         'potcar': 'resources/potcar.json'}
+         'potcar': 'resources/potcar.json', 'general': 'resources/general.json'}
+PERSONAL = ('periodic', 'incar', 'potcar', 'general')
+SPHERE_SIZE_RANGE = (.5, 5.)
 
 
 def _pairs(pairs):
@@ -58,6 +60,14 @@ def validate(key, text):
     if key == 'potcar':
         from p4vasp.potcar import validate_settings
         return validate_settings(data)
+    if key == 'general':
+        if not isinstance(data, dict) or type(data.get('version')) is not int or data['version'] != 1:
+            raise ValueError('Unsupported general settings version.')
+        size = data.get('sphere_size')
+        low, high = SPHERE_SIZE_RANGE
+        if isinstance(size, bool) or not isinstance(size, (int, float)) or not math.isfinite(size) or not low <= size <= high:
+            raise ValueError('Sphere size must be %g–%g.' % (low, high))
+        return data
     if key == 'periodic':
         from p4vasp.element_data import SYMBOLS
         if not isinstance(data, dict) or not isinstance(data.get('elements'), list):
@@ -140,7 +150,7 @@ class ResourceStore:
         self.backups = Path(backups) if backups is not None else Path.home()/'.p4vasp/backups'
 
     def path(self, key):
-        if self.user_root is not None and key in ('periodic', 'incar', 'potcar'):
+        if self.user_root is not None and key in PERSONAL:
             return self.user_root/(key+'.json')
         return self.root/FILES[key]
 
@@ -162,7 +172,7 @@ class ResourceStore:
         return text.encode('utf-8')
 
     def _personal(self, key):
-        return self.user_root is not None and key in ('periodic', 'incar', 'potcar')
+        return self.user_root is not None and key in PERSONAL
 
     def read(self, key):
         content = self._effective(key) if self._personal(key) else self.path(key).read_bytes()

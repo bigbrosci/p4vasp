@@ -66,8 +66,8 @@ class StructureWindowApplet(Applet,p4vasp.Selection.SelectionListener):
         Applet.__init__(self)
         self.swin=None
         self.hosted=False
-        from p4vasp.viewer_style import STRUCTURE_SPHERE_SIZE
-        self.radius_factor=STRUCTURE_SPHERE_SIZE
+        from p4vasp.viewer_style import structure_sphere_size
+        self.radius_factor=structure_sphere_size()
         self.index=0
         self.sequencetype=self.INITIAL_SEQUENCE
         self.arrowstype=0

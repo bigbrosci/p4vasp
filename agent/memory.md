@@ -2,6 +2,16 @@
 
 Last updated: 2026-12-07. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 接手检查点：拖放、球 2.0×、NEB、Settings General 已推送（2026-12-07 结束于 macOS）
+
+- 本次四个提交：拖放打开、结构球默认 2.0×、Models › NEB（含 INCAR VTST 标签与 POTCAR）、Settings › General。详见各节及 [12 月 7 日更新](update_history/update_2026_12_07.md)；用法见 `doc/neb-zh.md`、`doc/interface-guide-zh.md`。
+- 均为 macOS 上自动检查（部分经用户同意弹窗）。待用户：Finder 实际拖入；实际试用 NEB（真实反应、保存 INCAR／POTCAR）与 Settings；决定仅有 POSCAR 的文件夹无参数启动是否显示结构。本机无赝势库（`database/potpaw_PBE.64` 只有 README），需复制或在 General 指定。
+- 未验证：Linux／Windows（含 Windows worker `--neb` 打包）。既有问题未处理：`testPotcar` 4 项 `/private/var` 路径比较、`testAseImportGtk` 第 49 行 `record.radius`。本地 `odpdom/cODP.py`（SWIG 重生成）未提交。以上无自动执行授权，等用户指示。
+
+## Settings › General（2026-12-07，macOS）
+
+- `Settings → p4vasp data` 两页：General（`lib/p4vasp/gtk3/general_settings.py`；POTCAR 库 = 个人 `potcar.library`，球大小 = 新个人资源 `general`，`lib/p4vasp/general_settings.py`）与 Elements（原周期表）。结构视图打开时读 `viewer_style.structure_sphere_size()`。
+
 ## Models › NEB（2026-12-07，macOS）
 
 - 代码：`lib/p4vasp/ase_neb.py`（校验、IDPP／Linear、短接触、INCAR 合并、写文件夹）、`lib/p4vasp/gtk3/neb.py`（左右分栏页及 `NebViewer` 播放器）、`ModelsApplet` 第 6 页；INCAR NEB 预设为 VTST 标签（`data/incar/presets.json`）；POTCAR 用 `potcar.prepare_for_poscar_text`。用户指南 `doc/neb-zh.md`。

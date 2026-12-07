@@ -45,8 +45,8 @@ class StructureView(ModeView):
         self.editable=editable
         self.selected=selection() if selected is None else selected
         super().__init__()
-        from p4vasp.viewer_style import STRUCTURE_RADIUS_FACTOR
-        self.radius_factor=STRUCTURE_RADIUS_FACTOR
+        from p4vasp.viewer_style import structure_radius_factor
+        self.radius_factor=structure_radius_factor()
         self.default_zoom=2.
         self.set_can_focus(True)
         self.add_events(Gdk.EventMask.ENTER_NOTIFY_MASK|Gdk.EventMask.LEAVE_NOTIFY_MASK|Gdk.EventMask.KEY_PRESS_MASK)

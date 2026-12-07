@@ -51,6 +51,10 @@ def main():
         with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
             frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
         window=frame._settings_dialog;page=window.table
+        # Settings opens on General; the periodic table is the Elements tab.
+        assert [window.notebook.get_tab_label_text(window.notebook.get_nth_page(i)) for i in range(2)]==['General','Elements']
+        assert window.notebook.get_current_page()==0 and window.general.sphere.get_value()==2.
+        window.notebook.set_current_page(1);pump()
         assert frame.embedded_applet is models
         assert frame.show_settings() is window
         window.resize(640,480);pump()
@@ -102,7 +106,7 @@ def main():
         page.atom_dialog.response(Gtk.ResponseType.CANCEL)
         with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
             frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
-        window=frame._settings_dialog;page=window.table;check()
+        window=frame._settings_dialog;page=window.table;window.notebook.set_current_page(1);pump();check()
         assert models._page_contents[0].symbol=='H'
         assert not (folder/'profile').exists(),'Layout checks must not save user settings'
         page.buttons['Cu'].clicked();pump()

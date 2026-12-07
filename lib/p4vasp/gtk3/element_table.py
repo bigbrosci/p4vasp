@@ -178,14 +178,23 @@ class ElementTable(Gtk.Box):
 
 
 class ElementSettings(Gtk.Dialog):
-    """Separate element settings window; opening it does not replace the model."""
+    """Settings window: General (global options) and Elements (periodic table).
+
+    Opening it does not replace the model.
+    """
     def __init__(self,parent,store=None):
         super().__init__(title='Settings — p4vasp data',transient_for=parent,
                          destroy_with_parent=True,use_header_bar=False)
         from p4vasp.applet.ResourceHubApplet import message
+        from p4vasp.gtk3.general_settings import GeneralSettings
         self.add_button('Close',Gtk.ResponseType.CLOSE)
         fit_dialog(self,parent,1100,620)
-        self.table=ElementTable(store or ResourceStore(),lambda:self,message)
-        self.get_content_area().pack_start(self.table,True,True,0)
+        store=store or ResourceStore()
+        self.notebook=Gtk.Notebook()
+        self.general=GeneralSettings(store,lambda:self)
+        self.table=ElementTable(store,lambda:self,message)
+        self.notebook.append_page(self.general,Gtk.Label(label='General'))
+        self.notebook.append_page(self.table,Gtk.Label(label='Elements'))
+        self.get_content_area().pack_start(self.notebook,True,True,0)
         self.connect('response',lambda dialog,response:dialog.destroy())
         self.show_all()

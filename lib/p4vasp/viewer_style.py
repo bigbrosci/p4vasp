@@ -6,9 +6,19 @@ import math
 INTERACTIVE_PRIMITIVES_RESOLUTION = 22
 CELL_LINE_WIDTH = 1
 RADIUS_FACTOR = .5
-# Structure preview/Show default: Sphere 2.0x (slider multiplier = 2 * radius factor).
+# Structure preview/Show default Sphere multiplier (slider = 2 * radius factor).
+# Settings › General can change it; these constants are the built-in default.
 STRUCTURE_SPHERE_SIZE = 2.
 STRUCTURE_RADIUS_FACTOR = .5 * STRUCTURE_SPHERE_SIZE
+
+
+def structure_sphere_size():
+    from p4vasp.general_settings import sphere_size
+    return sphere_size()
+
+
+def structure_radius_factor():
+    return .5 * structure_sphere_size()
 BOND_FACTOR = 1.2
 BOND_COLOR = (.5,.5,.7)
 BOND_RADIUS = .1

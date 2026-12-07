@@ -126,8 +126,8 @@ class StructureApplet(Applet,p4vasp.Selection.SelectionListener):
         self.required=["NAME","INITIAL_STRUCTURE","FINAL_STRUCTURE","PRIMITIVE_STRUCTURE","STRUCTURE_SEQUENCE_L"]
         self.swin=None
         self.measure=None
-        from p4vasp.viewer_style import STRUCTURE_SPHERE_SIZE
-        self.radius_factor=STRUCTURE_SPHERE_SIZE
+        from p4vasp.viewer_style import structure_sphere_size
+        self.radius_factor=structure_sphere_size()
         self.cell_centering=0 #0:none, 1:to unit cel, 2:centered unit cel
         self.visible_atoms=None
         self.index=-1

@@ -1155,3 +1155,17 @@ User guide: `doc/neb-zh.md`. Checks: `test/testAseNeb.py` (science
 interpreter), `test/testNebPage.py` (never-shown window),
 `test/testModelsLazyGtk.py`, `test/gtk3_applet_smoke.py
 p4vasp.applet.ModelsApplet.ModelsApplet`, `test/testPotcar.py`.
+
+### Settings › General (2026-12-07)
+
+`Settings → p4vasp data` (`ElementSettings`) is now a notebook: **General**
+(`gtk3/general_settings.py`) and **Elements** (the existing `ElementTable`).
+General edits the POTCAR `library` field of the personal `potcar` resource
+(empty = auto-detect under `database/`; a folder without element/POTCAR files
+is refused) and `sphere_size` in the new personal `general` resource
+(`data/resources/general.json`, 0.5–5, default 2.0; overrides in
+`~/.p4vasp/resources/general.json`). `general_settings.sphere_size()` feeds
+`viewer_style.structure_sphere_size()`, read when structure views open.
+Checks: `test/testGeneralSettings.py` (temporary store, synthetic library,
+never-shown window), `test/testPeriodicFitGtk.py` (shows the window),
+`test/testResourceData.py`, `test/testPersonalData.py`.
