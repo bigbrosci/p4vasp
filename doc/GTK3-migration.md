@@ -1113,3 +1113,18 @@ and commits it on release as one undoable edit. Escape or loss of the pointer
 grab cancels the preview. Ctrl + left drag still spins with an empty selection.
 The existing Cartesian displacement conversion preserves the structure's
 coordinate representation and selective-dynamics flags.
+
+### Drop files and folders on the main window (2026-12-07)
+
+`gtk3/file_drop.enable_file_drop` registers the main window as a
+`text/uri-list` (and plain-text path) drop target, the GTK 3 form of Finder,
+Explorer and Linux file-manager drops. Child widgets with their own targets
+(Builder rows, entries) keep them. `Frame.openDroppedPaths` loads after the drop
+returns to the main loop. `dropped_paths.resolve` is GTK-free: a file opens as
+with File › Open; a calculation folder opens like `p4v` started in it
+(vasprun.xml, else DOSCAR with POSCAR/CONTCAR structure, else POSCAR folder,
+CONTCAR, XDATCAR); a folder of calculations (NEB `00…NN`) opens each direct
+subfolder and loose structure files (at most 64 subfolders). Open items are
+activated rather than duplicated; unreadable items report an error.
+Checks: `test/testDroppedPaths.py`, `test/testFileDrop.py` (never-shown
+window), `test/testFileDropFrameGtk.py` (shows the main window).

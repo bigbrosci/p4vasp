@@ -322,6 +322,8 @@ class Frame(SystemListListener):
         self.root_window=w
         from p4vasp.gtk3.structure_shortcuts import StructureShortcuts
         StructureShortcuts(w,self.show_save_system_fileselection,getCurrentSystemPM)
+        from p4vasp.gtk3.file_drop import enable_file_drop
+        enable_file_drop(w,self.openDroppedPaths)
 
 
 #    self.createAppletTree()
@@ -550,6 +552,38 @@ class Frame(SystemListListener):
             msg().error("Can not load selected system: %s"%error)
         finally:
             w.hide()
+
+    def openDroppedPaths(self,paths):
+        """Open files/folders dropped on the main window, like File > Open."""
+        from p4vasp.dropped_paths import resolve,same_path
+        opened=[]
+        for dropped in paths:
+            targets,problem=resolve(dropped)
+            if problem:
+                msg().error(problem)
+                continue
+            self.last_system_path=os.path.abspath(dropped)
+            for target in targets:
+                existing=None
+                for s in systemlist():
+                    try:
+                        if s.URL and same_path(s.URL,target):
+                            existing=s
+                            break
+                    except Exception:
+                        pass
+                try:
+                    system=existing if existing is not None else getSystem(target)
+                    if isinstance(system,PoscarSystemPM) and system.INITIAL_STRUCTURE is None:
+                        raise ValueError("not a readable structure file")
+                    systemlist().activate(system)
+                    opened.append(target)
+                except Exception as error:
+                    traceback.print_exc()
+                    msg().error("Can not load %s: %s"%(target,error))
+        if opened:
+            msg().status("Opened %s"%(opened[0] if len(opened)==1 else "%d dropped items"%len(opened)))
+        return opened
 
     def save_system_selected(self,*arg):
         w=self.save_system_fileselection

@@ -2,6 +2,11 @@
 
 Last updated: 2026-12-07. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## 拖放打开（2026-12-07，macOS）
+
+- 主窗口拖入文件／文件夹：`lib/p4vasp/gtk3/file_drop.py`（拖放目标）、`lib/p4vasp/dropped_paths.py`（无 GTK 的路径规则）、`p4v.py Frame.openDroppedPaths`。文件夹规则与无参数启动一致（vasprun.xml > DOSCAR > POSCAR 文件夹 > CONTCAR > XDATCAR），NEB 类父文件夹逐个打开子文件夹。
+- 证据：`testDroppedPaths`、`testFileDrop`、`testFileDropFrameGtk`（用户同意弹窗）通过。未验证：Finder 实际拖入、Linux／Windows。待用户决定：仅有 POSCAR 时无参数启动是否也显示结构（当前为空白 New structure）。详见 [12 月 7 日更新](update_history/update_2026_12_07.md)。
+
 ## DOS pymatgen 测试运行方式（2026-12-07，macOS）
 
 - 核查结论：`p4v`/`bin/p4v.sh` 的 DOS CLI 在 `.venv-macos` 下经 `dos_analysis.worker_command` 交给 `.venv-science` 子进程运行，未在 GUI 解释器内导入 pymatgen；之前的“DOS CLI 失败”实为 `testDosCli`／`testDosAnalysis`／`testDosReplay` 在进程内调用 `analyze()`，且用 GUI 解释器运行。程序代码未改。
