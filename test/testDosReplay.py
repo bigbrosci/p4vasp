@@ -1,4 +1,6 @@
-"""Exported scripts reproduce the selection without p4vasp/original VASP files."""
+"""Exported scripts reproduce the selection without p4vasp/original VASP files.
+Run with .venv-science/bin/python (or P4VASP_PYMATGEN_PYTHON); skipped without pymatgen.
+"""
 import csv
 import json
 import os
@@ -12,6 +14,12 @@ from dos_projected_fixtures import projected_calculation
 from p4vasp.dos_analysis import analyze
 from p4vasp.dos_replay import save_script
 
+try:
+    import pymatgen  # noqa: F401
+except ImportError:
+    pymatgen = None
+
+@unittest.skipIf(pymatgen is None, 'pymatgen missing: run with .venv-science/bin/python')
 class DosReplayTest(unittest.TestCase):
     def test_isolated_script_reproduces_and_adjusts_window(self):
         with tempfile.TemporaryDirectory() as tmp:

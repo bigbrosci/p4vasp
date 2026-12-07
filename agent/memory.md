@@ -1,6 +1,12 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-12-05. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-12-07. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## DOS pymatgen 测试运行方式（2026-12-07，macOS）
+
+- 核查结论：`p4v`/`bin/p4v.sh` 的 DOS CLI 在 `.venv-macos` 下经 `dos_analysis.worker_command` 交给 `.venv-science` 子进程运行，未在 GUI 解释器内导入 pymatgen；之前的“DOS CLI 失败”实为 `testDosCli`／`testDosAnalysis`／`testDosReplay` 在进程内调用 `analyze()`，且用 GUI 解释器运行。程序代码未改。
+- 改动：三个测试在当前解释器缺 pymatgen 时整体跳过并提示改用 `.venv-science/bin/python`（同 `testVaspTools.py` 做法）；GTK3 文档写明运行命令。
+- 证据（macOS arm64，助手执行）：`.venv-science` 下 2+11+2 项通过；`.venv-macos` 下全部跳过、无失败；未设覆盖变量的真实 `bin/p4v.sh DOSCAR 1-2 dxy,dyz both -6 0 out.csv`（合成 fixture，输出在 scratchpad）返回 0 并写出 CSV。未重跑 GTK DOS 测试（需弹窗）、Linux／Windows。详见 [12 月 7 日更新](update_history/update_2026_12_07.md)。
 
 ## 接手检查点：Windows EXE 已完成（2026-12-05，WSL 驱动本机 Windows 构建）
 
@@ -15,7 +21,7 @@ Last updated: 2026-12-05. This is a repository navigation and handoff document. 
 - 下一项任务（用户已说明）：在另一台 Windows 电脑构建 EXE。入口与步骤见 [安装指南 Windows 部分](../install/install.md#windows-native-build--windows-原生构建试验) 与 [Windows 更新流程](../doc/windows-update-workflow-zh.md)；构建脚本 `install/build-windows-py3.sh`、`install/package-windows.sh`、`install/update-windows.sh`、`install/windows/*.spec` 未引用今日移动的文件（已检查）。按 AGENTS 规则在该机分别核验 MSYS2/Python/GTK/原生扩展，必须在该机重编译，不沿用 Mac 结果。
 - 今日已推送（`ffb4587`、`dc65555`、`f9c5ce0`，均在 origin/p4vasp-py3）：目录整理（`install/`、`bin/`、`agent/`、`doc/usage_commands.md`）；仅保留 `install/install-science.sh`；`p4v energy/structure/minforce/extract/supercell/unselect/sortz`。到新电脑先 `git pull --ff-only`。
 - Windows 上需注意：`bin/p4v-windows.cmd` 已改为以上一级目录为 checkout，**未在 Windows 实测**；p4v 别名在 Linux/WSL 需 `bash install/install.sh --build-only` 重写。新命令行工具未打包进 EXE（`vasp_tools_launcher` 只找源码 checkout 的 `.venv-science` 和 `bin/vasp_tools.py`，冻结版会误报去安装 science）——构建 EXE 时不需处理，但不要声称 EXE 支持这些命令。
-- 未完成／未验证：DOS CLI 在 GUI 解释器内直接导入 pymatgen（Mac 上因此测试失败）；`testPotcarGtk.py` 在 Mac 上默认库保存断言失败（改动前即存在）；Structures 列表及 12-01 功能未在 macOS 做变基后的 GUI 复测（需弹窗，待用户同意）；`p4v energy` 力列未用普通（非 NEB）优化的真实数据核对；`utils/` 余下 18 个旧脚本未验证。以上均无自动执行授权，等用户指示。
+- 未完成／未验证：（DOS CLI 项已于 12-07 澄清为测试运行方式问题，见下节）；`testPotcarGtk.py` 在 Mac 上默认库保存断言失败（改动前即存在）；Structures 列表及 12-01 功能未在 macOS 做变基后的 GUI 复测（需弹窗，待用户同意）；`p4v energy` 力列未用普通（非 NEB）优化的真实数据核对；`utils/` 余下 18 个旧脚本未验证。以上均无自动执行授权，等用户指示。
 - 本机（macOS）环境：`.venv-macos`（GUI）、`.venv-science`（ASE 3.29.0、RDKit 2026.9.2、pymatgen 2026.10.24）；旧 `.venv-ase`／`.venv-smiles` 已删；`examples/` 本地专用且由 `.git/info/exclude` 排除；GUI 测试不弹窗规则见 AGENTS.md。
 
 ## 接手检查点：目录整理（2026-12-05）
@@ -33,7 +39,7 @@ Last updated: 2026-12-05. This is a repository navigation and handoff document. 
 ## 科学环境只保留 install-science.sh（2026-12-05）
 
 - 按用户要求删除转发脚本 `install/install-ase.sh`、`install-pymatgen.sh`、`install-rdkit.sh`；唯一科学环境安装入口为 `bash install/install-science.sh`（`.venv-science`：ASE 3.29.0、RDKit 2026.9.2、pymatgen 2026.10.24，本机 check-science 通过）。错误提示、测试、依赖目录来源和 GTK3 文档已更新。本机旧环境 `.venv-ase`、`.venv-smiles` 已删除（用户同意）。`model_worker.scientific_python` 仍保留旧环境变量／目录回退，目录中的 legacy profile 描述仍有效。
-- 更正：本机 DOS CLI 测试失败并非缺少 pymatgen；pymatgen 在 `.venv-science` 中，而 `dos_analysis.analyze` 在 GUI 解释器（.venv-macos）内直接导入 pymatgen。未修复，待处理。
+- 更正：本机 DOS CLI 测试失败并非缺少 pymatgen；pymatgen 在 `.venv-science` 中，而 `dos_analysis.analyze` 在 GUI 解释器（.venv-macos）内直接导入 pymatgen。12-07 再更正：只有测试在进程内调用 `analyze`，程序路径经 science worker，见 12-07 节。
 - `utils/` 审阅后按用户确认，用 ASE 重写 7 个常用命令（见下节）；被替代的 10 个旧脚本已删除，`utils/README.md` 记录对照表及已知损坏脚本（scanPotcar、testdae），其余旧脚本未改未验证。
 
 ## 本地示例目录（2026-12-04）

@@ -1,4 +1,6 @@
-"""Real pymatgen calculations against analytic spectra and both VASP readers."""
+"""Real pymatgen calculations against analytic spectra and both VASP readers.
+Run with .venv-science/bin/python (or P4VASP_PYMATGEN_PYTHON); skipped without pymatgen.
+"""
 import csv
 import json
 import math
@@ -13,6 +15,12 @@ from p4vasp.dos_data import read_doscar
 
 ROOT=Path(__file__).resolve().parents[1]
 
+try:
+    import pymatgen  # noqa: F401
+except ImportError:
+    pymatgen = None
+
+@unittest.skipIf(pymatgen is None, 'pymatgen missing: run with .venv-science/bin/python')
 class DosAnalysisTest(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)

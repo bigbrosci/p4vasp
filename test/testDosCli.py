@@ -1,4 +1,6 @@
-"""Actual p4v positional CLI and paired exports, with no display or GUI import."""
+"""Actual p4v positional CLI and paired exports, with no display or GUI import.
+Run with .venv-science/bin/python (or P4VASP_PYMATGEN_PYTHON); skipped without pymatgen.
+"""
 import csv
 import os
 from pathlib import Path
@@ -12,6 +14,12 @@ from p4vasp.dos_replay import save_scripts
 
 ROOT=Path(__file__).resolve().parents[1]
 
+try:
+    import pymatgen  # noqa: F401
+except ImportError:
+    pymatgen = None
+
+@unittest.skipIf(pymatgen is None, 'pymatgen missing: run with .venv-science/bin/python')
 class DosCliTest(unittest.TestCase):
     def env(self):
         env=dict(os.environ,DISPLAY='',WAYLAND_DISPLAY='',PYTHON='/usr/bin/python3',

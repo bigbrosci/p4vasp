@@ -666,6 +666,10 @@ and destruction cancel stale jobs. Import failure exposes a copyable installer;
 InstallHint's optional bundled flag avoids claiming pymatgen is already in the
 older Windows worker. CSV includes scientific definitions and source metadata.
 See doc/dos-analysis-zh.md and test/testDosAnalysis{,Gtk}.py.
+testDosAnalysis, testDosCli and testDosReplay call analyze() in-process, so run
+them with the science interpreter, e.g.
+`PYTHONPATH=lib:src:test P4VASP_HOME="$PWD" .venv-science/bin/python test/testDosCli.py`;
+under the GUI interpreter they skip (the app itself uses the science worker).
 
 ### Side-by-side DOS and analysis (2026-11-22)
 
