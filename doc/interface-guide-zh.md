@@ -112,7 +112,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | INCAR / Edit → INCAR generator | 按预设和自定义参数生成 INCAR |
 | DOS+bands | 查看态密度和能带；需要相应计算数据 |
 | STM | 左侧查看 STM，右侧调整原 STM 控件；需要计算目录下的 PARCHG |
-| Models | 单原子、气相、体相、表面和吸附建模 |
+| Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
 | Settings → p4vasp data | 周期表及个人元素／赝势默认设置 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |

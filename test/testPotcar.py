@@ -141,6 +141,18 @@ class Potcar(unittest.TestCase):
         self.assertEqual(path.read_text(),POSCAR)
         self.assertFalse(result['output'].exists())
 
+    def test_poscar_text_plan_for_neb_images(self):
+        from p4vasp.potcar import prepare_for_poscar_text, poscar_text_species
+        self.assertEqual(poscar_text_species(POSCAR), (['Cu', 'O', 'Cu'], [1, 1, 1]))
+        with patch('p4vasp.potcar.library_root', return_value=self.root/'potcars'):
+            result = prepare_for_poscar_text(POSCAR, self.store)
+        self.assertEqual([r['count'] for r in result['records']], [1, 1, 1])
+        self.assertEqual(result['electrons'], 18)
+        self.assertEqual(result['payload'], b''.join(r['data'] for r in result['records']))
+        self.assertEqual(result['payload'], b''.join((self.library/r['name']/'POTCAR').read_bytes() for r in result['records']))
+        with self.assertRaisesRegex(ValueError, 'species'):
+            prepare_for_poscar_text('VASP4\n1\n5 0 0\n0 5 0\n0 0 5\n1 1\nDirect\n', self.store)
+
     def test_structure_toolbar_rejects_unsaved_and_remote_sources(self):
         from types import SimpleNamespace
         from p4vasp.potcar import prepare_for_system

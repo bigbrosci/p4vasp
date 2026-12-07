@@ -1,5 +1,6 @@
 """Real GTK tabs: defer hidden work, preserve edits, refresh local XYZ library."""
 import importlib
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -35,7 +36,8 @@ class ModelsLazyTest(unittest.TestCase):
                         applet.initUI()
                         window.show_all()
                         self.assertEqual([gas_factory.call_count, bulk_factory.call_count], [0, 0])
-                        self.assertEqual(applet.notebook.get_n_pages(),5)
+                        self.assertEqual(applet.notebook.get_n_pages(),6)
+                        self.assertFalse(hasattr(applet,'neb_page'))
                         self.assertFalse(hasattr(applet,'element_table'))
                         self.assertEqual(scans.call_count, 0)
                         self.assertEqual(surface_factory.call_count, 0)
@@ -74,6 +76,17 @@ class ModelsLazyTest(unittest.TestCase):
                         self.assertIs(applet.surface_page,surface)
                         self.assertEqual(surface.layers.get_text(),'5')
                         self.assertEqual(surface_factory.call_count,1)
+                        tabs.set_current_page(5)
+                        self.assertEqual(tabs.get_tab_label_text(tabs.get_nth_page(5)), 'NEB')
+                        neb = applet.neb_page
+                        while Gtk.events_pending():
+                            Gtk.main_iteration_do(False)
+                        self.assertTrue(neb.get_mapped() and neb.build_button.get_mapped())
+                        self.assertFalse(neb.save_button.get_sensitive())
+                        shot = os.environ.get('P4VASP_NEB_SHOT')
+                        if shot: window.get_pixbuf().savev(shot, 'png', [], [])
+                        tabs.set_current_page(5)
+                        self.assertIs(applet.neb_page, neb)
                         while Gtk.events_pending():
                             Gtk.main_iteration_do(False)
                         self.assertFalse(errors, errors)

@@ -1136,3 +1136,22 @@ sphere adjustment start at 2.0× (radius factor 1.0) from
 `viewer_style.STRUCTURE_SPHERE_SIZE`. Vibrations and Surface previews
 (`ModeView`) and the native Models preview window keep their own size.
 Checks: `test/testCairoShowGtk.py`, `test/testMeasureGtk.py` (show windows).
+
+### Models › NEB (2026-12-07)
+
+`gtk3/neb.py` adds a sixth Models tab, created lazily. `NebPage` is a
+`Gtk.Paned`: settings on the left; `NebViewer` on the right, a read-only
+`StructureView` with a private selection, unwrapped positions, kept camera,
+XDATCAR-style first/back/play/forward/last at 200 ms, a slider and Loop.
+`ase_neb.py` validates end states (atom count, species order, cell within
+0.001 Å), interpolates in the ASE worker (`NEB.interpolate(mic=True)`, then
+IDPP with ASE's `IDPP`/`MDMin`, 0.1 eV/Å, 100 steps, reporting convergence),
+flags short contacts, and writes `00…NN/POSCAR` with end states verbatim.
+Saving optionally adds INCAR (end-state INCAR plus the NEB preset task, now
+VTST tags in `data/incar/presets.json`) and POTCAR
+(`potcar.prepare_for_poscar_text`, exact bytes). The frozen Windows worker gains
+`--neb` and the `ase.mep`/`ase.optimize.mdmin` hidden imports (not built yet).
+User guide: `doc/neb-zh.md`. Checks: `test/testAseNeb.py` (science
+interpreter), `test/testNebPage.py` (never-shown window),
+`test/testModelsLazyGtk.py`, `test/gtk3_applet_smoke.py
+p4vasp.applet.ModelsApplet.ModelsApplet`, `test/testPotcar.py`.

@@ -124,6 +124,12 @@ def poscar_species(path):
     """Read explicit VASP5/6 species blocks; never guess from a VASP4 comment."""
     with Path(path).expanduser().open(encoding='utf-8-sig') as stream:
         lines = [stream.readline() for _ in range(7)]
+    return poscar_text_species(''.join(lines))[0]
+
+
+def poscar_text_species(text):
+    """(species block names, counts) from POSCAR text with an explicit species line."""
+    lines = (text.splitlines() + ['']*7)[:7]
     names = lines[5].split('!')[0].split()
     counts = lines[6].split('!')[0].split()
     if not names or all(re.fullmatch(r'\d+', s) for s in names):
@@ -131,7 +137,20 @@ def poscar_species(path):
     for name in names: check_name(name)
     if len(counts) != len(names) or any(not re.fullmatch(r'\d+', n) for n in counts) or not any(int(n) for n in counts):
         raise ValueError('POSCAR species/count lines do not match.')
-    return names
+    return names, [int(n) for n in counts]
+
+
+def prepare_for_poscar_text(text, store=None):
+    """Plan a POTCAR for POSCAR text (e.g. NEB images) from the saved library defaults."""
+    names, counts = poscar_text_species(text)
+    config = settings(store); library = choose_library(config)
+    records = plan(names, library, config)
+    for record, count in zip(records, counts):
+        record['count'] = count; record['electrons'] = count*record['zval']
+    return dict(library=library, version=library_label(library), records=records,
+                payload=b''.join(r['data'] for r in records),
+                cutoff=max(r['enmax'] for r in records),
+                electrons=sum(r['electrons'] for r in records))
 
 
 def structure_species(structure):

@@ -164,10 +164,14 @@
       },
       "NEB": {
         "params": {
-          "IBRION": "1",
-          "POTIM": "0.1",
-          "NSW": "500",
-          "SPRING": "-5"
+          "ICHAIN": "0",
+          "LCLIMB": ".TRUE.",
+          "SPRING": "-5",
+          "IBRION": "3",
+          "POTIM": "0",
+          "IOPT": "3",
+          "EDIFFG": "-0.01",
+          "NSW": "200"
         }
       },
       "Dimer": {

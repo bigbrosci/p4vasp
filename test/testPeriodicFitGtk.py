@@ -37,7 +37,7 @@ def main():
         window.resize(640,480);pump()
         ns['startApplet'](None,'p4vasp.applet.ModelsApplet.ModelsApplet',frame);pump()
         models=frame.embedded_applet
-        assert models.notebook.get_n_pages()==5 and not hasattr(models,'element_table')
+        assert models.notebook.get_n_pages()==6 and not hasattr(models,'element_table')
         labels=[item.get_label() for item in frame.menubar.get_children()]
         assert labels.index('Settings')+1==labels.index('Help')
         assert frame.xml.get_widget('save_settings') is None

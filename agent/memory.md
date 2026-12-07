@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-07. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
+## Models › NEB（2026-12-07，macOS）
+
+- 代码：`lib/p4vasp/ase_neb.py`（校验、IDPP／Linear、短接触、INCAR 合并、写文件夹）、`lib/p4vasp/gtk3/neb.py`（左右分栏页及 `NebViewer` 播放器）、`ModelsApplet` 第 6 页；INCAR NEB 预设为 VTST 标签（`data/incar/presets.json`）；POTCAR 用 `potcar.prepare_for_poscar_text`。用户指南 `doc/neb-zh.md`。
+- 短接触阈值 0.85×（含 H）／0.75× 为可调整的提醒值。
+- 未验证：真实反应、真实赝势保存、手动 GUI、Linux／Windows 及 Windows `--neb` 打包。本机无赝势库。下一步等待用户实际试用。
+
 ## 结构球默认 2.0×（2026-12-07，macOS）
 
 - 结构视图（启动预览、Show、Control、Show 工具栏滑块）默认 Sphere 2.0×，来源 `viewer_style`；ModeView（Vibrations／Surface）和 Models 原生预览不变。`testAseImportGtk` 在 Mac 上第 49 行 `record.radius` 既有失败，未调查。
