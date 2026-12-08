@@ -29,6 +29,10 @@ VENV="$ROOT/.venv-$BACKEND"
 "$BOOTSTRAP_PYTHON" -m venv "$VENV"
 "$VENV/bin/python" -m pip install --upgrade pip
 EXTRA=()
+if [[ "$CPU" == "--cpu" && "$(uname -s)" == Darwin ]]; then
+  echo "macOS PyTorch wheels are already CPU/Apple-GPU builds; ignoring --cpu." >&2
+  CPU=""
+fi
 if [[ "$CPU" == "--cpu" ]]; then
   # One resolve with the CPU index: back ends pin exact torch versions (fairchem: torch==X), and a
   # separate CPU torch install would be replaced by the CUDA build. X+cpu satisfies ==X and sorts higher.
