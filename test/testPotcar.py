@@ -26,7 +26,8 @@ def fake(folder, name, zval=6, functional='PE'):
 class Potcar(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        # potcar resolves library paths; macOS temp dirs sit behind /var -> /private/var.
+        self.root = Path(self.temp.name).resolve()
         target = self.root/'data/resources/potcar.json'; target.parent.mkdir(parents=True)
         shutil.copyfile(ROOT/'data/resources/potcar.json', target)
         self.store = ResourceStore(self.root, self.root/'backups', self.root/'profile')

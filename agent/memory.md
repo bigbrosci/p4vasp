@@ -1,12 +1,17 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-12-07. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-12-08. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+
+## 维护模式（2026-12-08，用户决定）
+
+- p4vasp 只修 bug，不再增加 GUI 功能；新的可视化工作放到 qrob_v3。
+- `testPotcar` 的 4 项 `/private/var` 失败已修（测试对临时目录 `resolve()`；Linux 以符号链接 `TMPDIR` 复现并验证，macOS 未重跑）。`testAseImportGtk` 第 49 行仍未调查：原生 FLTK 窗口需要 X 显示，本机 WSL 无 Xvfb，Broadway 不能替代。详见 [12 月 8 日更新](update_history/update_2026_12_08.md)。
 
 ## 接手检查点：拖放、球 2.0×、NEB、Settings General 已推送（2026-12-07 结束于 macOS）
 
 - 本次四个提交：拖放打开、结构球默认 2.0×、Models › NEB（含 INCAR VTST 标签与 POTCAR）、Settings › General。详见各节及 [12 月 7 日更新](update_history/update_2026_12_07.md)；用法见 `doc/neb-zh.md`、`doc/interface-guide-zh.md`。
 - 均为 macOS 上自动检查（部分经用户同意弹窗）。待用户：Finder 实际拖入；实际试用 NEB（真实反应、保存 INCAR／POTCAR）与 Settings；决定仅有 POSCAR 的文件夹无参数启动是否显示结构。本机无赝势库（`database/potpaw_PBE.64` 只有 README），需复制或在 General 指定。
-- 未验证：Linux／Windows（含 Windows worker `--neb` 打包）。既有问题未处理：`testPotcar` 4 项 `/private/var` 路径比较、`testAseImportGtk` 第 49 行 `record.radius`。本地 `odpdom/cODP.py`（SWIG 重生成）未提交。以上无自动执行授权，等用户指示。
+- 未验证：Linux／Windows（含 Windows worker `--neb` 打包）。既有问题未处理：`testPotcar` 4 项 `/private/var` 路径比较（12-08 已修）、`testAseImportGtk` 第 49 行 `record.radius`。本地 `odpdom/cODP.py`（SWIG 重生成）未提交。以上无自动执行授权，等用户指示。
 
 ## Settings › General（2026-12-07，macOS）
 
