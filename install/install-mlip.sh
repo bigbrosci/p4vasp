@@ -28,10 +28,16 @@ BOOTSTRAP_PYTHON="${PYTHON:-python3}"
 VENV="$ROOT/.venv-$BACKEND"
 "$BOOTSTRAP_PYTHON" -m venv "$VENV"
 "$VENV/bin/python" -m pip install --upgrade pip
+EXTRA=()
 if [[ "$CPU" == "--cpu" ]]; then
-  "$VENV/bin/python" -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+  # One resolve with the CPU index: back ends pin exact torch versions (fairchem: torch==X), and a
+  # separate CPU torch install would be replaced by the CUDA build. X+cpu satisfies ==X and sorts higher.
+  EXTRA=(--extra-index-url https://download.pytorch.org/whl/cpu)
 fi
-"$VENV/bin/python" -m pip install "${PACKAGES[@]}"
+"$VENV/bin/python" -m pip install "${EXTRA[@]}" torch "${PACKAGES[@]}"
+if [[ "$CPU" == "--cpu" ]]; then
+  "$VENV/bin/python" -c 'import sys, torch; sys.exit(0 if "+cpu" in torch.__version__ else "Expected a CPU torch build, got "+torch.__version__)'
+fi
 "$VENV/bin/python" -m pip check || echo "Warning: pip check reported conflicts (see above)." >&2
 "$VENV/bin/python" -I "$ROOT/bin/mlip_relax.py" --help > /dev/null
 printf '\n%s environment ready: %s\n' "$BACKEND" "$VENV/bin/python"
