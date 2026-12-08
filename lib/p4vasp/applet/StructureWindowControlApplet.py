@@ -132,36 +132,81 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     scale.set_name('sphere_size_toolbar_scale')
                     scale.set_digits(1)
                     scale.set_draw_value(False)
-                    scale.set_size_request(76, -1)
+                    scale.set_size_request(150, -1)
                     initial_size = structure_sphere_size()
                     scale.set_value(initial_size)
                     size_label = gtk.Gtk.Label(label=f'{initial_size:.1f}×', width_chars=4)
                     scale.set_tooltip_text('Sphere size · 1×–3×. Control offers an extended range.')
                     scale.get_accessible().set_name('Sphere size')
+                    # Compact toolbar button "●"; click opens the slider, the wheel steps by 0.1 and
+                    # shows the size on the button for a moment.
+                    sphere_button = gtk.Gtk.MenuButton(relief=gtk.Gtk.ReliefStyle.NONE)
+                    sphere_button.set_name('sphere_size_button')
+                    button_label = gtk.Gtk.Label(label='●')
+                    sphere_button.add(button_label)
+                    sphere_button.get_accessible().set_name('Sphere size')
+                    sphere_button.add_events(gtk.Gdk.EventMask.SCROLL_MASK | gtk.Gdk.EventMask.SMOOTH_SCROLL_MASK)
+                    flash = {'timer': None}
+
+                    def hide_flash():
+                        flash['timer'] = None
+                        button_label.set_text('●')
+                        return False
+
+                    def show_size(multiplier, flash_button=False):
+                        size_label.set_text(f'{multiplier:.1f}×')
+                        sphere_button.set_tooltip_text(f'Sphere size {multiplier:.1f}× · click for the slider, or scroll here')
+                        if flash_button:
+                            button_label.set_text(f'● {multiplier:.1f}×')
+                            if flash['timer']: gtk.GLib.source_remove(flash['timer'])
+                            flash['timer'] = gtk.GLib.timeout_add(1200, hide_flash)
+
+                    show_size(initial_size)
+                    sphere_button.connect('destroy', lambda *_: flash['timer'] and gtk.GLib.source_remove(flash['timer']))
 
                     def resize_spheres(widget):
                         window = owner.swin if preview else owner._cairo_window
                         multiplier = widget.get_value()
                         window.setRadiusFactor(.5 * multiplier)
-                        size_label.set_text(f'{multiplier:.1f}×')
+                        show_size(multiplier)
 
                     scale_handler = scale.connect('value-changed', resize_spheres)
 
                     def sync_sphere_size(multiplier):
                         with scale.handler_block(scale_handler):
                             scale.set_value(multiplier)
-                        size_label.set_text(f'{multiplier:.1f}×')
+                        show_size(multiplier)
 
-                    item = gtk.Gtk.ToolItem()
-                    item.set_name(name)
-                    slider = gtk.Gtk.Box(spacing=5, margin_start=5, margin_end=5)
-                    slider.pack_start(gtk.Gtk.Label(label='Sphere'), False, False, 0)
+                    def scroll_size(widget, event, scale=scale):
+                        direction = event.direction
+                        if direction == gtk.Gdk.ScrollDirection.SMOOTH:
+                            ok, _, dy = event.get_scroll_deltas()
+                            if not ok or not dy: return False
+                            step = -.1 if dy > 0 else .1
+                        elif direction in (gtk.Gdk.ScrollDirection.UP, gtk.Gdk.ScrollDirection.DOWN):
+                            step = .1 if direction == gtk.Gdk.ScrollDirection.UP else -.1
+                        else:
+                            return False
+                        scale.set_value(round(scale.get_value()+step, 1))
+                        show_size(scale.get_value(), flash_button=True)
+                        return True
+
+                    sphere_button.connect('scroll-event', scroll_size)
+                    popover = gtk.Gtk.Popover()
+                    slider = gtk.Gtk.Box(spacing=6, margin=8)
+                    slider.pack_start(gtk.Gtk.Label(label='Sphere size'), False, False, 0)
                     slider.pack_start(scale, False, False, 0)
                     slider.pack_start(size_label, False, False, 0)
-                    item.add(slider)
+                    slider.show_all()
+                    popover.add(slider)
+                    sphere_button.set_popover(popover)
+                    item = gtk.Gtk.ToolItem()
+                    item.set_name(name)
+                    item.add(sphere_button)
                     first.insert(item, -1)
                     buttons.append(item)
                     tools.sphere_scale = scale
+                    tools.sphere_button = sphere_button
                     tools.sync_sphere_size = sync_sphere_size
                     continue
                 if name.startswith('rotate_'):
@@ -174,7 +219,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     overflow = gtk.Gtk.MenuItem(label=f'Rotate {label}')
                     submenu = gtk.Gtk.Menu()
                     overflow.set_submenu(submenu)
-                    for index, (arrow, degrees) in enumerate((('↺', 15), ('↻', -15))):
+                    for index, (arrow, degrees) in enumerate((('−', -15), ('+', 15))):  # − X +
                         description = f'Rotate {label} by {degrees:+d}° about the center of mass'
                         button = gtk.Gtk.Button(label=arrow, relief=gtk.Gtk.ReliefStyle.NONE)
                         button.get_style_context().add_provider(

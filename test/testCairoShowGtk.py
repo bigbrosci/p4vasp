@@ -94,8 +94,10 @@ with tempfile.TemporaryDirectory() as directory:
     geometry_before = source.toString()
     zoom_before = window.view.zoom
     for axis, group in enumerate(window.view_tools.axis_rotations):
-        forward, label, reverse = group.get_child().get_children()
+        reverse, label, forward = group.get_child().get_children()  # − X +
         assert label.get_text() == 'XYZ'[axis]
+        assert (reverse.get_label(), forward.get_label()) == ('−', '+')
+        assert reverse.get_name().endswith('_reverse_button') and forward.get_name().endswith('_forward_button')
         assert forward.get_mapped() and reverse.get_mapped()
         start = window.view.rotation
         screen = window.view.project(pivot)[:2]
@@ -116,7 +118,8 @@ with tempfile.TemporaryDirectory() as directory:
                    for a, b in zip(screen, window.view.project(pivot)[:2]))
         proxy = group.retrieve_proxy_menu_item()
         assert proxy is not None
-        reverse_menu = proxy.get_submenu().get_children()[1]
+        reverse_menu = proxy.get_submenu().get_children()[0]  # menu follows the buttons: −15°, +15°
+        assert '-15°' in reverse_menu.get_label()
         reverse_menu.activate()
         forward.emit('clicked')
         assert all(math.isclose(a, b, abs_tol=1e-12)

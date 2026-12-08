@@ -290,6 +290,9 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
                     if widget is not window and widget.get_visible()]
         if isinstance(sidebar,StructureWindowControlApplet):
             scale = viewer.view_tools.sphere_scale
+            sphere_button = viewer.view_tools.sphere_button
+            assert sphere_button.get_mapped() and not scale.get_mapped()  # compact "● 2.0×" button
+            sphere_button.set_active(True); pump(lambda: scale.get_mapped())
             assert scale.get_mapped()
             assert scale.get_adjustment().get_lower() == 1. and scale.get_adjustment().get_upper() == 3.
             scale.set_value(3.)
@@ -299,6 +302,13 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             assert scale.get_parent().get_children()[-1].get_text() == '0.5×'
             sidebar.sss_adj.set_value(2.4)
             assert scale.get_value() == 2.4 and viewer.view.radius_factor == 1.2
+            assert sphere_button.get_child().get_text() == '●' and '2.4×' in sphere_button.get_tooltip_text()
+            up = Gdk.Event.new(Gdk.EventType.SCROLL); up.scroll.direction = Gdk.ScrollDirection.UP
+            sphere_button.emit('scroll-event', up)
+            assert scale.get_value() == 2.5 and sphere_button.get_child().get_text() == '● 2.5×'  # shown while scrolling
+            pump(lambda: sphere_button.get_child().get_text() == '●')
+            assert sphere_button.get_child().get_text() == '●'
+            sphere_button.set_active(False); pump()
             assert sidebar.xml.get_widget('toolbar1').get_parent() is None
             assert sidebar.xml.get_widget('toolbar2').get_parent() is None
             tool(viewer.view_tools,'bottom_button').emit('clicked')  # Bottom

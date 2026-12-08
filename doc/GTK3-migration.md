@@ -1071,7 +1071,10 @@ The bond toggle defaults to visible and applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
 The shared Sphere slider covers 1×–3× and maps to the same radius factor as
 Control. The toolbar readout tracks the actual value, including values chosen
-with the wider Control slider.
+with the wider Control slider. Since 2026-12-08 the toolbar shows only a compact
+"●" button: click opens the slider in a popover, scrolling over it steps by
+0.1× and shows the size on the button for about a second, and the tooltip
+gives the current size. Axis rotation buttons read "− X +" (−15° / +15°).
 The buttons on either side of X, Y and Z step the Cairo camera by +15° on the
 left and −15° on the right around the corresponding world axis through the
 mass-weighted center of the displayed structure and its replicas.
