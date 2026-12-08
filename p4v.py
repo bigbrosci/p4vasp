@@ -15,6 +15,9 @@ if __name__ == "__main__":
     if is_tools_command(cli_args):
         from p4vasp.vasp_tools_launcher import main as tools_main
         raise SystemExit(tools_main(cli_args))
+    if cli_args and cli_args[0] == 'relax':
+        from p4vasp.mlip_launcher import main as relax_main
+        raise SystemExit(relax_main(cli_args[1:]))
     if cli_args and cli_args[0] == 'bulk':
         from p4vasp.bulk_cli import main as bulk_main
         raise SystemExit(bulk_main(cli_args[1:]))

@@ -64,9 +64,20 @@ p4v POSCAR -o side.png --view side
 
 请以安装末尾打印的 source 路径为准：zsh 使用 `.zshrc`（尊重 `ZDOTDIR`），Bash 使用 `.bashrc`。新开的对应 shell 终端自动加载别名。
 
+## 机器学习力场预优化 / ML force-field pre-relaxation
+
+可选安装 `bash install/install-mlip.sh mace --cpu`（或 `fairchem`）后，用 MACE 或 Meta UMA 快速优化结构，作为 VASP 的初始结构：
+
+```bash
+p4v relax POSCAR                                 # mace-mp-medium → POSCAR_mlip、relax_mlip.traj、relax_mlip.json
+p4v relax POSCAR --model uma-s-1p1 --task oc20   # 表面＋吸附物
+```
+
+力场能量不是 VASP 能量，不要混用。详见 [机器学习力场预优化](mlip-relax-zh.md)。
+
 ## JSON 输出（供脚本和 AI 助手使用）/ JSON output
 
-以下命令加 `--json` 后，在标准输出只打印一个 JSON 对象，不打印表格或提示文字：`energy`、`structure`、`minforce`、`extract`、`supercell`、`unselect`、`sortz`、`pp`／`potcar`、`bulk`，以及无界面 DOS 分析。
+以下命令加 `--json` 后，在标准输出只打印一个 JSON 对象，不打印表格或提示文字：`energy`、`structure`、`minforce`、`extract`、`supercell`、`unselect`、`sortz`、`pp`／`potcar`、`bulk`、`relax`，以及无界面 DOS 分析。
 
 ```bash
 p4v energy . --json
