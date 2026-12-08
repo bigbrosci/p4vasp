@@ -44,6 +44,7 @@ class StructureView(ModeView):
         self.atom_drag = None
         self.editable=editable
         self.selected=selection() if selected is None else selected
+        self.marked_images={}  # atom index -> offset key of the copy the user picked
         super().__init__()
         from p4vasp.viewer_style import structure_radius_factor
         self.radius_factor=structure_radius_factor()
@@ -86,15 +87,45 @@ class StructureView(ModeView):
     def leave(self,*_):
         self.pointer=None;return False
 
-    def toggle(self,indices):
+    def toggle(self,indices,images=None):
+        """Toggle atoms; images maps an atom to the periodic copy (offset key) that was picked."""
         current=list(self.selected)
         for i in dict.fromkeys(indices):
             atom=(i,0,0,0)
-            if atom in current:current.remove(atom)
-            else:current.append(atom)
+            if atom in current:
+                current.remove(atom);self.marked_images.pop(i,None)
+            else:
+                current.append(atom)
+                if images and i in images:self.marked_images[i]=images[i]
         self.set_selection(current)
 
+    @staticmethod
+    def offset_key(offset):
+        return tuple(round(v,4) for v in offset)
+
+    def circled_images(self,chosen):
+        """Display positions to circle: the picked copy of each selected atom, else its home copy."""
+        home={}
+        for n,(i,offset) in enumerate(zip(self.indices,self.offsets)):
+            if i in chosen and i not in self.marked_images:
+                size=sum(v*v for v in offset)
+                if i not in home or size<home[i][0]:home[i]=(size,n)
+        wanted={n for _,n in home.values()}
+        for n,(i,offset) in enumerate(zip(self.indices,self.offsets)):
+            if i in chosen and self.marked_images.get(i)==self.offset_key(offset):wanted.add(n)
+        picked={self.indices[n] for n in wanted}
+        for i in chosen-picked:  # picked copy no longer displayed (fewer repeats): fall back to the nearest one
+            candidates=[(sum(v*v for v in offset),n) for n,(j,offset) in enumerate(zip(self.indices,self.offsets)) if j==i]
+            if candidates:wanted.add(min(candidates)[1])
+        return wanted
+
+    def set_data(self, data):
+        self.marked_images = {}
+        super().set_data(data)
+
     def set_selection(self, atoms):
+        kept = {atom[0] if isinstance(atom, (tuple, list)) else atom for atom in atoms}  # (i,nx,ny,nz) or i
+        self.marked_images = {i: key for i, key in self.marked_images.items() if i in kept}
         self.selected.setSelection(atoms)
         self.selected.notify(self.owner)
         self.owner.notifyAtomSelection(self.selected,self.owner)
@@ -144,11 +175,12 @@ class StructureView(ModeView):
             x0,y0,x1,y1,w,h=self.box;self.box=None
             if self.data and (w,h)==(self.get_allocated_width(),self.get_allocated_height()) and abs(x1-x0)>=3 and abs(y1-y0)>=3:
                 left,right=sorted((x0,x1));top,bottom=sorted((y0,y1))
-                picked=[]
-                for i,point in zip(self.indices,self.display_positions()):
+                picked=[];images={}
+                for i,offset,point in zip(self.indices,self.offsets,self.display_positions()):
                     x,y,z=self.project(point)
-                    if i not in self.hidden and 0<=x<=w and 0<=y<=h and left<=x<=right and top<=y<=bottom:picked.append(i)
-                self.toggle(picked)
+                    if i not in self.hidden and 0<=x<=w and 0<=y<=h and left<=x<=right and top<=y<=bottom:
+                        picked.append(i);images.setdefault(i,self.offset_key(offset))
+                self.toggle(picked,images)
             self.queue_draw();return True
         return super().release(widget,event)
 
@@ -177,8 +209,10 @@ class StructureView(ModeView):
             for n,p in enumerate(self.display_positions()):
                 x,y,z=self.project(p);i=self.indices[n]
                 radius=self.atom_screen_radius(i, z)
-                if i not in self.hidden and (px-x)**2+(py-y)**2<=radius**2:hits.append((z,i))
-            if hits:self.toggle([max(hits)[1]])
+                if i not in self.hidden and (px-x)**2+(py-y)**2<=radius**2:hits.append((z,n))
+            if hits:
+                n=max(hits)[1];i=self.indices[n]
+                self.toggle([i],{i:self.offset_key(self.offsets[n])})
             return True
         if not self.editable:return False
         shift=bool(event.state&Gdk.ModifierType.SHIFT_MASK)
@@ -212,9 +246,10 @@ class StructureView(ModeView):
             cr.set_source_rgb(*self.background);cr.paint();return False
         super().on_draw(widget,cr)
         chosen=set(self.selected.getAtoms())
+        circled=self.circled_images(chosen)
         cr.set_source_rgb(.1,.65,1.);cr.set_line_width(2.)
-        for i,p in zip(self.indices,self.display_positions()):
-            if i in chosen and i not in self.hidden:
+        for n,(i,p) in enumerate(zip(self.indices,self.display_positions())):
+            if n in circled and i not in self.hidden:
                 x,y,z=self.project(p)
                 radius=self.atom_screen_radius(i, z)+3
                 cr.new_sub_path();cr.arc(x,y,radius,0,2*math.pi);cr.stroke()
