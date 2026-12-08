@@ -45,6 +45,7 @@ class StructureView(ModeView):
         self.editable=editable
         self.selected=selection() if selected is None else selected
         self.marked_images={}  # atom index -> offset key of the copy the user picked
+        self.welcome=None  # callable(view, cr) drawn while there is no structure
         super().__init__()
         from p4vasp.viewer_style import structure_radius_factor
         self.radius_factor=structure_radius_factor()
@@ -243,7 +244,9 @@ class StructureView(ModeView):
 
     def on_draw(self,widget,cr):
         if not self.data:
-            cr.set_source_rgb(*self.background);cr.paint();return False
+            cr.set_source_rgb(*self.background);cr.paint()
+            if self.welcome is not None:self.welcome(self,cr)
+            return False
         super().on_draw(widget,cr)
         chosen=set(self.selected.getAtoms())
         circled=self.circled_images(chosen)

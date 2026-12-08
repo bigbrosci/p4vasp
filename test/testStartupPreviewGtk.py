@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as name:
     preview=frame.embedded_applet
     from p4vasp.SystemPM import SetupPM,systemlist
     empty=SetupPM();systemlist().activate(empty);pump()
-    assert preview.view.data is None and 'Open a structure' in preview.summary.get_text()
+    assert preview.view.data is None and preview.welcome_showing()  # logo, quote and the Open hint
     systemlist().activate(natives[0].system if natives[0].system is not empty else ns['getSystem'](str(poscar)));pump()
     assert preview.view.data and len(preview.view.data['positions'])==3
     assert poscar.read_bytes()==original

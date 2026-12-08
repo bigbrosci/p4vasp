@@ -27,8 +27,39 @@ class StructurePreviewApplet(Applet,SelectionListener):
         self.summary=Gtk.Label(xalign=0);self.summary.set_margin_start(8)
         self.summary.set_margin_bottom(5);self.summary.set_line_wrap(True)
         self.panel.pack_start(self.summary,False,False,0)
+        if type(self) is StructurePreviewApplet:  # the startup view, not the Show window
+            self.view.welcome=self.draw_welcome
+            self.view.connect('map',self.sync_welcome)
+            self.view.connect('unmap',self.sync_welcome)
+            self.view.connect('destroy',self.welcome_destroyed)
+            from p4vasp.gtk3 import daily_status
+            self._daily=daily_status.current()
+            if self._daily is not None:self._daily.listeners.append(self.view.queue_draw)
         self.panel.show_all()
         return self.panel
+
+    # Welcome: logo and daily quote while nothing is loaded ---------------------------
+    def draw_welcome(self,view,cr):
+        from p4vasp.gtk3.welcome import draw_welcome
+        daily=getattr(self,'_daily',None)
+        draw_welcome(view,cr,daily.quote_body if daily else '',daily.quote_source if daily else '')
+
+    def welcome_showing(self):
+        view=getattr(self,'view',None)
+        return bool(view is not None and view.welcome is not None and view.data is None and view.get_mapped())
+
+    def sync_welcome(self,*_):
+        """The quote sits under the logo while the empty view is shown, otherwise in the footer."""
+        daily=getattr(self,'_daily',None)
+        if daily is not None:daily.set_in_footer(not self.welcome_showing())
+        return False
+
+    def welcome_destroyed(self,*_):
+        daily=getattr(self,'_daily',None)
+        if daily is not None:
+            if self.view.queue_draw in daily.listeners:daily.listeners.remove(self.view.queue_draw)
+            daily.set_in_footer(True)
+        self._daily=None
 
     def openShow(self):
         from p4vasp.applet import getAppletFrame
@@ -83,9 +114,13 @@ class StructurePreviewApplet(Applet,SelectionListener):
 
     def updateSystem(self,*_):
         if self.panel is None:return
+        try:self.load_preview()
+        finally:self.sync_welcome()
+
+    def load_preview(self):
         self.view.cancel_drag()
         self.view.data=None;self.view.queue_draw()
-        self.summary.set_text('Open a structure to preview it here.')
+        self.summary.set_text('' if self.view.welcome is not None else 'Open a structure to preview it here.')
         if self.system is None:return
         try:
             source=self.display_source()
