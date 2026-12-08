@@ -1,6 +1,8 @@
 # 使用ASE生成体相结构
 
-更新日期：2026年12月8日（新增 Materials Project 导入，见第5节）。入口：左侧 **Models → bulk**。
+更新日期：2026年12月8日（新增 Materials Project 导入，见第5节；页面分区）。入口：左侧 **Models → bulk**。
+
+页面分三区：左上 **Build with ASE**（原型参数、Supercell、Build bulk），左下 **Import from Materials Project**（搜索、列表、Cell、独立的 Supercell、Import selected），右侧 **Structure**（嵌入结构图、晶胞信息、Cancel、Open 3D window、Save POSCAR、状态）。分隔条可拖动；窗口较矮时 Materials Project 区可滚动。右侧标题显示当前结构来自 ASE 还是 Materials Project 的哪个 ID。修改某一区的参数只清除由该区生成的结构。
 
 本页在p4vasp中提供参数界面，实际晶体构建调用ASE `ase.build.bulk`，超胞调用ASE重复晶胞功能。结构直接在p4vasp原生窗口预览，可保存POSCAR。bulk结果可在[Surface页](ase-surface-zh.md)点击Use bulk result作为切面来源；指数以实际生成晶胞为准。
 
@@ -45,7 +47,7 @@ hcp、bct、wurtzite需要a和c；orthorhombic需要a、b和c；rhombohedral需�
 1. 点击 **Build bulk**。
 2. 等待完成；期间设置暂时锁定，界面仍可响应，可点击Cancel取消。
 3. 查看化学式、原子数、ASE版本、实际晶胞基矢和体积。
-4. 点击 **Preview 3D**，在独立原生结构窗口旋转、缩放查看。默认显示晶胞边框，首次预览按原子和完整晶胞共同取景，避免晶胞角落被裁出窗口。
+4. 结构自动显示在右侧嵌入图中（拖动旋转、滚轮缩放）。需要原生 3D 窗口时点击 **Open 3D window**，在独立原生结构窗口旋转、缩放查看。默认显示晶胞边框，首次预览按原子和完整晶胞共同取景，避免晶胞角落被裁出窗口。
 
 例如：Cu，fcc，cubic，a=3.615 Å，重复2×2×2，应得到32个Cu原子，晶胞边长7.23 Å。
 
@@ -74,8 +76,8 @@ Python 脚本只需 ASE，可编辑其中的 `REQUEST`，建议使用保存时�
 ## 5. 从 Materials Project 导入（2026-12-08）
 
 1. 先在 **Settings → p4vasp data → General → Materials Project** 填入 API key 并点 Save。key 在 materialsproject.org 登录后的账户页（Dashboard / API）获取。key 只保存在 `~/.p4vasp/mp_api_key`（仅本人可读），不进 `~/.p4vasp/resources`、备份、Git 或保存的结构文件夹；未保存时也读取环境变量 `MP_API_KEY` 或 `PMG_MAPI_KEY`。
-2. 在 bulk 页展开 **Import from Materials Project**，输入 ID（`mp-149`，可多个）、化学式（`Fe2O3`，可用 `*`）或化学体系（`Li-Fe-O`），点 Search。列表按 energy above hull 由低到高显示最多 50 条（不含已废弃条目），列出空间群、原子数及 stable／theoretical 标记。
-3. 选中一行，选择 Cell：`as stored`（数据库中的计算晶胞）、`primitive` 或 `conventional`（pymatgen 标准化，symprec 0.1），上方 Supercell n1–n3 同样生效；点 Import selected 或双击该行。随后 Preview 3D、Save POSCAR 和 Surface 页的 Use bulk result 与普通 bulk 结果相同。
+2. 在 bulk 页左下 **Import from Materials Project** 区输入 ID（`mp-149`，可多个）、化学式（`Fe2O3`，可用 `*`）或化学体系（`Li-Fe-O`），点 Search。列表按 energy above hull 由低到高显示最多 50 条（不含已废弃条目），列出空间群、原子数及 stable／theoretical 标记。
+3. 选中一行，选择 Cell：`as stored`（数据库中的计算晶胞）、`primitive` 或 `conventional`（pymatgen 标准化，symprec 0.1），并在本区的 Supercell n1–n3 设置超胞（与 ASE 区的超胞互不影响）；点 Import selected 或双击该行。结构显示在右侧，随后 Open 3D window、Save POSCAR 和 Surface 页的 Use bulk result 与普通 bulk 结果相同。
 4. Save POSCAR 生成新文件夹（默认名如 `mp-149_Si8`），包含 `POSCAR` 和 `mp_source.json`（ID、数据库版本、晶胞选择、重复数、获取时间；不含 key）。不生成 rebuild 脚本：重新获取需要网络和 key，数据库也可能更新。
 
 说明：导入的是数据库中的 DFT 弛豫结构（泛函视条目而定），晶格常数不等于你的计算设置下的优化结果，使用前请核对。请求在独立科学进程中经官方 REST 接口（`api.materialsproject.org`，请求头 `X-API-KEY`）完成，使用 Python 标准库 urllib 和已有的 pymatgen，不新增依赖；GUI 进程不导入 pymatgen，超时 60 秒，可取消。

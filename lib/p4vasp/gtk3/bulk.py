@@ -1,4 +1,5 @@
-"""ASE-backed bulk settings, structure preview and portable replay export."""
+"""Bulk page: build with ASE (top left), import from the Materials Project (bottom left),
+the current structure with preview and save on the right."""
 from io import StringIO
 import re
 from p4vasp.gtk3 import Gtk, GLib
@@ -7,11 +8,37 @@ from p4vasp.gtk3.single_atom import InputFolderDialog
 from p4vasp.ase_bulk import CRYSTALS, BulkTask, parameters
 
 
+def section(title, child, scroll=True):
+    """Framed section with a bold title; scroll=False keeps the whole child visible."""
+    frame = Gtk.Frame()
+    label = Gtk.Label(xalign=0)
+    label.set_markup('<b>%s</b>' % GLib.markup_escape_text(title))
+    frame.set_label_widget(label)
+    child.set_border_width(8)
+    if scroll:
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.add(child)
+        child = scrolled
+    frame.add(child)
+    return frame
+
+
+def repeat_row(widgets):
+    box = Gtk.Box(spacing=6)
+    for title, widget in zip(('n1', 'n2', 'n3'), widgets):
+        widget.set_width_chars(3)
+        box.pack_start(Gtk.Label(label=title), False, False, 0)
+        box.pack_start(widget, True, True, 0)
+    return box
+
+
 class BulkPage(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.set_border_width(8)
         self.result = None
+        self.result_origin = None  # 'ase' or 'mp': which section made the current structure
         self.task = None
         self.alive = True
         self.directory = None
@@ -36,40 +63,67 @@ class BulkPage(Gtk.Box):
             self.fields[key] = widget
             grid.attach(Gtk.Label(label=label, xalign=0), (index%2)*2, 3+index//2, 1, 1)
             grid.attach(widget, (index%2)*2+1, 3+index//2, 1, 1)
-        repeats = Gtk.Box(spacing=6)
         self.repeat = [entry('1') for _ in range(3)]
-        for title, widget in zip(('n1', 'n2', 'n3'), self.repeat):
-            repeats.pack_start(Gtk.Label(label=title), False, False, 0)
-            repeats.pack_start(widget, True, True, 0)
         grid.attach(Gtk.Label(label='Supercell', xalign=0), 0, 6, 1, 1)
-        grid.attach(repeats, 1, 6, 3, 1)
+        grid.attach(repeat_row(self.repeat), 1, 6, 3, 1)
         self.settings = grid
-        self.pack_start(grid, False, False, 0)
-        self.mp_section = self.create_mp_section()
-        self.pack_start(self.mp_section, False, False, 0)
-        actions = Gtk.Box(spacing=8)
         self.build_button = Gtk.Button(label='Build bulk')
-        self.cancel_button = Gtk.Button(label='Cancel')
-        self.preview_button = Gtk.Button(label='Preview 3D')
-        self.save_button = Gtk.Button(label='Save POSCAR')
-        for button in (self.build_button, self.cancel_button, self.preview_button, self.save_button):
-            actions.pack_start(button, False, False, 0)
-        self.pack_start(actions, False, False, 0)
+        ase_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        ase_box.pack_start(grid, False, False, 0)
+        row = Gtk.Box(spacing=8)
+        row.pack_start(self.build_button, False, False, 0)
+        ase_box.pack_start(row, False, False, 0)
+        note = Gtk.Label(xalign=0, label='Ideal crystal from a prototype; lattice values are your inputs, not optimized results.')
+        note.set_line_wrap(True); note.get_style_context().add_class('dim-label')
+        ase_box.pack_start(note, False, False, 0)
+        self.ase_section = section('Build with ASE', ase_box, scroll=False)
+        self.mp_section = section('Import from Materials Project', self.create_mp_box())  # scrolls on short screens
+        left = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
+        left.pack1(self.ase_section, False, False)  # ASE keeps its form height; MP results get the rest
+        left.pack2(self.mp_section, True, False)
+        self.left_pane = left
+
+        right_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        from p4vasp.Selection import Selection
+        from p4vasp.gtk3.structure_view import StructureView
+        self.structure_view = StructureView(self, editable=False, selected=Selection())
+        self.structure_view.show_cell = True
+        self.structure_view.default_zoom = 1.
+        self.structure_view.set_size_request(260, 220)
+        self.structure_view.set_hexpand(True); self.structure_view.set_vexpand(True)
+        right_box.pack_start(self.structure_view, True, True, 0)
         self.summary = Gtk.Label(xalign=0)
         self.summary.set_line_wrap(True)
         self.summary.set_selectable(True)
-        self.summary.set_max_width_chars(70)
-        self.pack_start(self.summary, False, False, 0)
-        self.status = Gtk.Label(label='Build a periodic crystal with ASE. Lattice values are user inputs, not optimized results.', xalign=0)
+        self.summary.set_max_width_chars(60)
+        right_box.pack_start(self.summary, False, False, 0)
+        actions = Gtk.Box(spacing=8)
+        self.cancel_button = Gtk.Button(label='Cancel')
+        self.preview_button = Gtk.Button(label='Open 3D window')
+        self.save_button = Gtk.Button(label='Save POSCAR')
+        for button in (self.cancel_button, self.preview_button, self.save_button):
+            actions.pack_start(button, False, False, 0)
+        right_box.pack_start(actions, False, False, 0)
+        self.status = Gtk.Label(label='Build a crystal with ASE (top left) or import one from the Materials Project (bottom left).', xalign=0)
         self.status.set_line_wrap(True)
-        self.status.set_max_width_chars(70)
-        self.pack_start(self.status, False, False, 0)
+        self.status.set_max_width_chars(60)
+        right_box.pack_start(self.status, False, False, 0)
+        self.structure_section = section('Structure', right_box, scroll=False)
+        self.structure_title = self.structure_section.get_label_widget()
+
+        paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
+        paned.pack1(left, False, False)  # settings keep their width; the structure view grows
+        paned.pack2(self.structure_section, True, False)
+        self.paned = paned
+        self.pack_start(paned, True, True, 0)
         self.build_button.connect('clicked', self.build)
         self.cancel_button.connect('clicked', self.cancel)
         self.preview_button.connect('clicked', self.preview)
         self.save_button.connect('clicked', self.save)
         for widget in (self.name, self.crystal, self.mode, *self.fields.values(), *self.repeat):
-            widget.connect('changed', self.changed)
+            widget.connect('changed', self.changed, 'ase')
+        for widget in (self.mp_cell, *self.mp_repeat):
+            widget.connect('changed', self.changed, 'mp')
         from p4vasp.gtk3.install_hint import InstallHint
         self.install_hint = InstallHint('ASE', 'install-science.sh')
         self.pack_end(self.install_hint, False, False, 0)
@@ -78,11 +132,9 @@ class BulkPage(Gtk.Box):
         self.set_busy(False)
 
     # Materials Project ------------------------------------------------------------
-    def create_mp_section(self):
+    def create_mp_box(self):
         from p4vasp.mp_import import CELLS
-        expander = Gtk.Expander(label='Import from Materials Project')
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        box.set_border_width(4)
         row = Gtk.Box(spacing=6)
         self.mp_query = entry('')
         self.mp_query.set_placeholder_text('mp-149, Fe2O3 or Li-Fe-O')
@@ -102,24 +154,27 @@ class BulkPage(Gtk.Box):
         self.mp_view.connect('row-activated', lambda *_: self.mp_import())
         scrolled = Gtk.ScrolledWindow()
         scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-        scrolled.set_min_content_height(130)
+        scrolled.set_min_content_height(110)
         scrolled.add(self.mp_view)
         box.pack_start(scrolled, True, True, 0)
-        row = Gtk.Box(spacing=6)
+        grid = Gtk.Grid(column_spacing=10, row_spacing=6)
         self.mp_cell = Gtk.ComboBoxText()
         for name in CELLS: self.mp_cell.append_text(name)
         self.mp_cell.set_active(0)
+        self.mp_repeat = [entry('1') for _ in range(3)]
+        grid.attach(Gtk.Label(label='Cell', xalign=0), 0, 0, 1, 1); grid.attach(self.mp_cell, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label='Supercell', xalign=0), 0, 1, 1, 1); grid.attach(repeat_row(self.mp_repeat), 1, 1, 1, 1)
+        box.pack_start(grid, False, False, 0)
+        row = Gtk.Box(spacing=6)
         self.mp_import_button = Gtk.Button(label='Import selected')
         self.mp_import_button.connect('clicked', lambda *_: self.mp_import())
-        row.pack_start(Gtk.Label(label='Cell'), False, False, 0); row.pack_start(self.mp_cell, False, False, 0)
         row.pack_start(self.mp_import_button, False, False, 0)
         box.pack_start(row, False, False, 0)
-        note = Gtk.Label(xalign=0, label='Imports the computed (DFT-relaxed) structure; Supercell n1–n3 above applies. '
+        note = Gtk.Label(xalign=0, label='Computed (DFT-relaxed) structures. '
                                          'Set the API key in Settings › p4vasp data › General.')
-        note.set_line_wrap(True); note.set_max_width_chars(70)
+        note.set_line_wrap(True); note.get_style_context().add_class('dim-label')
         box.pack_start(note, False, False, 0)
-        expander.add(box)
-        return expander
+        return box
 
     def mp_selected(self):
         model, rows = self.mp_view.get_selection().get_selected()
@@ -175,24 +230,63 @@ class BulkPage(Gtk.Box):
         material_id = self.mp_selected()
         if material_id is None or self.task is not None: return
         request = dict(action='fetch', material_id=material_id, cell=self.mp_cell.get_active_text(),
-                       repeat=[w.get_text().strip() for w in self.repeat])
+                       repeat=[w.get_text().strip() for w in self.mp_repeat])
+        self.clear_result()
+        self.mp_task(request, 'Importing %s from the Materials Project' % material_id, self.finished)
+
+    # Structure (right) ------------------------------------------------------------
+    def notifyAtomSelection(self, selection, origin):  # StructureView owner hooks (read-only view)
+        self.structure_view.queue_draw()
+
+    def editable_source(self):
+        return None
+
+    def edit(self, *args, **kwargs):
+        pass
+
+    def show_structure(self):
+        from p4vasp.gtk3.structure_view import structure_data
+        data = None
+        if self.result is not None:
+            try:
+                from p4vasp.Structure import Structure
+                structure = Structure()
+                structure.read(StringIO(self.result['poscar']))
+                data = structure_data(structure)
+            except Exception as error:
+                self.status.set_text('Structure view: %s' % error)
+        if data:
+            self.structure_view.set_data(data)
+            self.structure_view.pan = (0., 0., 0.)
+        else:
+            self.structure_view.data = None
+        self.structure_view.set_selection([])
+        source = (self.result or {}).get('source')
+        title = ('Structure' if self.result is None else
+                 'Structure — Materials Project %s' % source['material_id'] if source else 'Structure — ASE')
+        self.structure_title.set_markup('<b>%s</b>' % GLib.markup_escape_text(title))
+        self.structure_view.queue_draw()
+
+    def clear_result(self):
         self.result = None
+        self.result_origin = None
         self.summary.set_text('')
         self.close_preview()
-        self.mp_task(request, 'Importing %s from the Materials Project' % material_id, self.finished)
+        self.show_structure()
 
     def update_fields(self):
         active = CRYSTALS[self.crystal.get_active_text()]
         for key, widget in self.fields.items(): widget.set_sensitive(key in active)
 
-    def changed(self, *_):
+    def changed(self, widget=None, origin='ase'):
+        """A setting changed: clear the structure only if that section made it."""
         self.update_fields()
-        self.result = None
-        self.summary.set_text('')
+        if self.result is None or self.result_origin != origin: return
+        self.clear_result()
         self.preview_button.set_sensitive(False)
         self.save_button.set_sensitive(False)
-        self.status.set_text('Settings changed. Click Build bulk to generate the new structure.')
-        self.close_preview()
+        self.status.set_text('Settings changed. Click Build bulk to generate the new structure.' if origin == 'ase'
+                             else 'Cell or supercell changed. Click Import selected to import again.')
 
     def request(self):
         result = {'name': self.name.get_text().strip(), 'crystal': self.crystal.get_active_text(),
@@ -205,6 +299,8 @@ class BulkPage(Gtk.Box):
         self.settings.set_sensitive(not busy)
         self.mp_query.set_sensitive(not busy)
         self.mp_search_button.set_sensitive(not busy)
+        self.mp_cell.set_sensitive(not busy)
+        for widget in self.mp_repeat: widget.set_sensitive(not busy)
         self.mp_import_button.set_sensitive(not busy and self.mp_selected() is not None)
         self.build_button.set_sensitive(not busy)
         self.cancel_button.set_sensitive(busy)
@@ -216,9 +312,7 @@ class BulkPage(Gtk.Box):
         try: request = self.request()
         except ValueError as error:
             self.status.set_text(str(error)); return
-        self.result = None
-        self.summary.set_text('')
-        self.close_preview()
+        self.clear_result()
         task = BulkTask(request, lambda result, error: GLib.idle_add(self.finished, task, result, error))
         self.task = task
         self.set_busy(True)
@@ -234,6 +328,7 @@ class BulkPage(Gtk.Box):
             self.status.set_text(error)
         else:
             self.result = result
+            self.result_origin = 'mp' if result.get('source') else 'ase'
             rows = '\n'.join('  '+'  '.join('%.6g'%v for v in row) for row in result['cell'])
             source = result.get('source')
             if source:
@@ -249,6 +344,7 @@ class BulkPage(Gtk.Box):
                 self.summary.set_text('%s · %d atoms · ASE %s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
                                       (result['formula'], result['atoms'], result['ase_version'], rows, result['volume']))
                 self.status.set_text('Bulk generated. Preview or save POSCAR to a new folder. Open the saved file in p4vasp for editing.')
+        self.show_structure()
         self.set_busy(False)
         return False
 

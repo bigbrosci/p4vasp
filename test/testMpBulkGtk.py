@@ -102,8 +102,16 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         # Surface › Use bulk result reads poscar/formula/request.
         assert page.result['request']['name'] == 'Si' and page.result['poscar'].startswith('mp-149 Si')
 
-        # Editing the supercell clears the import like any bulk change.
-        page.repeat[0].set_text('2'); assert page.result is None
+        # Layout: ASE top left, MP bottom left, structure right; the import is shown embedded.
+        assert page.left_pane.get_child1() is page.ase_section and page.left_pane.get_child2() is page.mp_section
+        assert page.paned.get_child2() is page.structure_section
+        assert page.structure_view.data is not None and len(page.structure_view.data['symbols']) == 8
+        assert 'Materials Project mp-149' in page.structure_title.get_text()
+
+        # ASE settings leave an MP import alone; the MP supercell clears it.
+        page.repeat[0].set_text('2'); assert page.result is not None
+        page.mp_repeat[0].set_text('2'); assert page.result is None
+        assert page.structure_view.data is None and page.structure_title.get_text() == 'Structure'
 
         # No key: nothing starts.
         mp_key.save('')
