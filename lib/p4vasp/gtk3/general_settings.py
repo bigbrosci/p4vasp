@@ -38,6 +38,19 @@ class GeneralSettings(Gtk.Box):
                                            'The Sphere slider still changes the open view.')
         note.set_line_wrap(True)
         grid.attach(note, 1, 5, 2, 1)
+
+        grid.attach(self.heading('Materials Project'), 0, 6, 3, 1)
+        self.mp_key = entry('')
+        self.mp_key.set_visibility(False)
+        self.mp_key.set_placeholder_text('API key for Models › bulk › Materials Project')
+        self.mp_key.connect('changed', lambda *_: self.describe_mp_key())
+        self.mp_show = Gtk.CheckButton(label='Show')
+        self.mp_show.connect('toggled', lambda button: self.mp_key.set_visibility(button.get_active()))
+        grid.attach(Gtk.Label(label='API key', xalign=0), 0, 7, 1, 1)
+        grid.attach(self.mp_key, 1, 7, 1, 1)
+        grid.attach(self.mp_show, 2, 7, 1, 1)
+        self.mp_info = Gtk.Label(xalign=0); self.mp_info.set_line_wrap(True); self.mp_info.set_selectable(True)
+        grid.attach(self.mp_info, 1, 8, 2, 1)
         self.pack_start(grid, False, False, 0)
 
         actions = Gtk.Box(spacing=6)
@@ -61,10 +74,14 @@ class GeneralSettings(Gtk.Box):
             self.potcar_text, self.potcar_original = self.store.read('potcar')
             self.library.set_text(json.loads(self.potcar_text)['library'])
             self.sphere.set_value(float(load(self.store)['sphere_size']))
+            from p4vasp import mp_key
+            self.mp_saved = mp_key.saved_key()
+            self.mp_key.set_text(self.mp_saved)
             self.status.set_text('Personal settings are stored in ~/.p4vasp/resources and survive Git updates.')
         except Exception as error:
             self.status.set_text('Cannot load settings: %s' % error)
         self.describe_library()
+        self.describe_mp_key()
 
     def library_config(self):
         config = json.loads(self.potcar_text)
@@ -83,6 +100,24 @@ class GeneralSettings(Gtk.Box):
             self.library_info.set_text('Not usable: %s' % error)
             return None
 
+    def describe_mp_key(self):
+        from p4vasp import mp_key
+        text = self.mp_key.get_text().strip()
+        if text:
+            try: mp_key.validate(text)
+            except ValueError as error:
+                self.mp_info.set_text(str(error)); return
+            where = 'saved' if text == getattr(self, 'mp_saved', '') else 'not saved yet'
+            self.mp_info.set_text('Key %s (%s). Stored only in %s, readable by you alone; '
+                                  'never in Git, backups or saved folders.' % (mp_key.masked(text), where, mp_key.key_path()))
+            return
+        key, source = mp_key.load()
+        if source.startswith(('MP_', 'PMG_')):
+            self.mp_info.set_text('No saved key; using the %s environment variable (%s).' % (source, mp_key.masked(key)))
+        else:
+            self.mp_info.set_text('No key. Get one from your account at materialsproject.org (Dashboard / API), '
+                                  'paste it here and click Save.')
+
     def browse(self, *_):
         from p4vasp.gtk3.file_dialogs import FolderDialog
         from p4vasp.potcar import library_root
@@ -96,7 +131,10 @@ class GeneralSettings(Gtk.Box):
         if value and self.describe_library() is None:
             self.status.set_text('Not saved: choose a folder that holds element/POTCAR folders, or click Auto.')
             return False
+        from p4vasp import mp_key
+        key = self.mp_key.get_text().strip()
         try:
+            if key: mp_key.validate(key)  # check everything before writing anything
             config = self.library_config()
             saved = []
             if config['library'] != json.loads(self.potcar_text)['library']:
@@ -106,10 +144,13 @@ class GeneralSettings(Gtk.Box):
             if size != float(general_settings.load(self.store)['sphere_size']):
                 general_settings.save(self.store, dict(sphere_size=size))
                 saved.append('sphere size %.1f×' % size)
+            if key != getattr(self, 'mp_saved', ''):
+                mp_key.save(key)
+                saved.append('Materials Project key' if key else 'removal of the Materials Project key')
         except Exception as error:
             self.status.set_text('Not saved: %s' % error)
             return False
         self.load()
-        self.status.set_text(('Saved %s. New structure views use the new sphere size.' % ' and '.join(saved))
-                             if saved else 'No changes to save.')
+        note = ' New structure views use the new sphere size.' if any(s.startswith('sphere') for s in saved) else ''
+        self.status.set_text(('Saved %s.%s' % (' and '.join(saved), note)) if saved else 'No changes to save.')
         return True

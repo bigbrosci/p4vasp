@@ -31,10 +31,13 @@ def main():
         elif kind=='--vibrations':
             from p4vasp.vibrations import run_request
             result={'ok':True,'result':run_request(request)}
+        elif kind=='--mp':
+            from p4vasp.mp_import import run_request
+            result={'ok':True,'result':run_request(request)}
         elif kind=='--smiles':
             from p4vasp.smiles_builder import build_geometry
             result=build_geometry(request.get('smiles'))
-        else:raise ValueError('Use --bulk, --surface, --neb, --read-structure, --vibrations or --smiles with a JSON request on stdin.')
+        else:raise ValueError('Use --bulk, --surface, --neb, --mp, --read-structure, --vibrations or --smiles with a JSON request on stdin.')
         print(json.dumps(result,ensure_ascii=True),flush=True)
         return 0
     except Exception as error:

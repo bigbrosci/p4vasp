@@ -4,7 +4,8 @@ Last updated: 2026-12-08. This is a repository navigation and handoff document. 
 
 ## 维护模式（2026-12-08，用户决定）
 
-- p4vasp 只修 bug，不再增加 GUI 功能；新的可视化工作放到 qrob_v3。
+- p4vasp 只修 bug，不再增加 GUI 功能；新的可视化工作放到 qrob_v3。例外（用户当日明确要求）：Models › bulk 的 Materials Project 导入。qrob_v3 的同类功能由用户在 qrob_v3 专用对话中做，本仓库对话不改 qrob_v3。
+- Materials Project 导入：`lib/p4vasp/mp_import.py`（科学 worker；REST `api.materialsproject.org/materials/summary/`，头 `X-API-KEY`，urllib＋pymatgen，无新依赖）、`lib/p4vasp/mp_key.py`（key 存 `~/.p4vasp/mp_api_key` 0600，不进 resources／备份；回退 `MP_API_KEY`／`PMG_MAPI_KEY`）、`gtk3/bulk.py` 折叠区、`gtk3/general_settings.py` key 输入；Windows worker `--mp`（spec 加 hiddenimports，未打包验证）。测试 `testMpImport`（science）、`testMpBulkGtk`（可 Broadway，用 `test/mp_fake_worker.py`）。未用真实 key 联网验证。
 - `testPotcar` 的 4 项 `/private/var` 失败已修（测试对临时目录 `resolve()`；Linux 以符号链接 `TMPDIR` 复现并验证，macOS 未重跑）。`testAseImportGtk` 第 49 行仍未调查：原生 FLTK 窗口需要 X 显示，本机 WSL 无 Xvfb，Broadway 不能替代。详见 [12 月 8 日更新](update_history/update_2026_12_08.md)。
 
 ## 接手检查点：拖放、球 2.0×、NEB、Settings General 已推送（2026-12-07 结束于 macOS）

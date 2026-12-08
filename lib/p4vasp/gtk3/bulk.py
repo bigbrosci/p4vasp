@@ -45,6 +45,8 @@ class BulkPage(Gtk.Box):
         grid.attach(repeats, 1, 6, 3, 1)
         self.settings = grid
         self.pack_start(grid, False, False, 0)
+        self.mp_section = self.create_mp_section()
+        self.pack_start(self.mp_section, False, False, 0)
         actions = Gtk.Box(spacing=8)
         self.build_button = Gtk.Button(label='Build bulk')
         self.cancel_button = Gtk.Button(label='Cancel')
@@ -75,6 +77,110 @@ class BulkPage(Gtk.Box):
         self.update_fields()
         self.set_busy(False)
 
+    # Materials Project ------------------------------------------------------------
+    def create_mp_section(self):
+        from p4vasp.mp_import import CELLS
+        expander = Gtk.Expander(label='Import from Materials Project')
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.set_border_width(4)
+        row = Gtk.Box(spacing=6)
+        self.mp_query = entry('')
+        self.mp_query.set_placeholder_text('mp-149, Fe2O3 or Li-Fe-O')
+        self.mp_query.connect('activate', self.mp_search)
+        self.mp_search_button = Gtk.Button(label='Search')
+        self.mp_search_button.connect('clicked', self.mp_search)
+        row.pack_start(self.mp_query, True, True, 0); row.pack_start(self.mp_search_button, False, False, 0)
+        box.pack_start(row, False, False, 0)
+        # ID, formula, space group, E above hull, sites, notes
+        self.mp_rows = Gtk.ListStore(str, str, str, str, str, str)
+        self.mp_view = Gtk.TreeView(model=self.mp_rows)
+        for index, title in enumerate(('ID', 'Formula', 'Space group', 'E above hull (eV/atom)', 'Sites', 'Notes')):
+            column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=index)
+            column.set_resizable(True); column.set_sort_column_id(index)
+            self.mp_view.append_column(column)
+        self.mp_view.get_selection().connect('changed', lambda *_: self.set_busy(self.task is not None))
+        self.mp_view.connect('row-activated', lambda *_: self.mp_import())
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_min_content_height(130)
+        scrolled.add(self.mp_view)
+        box.pack_start(scrolled, True, True, 0)
+        row = Gtk.Box(spacing=6)
+        self.mp_cell = Gtk.ComboBoxText()
+        for name in CELLS: self.mp_cell.append_text(name)
+        self.mp_cell.set_active(0)
+        self.mp_import_button = Gtk.Button(label='Import selected')
+        self.mp_import_button.connect('clicked', lambda *_: self.mp_import())
+        row.pack_start(Gtk.Label(label='Cell'), False, False, 0); row.pack_start(self.mp_cell, False, False, 0)
+        row.pack_start(self.mp_import_button, False, False, 0)
+        box.pack_start(row, False, False, 0)
+        note = Gtk.Label(xalign=0, label='Imports the computed (DFT-relaxed) structure; Supercell n1–n3 above applies. '
+                                         'Set the API key in Settings › p4vasp data › General.')
+        note.set_line_wrap(True); note.set_max_width_chars(70)
+        box.pack_start(note, False, False, 0)
+        expander.add(box)
+        return expander
+
+    def mp_selected(self):
+        model, rows = self.mp_view.get_selection().get_selected()
+        return model[rows][0] if rows is not None else None
+
+    def mp_task(self, request, label, done):
+        from p4vasp.mp_key import load
+        from p4vasp.mp_import import worker_command
+        if self.task is not None: return
+        key = load()[0]
+        if not key:
+            self.status.set_text('No Materials Project API key. Add it in Settings › p4vasp data › General.')
+            return
+        request = dict(request, api_key=key)
+        task = BulkTask(request, lambda result, error: GLib.idle_add(done, task, result, error),
+                        timeout=60, command_factory=worker_command, label=label)
+        self.task = task
+        self.set_busy(True)
+        self.status.set_text(label+'…')
+        task.start()
+
+    def mp_search(self, *_):
+        from p4vasp.mp_import import parse_query
+        query = self.mp_query.get_text().strip()
+        try: parse_query(query)
+        except ValueError as error:
+            self.status.set_text(str(error)); return
+        self.mp_task(dict(action='search', query=query), 'Searching the Materials Project', self.mp_found)
+
+    def mp_found(self, task, result, error):
+        if not self.alive or self.task is not task: return False
+        self.task = None
+        if task.cancelled.is_set(): error = 'Materials Project search cancelled.'
+        if error:
+            self.status.set_text(error)
+        else:
+            self.mp_rows.clear()
+            for row in result['rows']:
+                hull = row['energy_above_hull']
+                notes = ', '.join(note for note, flag in (('stable', row['is_stable']), ('theoretical', row['theoretical'])) if flag)
+                self.mp_rows.append([row['material_id'], row['formula'],
+                                     '%s (%s)' % (row['spacegroup'], row['spacegroup_number']) if row['spacegroup'] else '',
+                                     '' if hull is None else '%.3f' % hull, '' if row['nsites'] is None else str(row['nsites']), notes])
+            shown = len(result['rows'])
+            self.status.set_text(('No matching entries.' if not shown else
+                                  'Showing %d of %d entries, lowest energy above hull first. Select one and click Import selected.'
+                                  % (shown, result['total'])))
+            if shown: self.mp_view.get_selection().select_path(Gtk.TreePath.new_first())
+        self.set_busy(False)
+        return False
+
+    def mp_import(self):
+        material_id = self.mp_selected()
+        if material_id is None or self.task is not None: return
+        request = dict(action='fetch', material_id=material_id, cell=self.mp_cell.get_active_text(),
+                       repeat=[w.get_text().strip() for w in self.repeat])
+        self.result = None
+        self.summary.set_text('')
+        self.close_preview()
+        self.mp_task(request, 'Importing %s from the Materials Project' % material_id, self.finished)
+
     def update_fields(self):
         active = CRYSTALS[self.crystal.get_active_text()]
         for key, widget in self.fields.items(): widget.set_sensitive(key in active)
@@ -97,6 +203,9 @@ class BulkPage(Gtk.Box):
 
     def set_busy(self, busy):
         self.settings.set_sensitive(not busy)
+        self.mp_query.set_sensitive(not busy)
+        self.mp_search_button.set_sensitive(not busy)
+        self.mp_import_button.set_sensitive(not busy and self.mp_selected() is not None)
         self.build_button.set_sensitive(not busy)
         self.cancel_button.set_sensitive(busy)
         self.preview_button.set_sensitive(not busy and self.result is not None)
@@ -119,16 +228,27 @@ class BulkPage(Gtk.Box):
     def finished(self, task, result, error):
         if not self.alive or self.task is not task: return False
         self.task = None
-        if task.cancelled.is_set(): error = 'Bulk generation cancelled.'
+        if task.cancelled.is_set(): error = task.label+' cancelled.'
         if error:
             self.result = None
             self.status.set_text(error)
         else:
             self.result = result
             rows = '\n'.join('  '+'  '.join('%.6g'%v for v in row) for row in result['cell'])
-            self.summary.set_text('%s · %d atoms · ASE %s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
-                                  (result['formula'], result['atoms'], result['ase_version'], rows, result['volume']))
-            self.status.set_text('Bulk generated. Preview or save POSCAR to a new folder. Open the saved file in p4vasp for editing.')
+            source = result.get('source')
+            if source:
+                origin = '%s (%s) · Materials Project %s · %s cell\nSpace group %s (%s) · E above hull %s eV/atom' % (
+                    source['material_id'], source['formula_pretty'], source['database_version'] or '', source['cell'],
+                    source['spacegroup'], source['spacegroup_number'],
+                    '?' if source['energy_above_hull'] is None else '%.3f' % source['energy_above_hull'])
+                self.summary.set_text('%s · %d atoms\n%s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
+                                      (result['formula'], result['atoms'], origin, rows, result['volume']))
+                self.status.set_text('Imported a computed (DFT-relaxed) structure. Preview or save POSCAR to a new folder; '
+                                     'check the functional and lattice before reuse.')
+            else:
+                self.summary.set_text('%s · %d atoms · ASE %s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
+                                      (result['formula'], result['atoms'], result['ase_version'], rows, result['volume']))
+                self.status.set_text('Bulk generated. Preview or save POSCAR to a new folder. Open the saved file in p4vasp for editing.')
         self.set_busy(False)
         return False
 
@@ -159,11 +279,20 @@ class BulkPage(Gtk.Box):
         from p4vasp.bulk_replay import bulk_contents
         from p4vasp.single_atom_inputs import write_contents
         result = self.result
-        name = re.sub('[^A-Za-z0-9_-]', '_', result['formula'])+'_bulk'
+        source = result.get('source')
+        if source:
+            import json
+            name = re.sub('[^A-Za-z0-9_-]', '_', source['material_id']+'_'+result['formula'])
+            contents = {'POSCAR': result['poscar'], 'mp_source.json': json.dumps(source, indent=2, ensure_ascii=False)+'\n'}
+            summary = ('Creates a new folder with POSCAR and mp_source.json (Materials Project ID, database version, '
+                       'cell choice and date; no API key).')
+        else:
+            name = re.sub('[^A-Za-z0-9_-]', '_', result['formula'])+'_bulk'
+            contents = bulk_contents(result)
+            summary = 'Creates a new folder with POSCAR, rebuild_bulk.py and rebuild_bulk.sh.'
         output = InputFolderDialog(self.parent_window(), result['formula'], self.directory,
-            title='Save bulk POSCAR', folder_name=name,
-            summary='Creates a new folder with POSCAR, rebuild_bulk.py and rebuild_bulk.sh.',
-            writer=lambda parent, name: write_contents(bulk_contents(result), parent, name),
+            title='Save bulk POSCAR', folder_name=name, summary=summary,
+            writer=lambda parent, name: write_contents(contents, parent, name),
             action_label='Save POSCAR').run()
         if output is not None:
             self.directory = output.parent

@@ -1,6 +1,6 @@
 # 使用ASE生成体相结构
 
-更新日期：2026年11月4日。入口：左侧 **Models → bulk**。
+更新日期：2026年12月8日（新增 Materials Project 导入，见第5节）。入口：左侧 **Models → bulk**。
 
 本页在p4vasp中提供参数界面，实际晶体构建调用ASE `ase.build.bulk`，超胞调用ASE重复晶胞功能。结构直接在p4vasp原生窗口预览，可保存POSCAR。bulk结果可在[Surface页](ase-surface-zh.md)点击Use bulk result作为切面来源；指数以实际生成晶胞为准。
 
@@ -71,10 +71,21 @@ Python 脚本只需 ASE，可编辑其中的 `REQUEST`，建议使用保存时�
 
 预览和保存读取同一份生成结果，不根据当前表单再次偷偷计算。会话结果只暂存于页面内存，离开Models前请先保存。
 
-## 5. 验证范围
+## 5. 从 Materials Project 导入（2026-12-08）
+
+1. 先在 **Settings → p4vasp data → General → Materials Project** 填入 API key 并点 Save。key 在 materialsproject.org 登录后的账户页（Dashboard / API）获取。key 只保存在 `~/.p4vasp/mp_api_key`（仅本人可读），不进 `~/.p4vasp/resources`、备份、Git 或保存的结构文件夹；未保存时也读取环境变量 `MP_API_KEY` 或 `PMG_MAPI_KEY`。
+2. 在 bulk 页展开 **Import from Materials Project**，输入 ID（`mp-149`，可多个）、化学式（`Fe2O3`，可用 `*`）或化学体系（`Li-Fe-O`），点 Search。列表按 energy above hull 由低到高显示最多 50 条（不含已废弃条目），列出空间群、原子数及 stable／theoretical 标记。
+3. 选中一行，选择 Cell：`as stored`（数据库中的计算晶胞）、`primitive` 或 `conventional`（pymatgen 标准化，symprec 0.1），上方 Supercell n1–n3 同样生效；点 Import selected 或双击该行。随后 Preview 3D、Save POSCAR 和 Surface 页的 Use bulk result 与普通 bulk 结果相同。
+4. Save POSCAR 生成新文件夹（默认名如 `mp-149_Si8`），包含 `POSCAR` 和 `mp_source.json`（ID、数据库版本、晶胞选择、重复数、获取时间；不含 key）。不生成 rebuild 脚本：重新获取需要网络和 key，数据库也可能更新。
+
+说明：导入的是数据库中的 DFT 弛豫结构（泛函视条目而定），晶格常数不等于你的计算设置下的优化结果，使用前请核对。请求在独立科学进程中经官方 REST 接口（`api.materialsproject.org`，请求头 `X-API-KEY`）完成，使用 Python 标准库 urllib 和已有的 pymatgen，不新增依赖；GUI 进程不导入 pymatgen，超时 60 秒，可取消。
+
+## 6. 验证范围
 
 本机Linux／X11已验证真实ASE几何（13个原型样例、FCC晶胞与超胞体积／数目、NaCl配比与最近邻距离、HCP与菱方参数）、输入拒绝、跨Python进程POSCAR交接、缺依赖提示、取消／超时回收，以及实际GTK／原生预览和保存弹窗。
 
 检查使用合成模型与临时目录；不代表材料基态结构、DFT收敛或所有用户化合物均已验证。ASE／新NumPy组合在几何测试中可出现弃用提示，现有Resources回归退出仍见cmatrix析构警告，均未作为本次修复成果。完整GTK已知失败套件、其他平台及Windows重新打包未运行。
 
-来源：[ASE晶体构建接口](https://docs.ase-lib.org/ase/build/build.html)。
+Materials Project 导入（2026-12-08，Linux/WSL）：模拟 HTTP 响应的离线测试（查询解析、请求头与参数、排序、三种晶胞与超胞、错误信息不含 key、key 文件权限）及无窗口 GTK 测试（Settings 保存 key、搜索、导入 conventional、保存文件夹）通过；尚未用真实 key 联网测试，也未在 macOS／Windows 或 Windows 打包中验证。
+
+来源：[ASE晶体构建接口](https://docs.ase-lib.org/ase/build/build.html)；[Materials Project API](https://api.materialsproject.org/docs)。
