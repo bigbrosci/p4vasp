@@ -23,8 +23,10 @@ def main(args=None):
     parser.add_argument('--repeat', nargs=3, default=(1, 1, 1), metavar=('N1', 'N2', 'N3'),
                         help='supercell repeats along the three cell vectors (default: 1 1 1)')
     parser.add_argument('-o', '--output', type=Path, required=True, help='new POSCAR path')
+    parser.add_argument('--json', action='store_true', help='print one JSON object (schema p4vasp-cli/1) instead of text')
     parsed = parser.parse_args(args)
     request = vars(parsed).copy()
+    as_json = request.pop('json')
     output = request.pop('output').expanduser()
     for key in ('b', 'c', 'alpha', 'u'):
         if request[key] is None:
@@ -46,7 +48,18 @@ def main(args=None):
             raise RuntimeError(response.get('error', 'ASE generation failed.'))
         write_bulk_poscar(output, response['result']['poscar'])
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
-        print(f'Bulk generation failed: {error}', file=sys.stderr)
+        if as_json:
+            from p4vasp.cli_json import emit
+            emit('bulk', error=error)
+        else:
+            print(f'Bulk generation failed: {error}', file=sys.stderr)
         return 1
+    if as_json:
+        from p4vasp.cli_json import emit
+        result = response['result']
+        emit('bulk', dict(formula=result['formula'], natoms=result['atoms'], cell_A=result['cell'],
+                          volume_A3=result['volume'], ase_version=result['ase_version'], request=request,
+                          output=str(output.resolve())), files=(output,))
+        return 0
     print(f'Saved {output}')
     return 0

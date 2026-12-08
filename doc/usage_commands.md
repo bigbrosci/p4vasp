@@ -64,6 +64,29 @@ p4v POSCAR -o side.png --view side
 
 请以安装末尾打印的 source 路径为准：zsh 使用 `.zshrc`（尊重 `ZDOTDIR`），Bash 使用 `.bashrc`。新开的对应 shell 终端自动加载别名。
 
+## JSON 输出（供脚本和 AI 助手使用）/ JSON output
+
+以下命令加 `--json` 后，在标准输出只打印一个 JSON 对象，不打印表格或提示文字：`energy`、`structure`、`minforce`、`extract`、`supercell`、`unselect`、`sortz`、`pp`／`potcar`、`bulk`，以及无界面 DOS 分析。
+
+```bash
+p4v energy . --json
+p4v minforce . --json
+p4v DOSCAR 1-4 d both -6 0 - --json      # DOS：输出文件写 - 表示不写 CSV，只打印 JSON
+p4v pp Cu O H --json
+```
+
+统一格式（schema `p4vasp-cli/1`）：
+
+```json
+{"schema": "p4vasp-cli/1", "command": "energy", "ok": true,
+ "result": {...}, "files": ["写出的文件绝对路径"], "warnings": ["..."]}
+```
+
+- 失败时 `ok` 为 `false`、`result` 为 `null`，并给出 `error`，退出码为 1；命令行参数写错时仍由 argparse 在标准错误输出用法并以 2 退出。
+- 数值保持为数字，单位写在键名中（如 `e0_eV`、`toten_eV`、`fmax_eV_per_A`、`efermi_eV`、`volume_A3`）；缺失值为 `null`。`energy` 的 `fmax_kind` 为 `stored` 或 `NEB (VTST)`。
+- 原来需要提示的说明（如 `extract` 缺失的 INCAR 标签）放在 `warnings`。
+- 不加 `--json` 时输出与以前相同。
+
 ## XDATCAR轨迹播放
 
 运行`p4v XDATCAR`后点击Control，Structure step默认选择`XDATCAR trajectory`。播放按Speed设定的帧步长前进，每200毫秒更新一次，到末帧自动停止；再次播放可从头开始。首帧、末帧和前后单步按钮均可用，序号从0开始；停止后保留当前帧。

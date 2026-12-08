@@ -10,6 +10,7 @@ from p4vasp.dos_selection import parse_atoms,parse_orbitals
 
 
 def is_dos_command(args):
+    args=[a for a in args if a!='--json']
     if len(args)<2:return False
     source=Path(args[0])
     if source.name.upper()!='DOSCAR' and source.suffix.lower()!='.xml':return False
@@ -32,13 +33,15 @@ def main(args=None):
     parser.add_argument('spin',type=str.lower,choices=('both','up','down'))
     parser.add_argument('emin',help='Energy relative to EF, or full')
     parser.add_argument('emax',help='Energy relative to EF, or full')
-    parser.add_argument('output',type=Path)
+    parser.add_argument('output',type=Path,help='new CSV file; with --json, "-" writes no CSV')
+    parser.add_argument('--json',action='store_true',help='print one JSON object (schema p4vasp-cli/1) instead of text')
     parsed=parser.parse_args(args)
+    no_csv=parsed.json and str(parsed.output)=='-'
     try:
         request=dict(path=str(Path(parsed.source).resolve()),atoms=parse_atoms(parsed.atoms),
                      orbital=','.join(parse_orbitals(parsed.orbitals)),spin=parsed.spin,
                      emin=limit(parsed.emin),emax=limit(parsed.emax))
-        if parsed.output.exists():raise FileExistsError('Output exists; choose a new CSV filename.')
+        if not no_csv and parsed.output.exists():raise FileExistsError('Output exists; choose a new CSV filename.')
         from p4vasp.dos_analysis import worker_command,save_result
         from p4vasp.model_worker import launch_options
         command=worker_command()
@@ -47,11 +50,22 @@ def main(args=None):
         try:response=json.loads(run.stdout)
         except ValueError:raise RuntimeError('DOS worker failed to start. '+run.stderr[-400:])
         if run.returncode or not response.get('ok'):raise RuntimeError(response.get('error','DOS analysis failed.'))
-        result=response['result'];save_result(parsed.output,result)
+        result=response['result']
+        if not no_csv:save_result(parsed.output,result)
+        if parsed.json:
+            from p4vasp.cli_json import emit
+            data={key:value for key,value in result.items() if key not in ('rows','replay')}
+            data['properties']=[dict(name=name,value=value,unit=unit) for name,value,unit in result['rows']]
+            data['csv']=None if no_csv else str(parsed.output.resolve())
+            emit('dos',data,files=() if no_csv else (parsed.output,))
+            return 0
         for name,value,unit in result['rows']:
             print(name+': '+('Unavailable' if value is None else '%.10g'%value)+' '+unit)
         print('Saved '+str(parsed.output.resolve()))
         return 0
     except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired) as error:
-        print('DOS analysis failed: '+str(error),file=sys.stderr)
+        if parsed.json:
+            from p4vasp.cli_json import emit
+            emit('dos',error=error)
+        else:print('DOS analysis failed: '+str(error),file=sys.stderr)
         return 1

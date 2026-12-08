@@ -4,16 +4,54 @@
 Usually started through the p4v command, e.g. `p4v energy` or
 `p4v structure vasprun.xml`; `p4v tools --help` lists everything.
 Outputs are never replaced unless --force is given.
+With --json every command prints one JSON object (schema p4vasp-cli/1) on
+stdout instead of text; see doc/usage_commands.md.
 """
 import argparse
 import csv
 import io
+import json
+import math
 import os
 from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
 
+SCHEMA = 'p4vasp-cli/1'  # same envelope as lib/p4vasp/cli_json.py (this script runs isolated with -I)
+
+
+class Reporter:
+    """Text for people, or one JSON envelope for scripts and AI agents (--json)."""
+    def __init__(self, command, as_json=False):
+        self.command, self.json, self.files, self.warnings = command, as_json, [], []
+
+    def say(self, text=''):
+        if not self.json: print(text)
+
+    def warn(self, text):
+        self.warnings.append(text)
+        if not self.json: print('Warning: '+text, file=sys.stderr)
+
+    def wrote(self, path):
+        self.files.append(str(Path(path).resolve()))
+        return path
+
+    def emit(self, result=None, error=None):
+        envelope = dict(schema=SCHEMA, command=self.command, ok=error is None, result=result,
+                        files=self.files, warnings=self.warnings)
+        if error is not None: envelope['error'] = error
+        print(json.dumps(clean(envelope), ensure_ascii=False, allow_nan=False))
+
+
+def clean(value):
+    """JSON-safe copy: non-finite floats become null, paths and tuples become text and lists."""
+    if isinstance(value, float): return value if math.isfinite(value) else None
+    if isinstance(value, dict): return {str(k): clean(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)): return [clean(v) for v in value]
+    if isinstance(value, Path): return str(value)
+    if hasattr(value, 'item') and not isinstance(value, (str, bytes)): return clean(value.item())  # NumPy scalars
+    return value
 
 
 def need_ase():
@@ -21,7 +59,7 @@ def need_ase():
         import ase  # noqa: F401
         import numpy  # noqa: F401
     except ImportError as error:
-        raise SystemExit('ASE is unavailable in this Python. Run: bash install/install-science.sh\n'+str(error))
+        raise RuntimeError('ASE is unavailable in this Python. Run: bash install/install-science.sh ('+str(error)+')')
 
 
 # ---------------------------------------------------------------- reading
@@ -195,7 +233,11 @@ def label(path):
 
 # ---------------------------------------------------------------- commands
 
-def cmd_energy(options):
+def number(value, digits):
+    return '' if value is None else '%.*f' % (digits, value)
+
+
+def cmd_energy(options, out):
     rows = []
     folders = set()
     for start in options.paths or ['.']:
@@ -210,7 +252,8 @@ def cmd_energy(options):
             if 'vasprun.xml' in files or 'OUTCAR' in files:
                 folders.add(Path(folder))
     for folder in sorted(folders, key=lambda p: natural_key(label(p))):
-        row = dict(folder=label(folder), steps='', e0='', free='', fmax='', efermi='', source='', note='')
+        row = dict(folder=label(folder), path=str(folder.resolve()), steps=None, e0_eV=None, toten_eV=None,
+                   fmax_eV_per_A=None, fmax_kind=None, efermi_eV=None, source=None, note='')
         for name in ('vasprun.xml', 'OUTCAR'):
             path = folder/name
             if not path.is_file():
@@ -229,34 +272,33 @@ def cmd_energy(options):
                 efermi = last.calc.get_fermi_level()
             except Exception:
                 pass
-            row.update(steps=len(steps), source=name, note='',
-                       e0='' if e0 is None else '%.6f' % e0,
-                       free='' if free is None else '%.6f' % free,
-                       fmax='' if force is None else '%.4f' % force,
-                       efermi='' if efermi is None else '%.4f' % efermi)
+            row.update(steps=len(steps), source=name, note='', e0_eV=e0, toten_eV=free,
+                       fmax_eV_per_A=force, fmax_kind=None if force is None else 'stored',
+                       efermi_eV=None if efermi is None else float(efermi))
             if neb:
-                row.update(fmax='%.4f' % neb[-1], note='NEB force (VTST)')
+                row.update(fmax_eV_per_A=neb[-1], fmax_kind='NEB (VTST)', note='NEB force (VTST)')
             break
         rows.append(row)
     if not rows:
-        print('No vasprun.xml or OUTCAR found.', file=sys.stderr)
-        return 1
+        raise ValueError('No vasprun.xml or OUTCAR found.')
     header = ('folder', 'steps', 'E(sigma->0)/eV', 'TOTEN/eV', 'fmax/eV/A', 'E_fermi/eV', 'source', 'note')
-    keys = ('folder', 'steps', 'e0', 'free', 'fmax', 'efermi', 'source', 'note')
-    table = [header]+[tuple(str(r[k]) for k in keys) for r in rows]
+    table = [header]+[(r['folder'], '' if r['steps'] is None else str(r['steps']), number(r['e0_eV'], 6),
+                       number(r['toten_eV'], 6), number(r['fmax_eV_per_A'], 4), number(r['efermi_eV'], 4),
+                       r['source'] or '', r['note']) for r in rows]
     widths = [max(len(line[i]) for line in table) for i in range(len(header))]
     for line in table:
-        print('  '.join(cell.ljust(width) for cell, width in zip(line, widths)).rstrip())
-    print('\nfmax: largest force on atoms free to move (selective dynamics), from the source file.\n'
-          'Rows marked "NEB force (VTST)" show the NEB force VTST compares with EDIFFG, from OUTCAR.')
+        out.say('  '.join(cell.ljust(width) for cell, width in zip(line, widths)).rstrip())
+    out.say('\nfmax: largest force on atoms free to move (selective dynamics), from the source file.\n'
+            'Rows marked "NEB force (VTST)" show the NEB force VTST compares with EDIFFG, from OUTCAR.')
     if options.csv:
         path = reserve(options.csv, options.force)
         with path.open('w', newline='') as handle:
             writer = csv.writer(handle)
             writer.writerow(header)
             writer.writerows(line for line in table[1:])
-        print('Wrote %s' % path)
-    return 0
+        out.wrote(path)
+        out.say('Wrote %s' % path)
+    return dict(rows=rows, fmax_note='Largest force on atoms free to move; NEB (VTST) rows use the OUTCAR NEB force.')
 
 
 def pick_step(steps, step):
@@ -273,7 +315,11 @@ def pick_step(steps, step):
     return index % len(steps)
 
 
-def cmd_structure(options):
+def structure_info(atoms):
+    return dict(formula=atoms.get_chemical_formula(), natoms=len(atoms))
+
+
+def cmd_structure(options, out):
     path, steps = read_steps(options.source)
     index = pick_step(steps, options.step)
     atoms = steps[index]
@@ -281,12 +327,14 @@ def cmd_structure(options):
     name = {'final': 'final', 'initial': 'initial'}.get(options.step, 'step%d' % index)
     output = options.output or ('%s.xyz' % name if options.xyz else 'POSCAR_%s' % name)
     comment = '%s step %d of %d from %s' % (atoms.get_chemical_formula(), index, len(steps)-1, label(path))
-    written = (write_xyz if suffix else write_poscar)(atoms, output, comment, options.force)
-    print('Wrote %s (%s, step %d of %d)' % (written, atoms.get_chemical_formula(), index, len(steps)-1))
-    return 0
+    written = out.wrote((write_xyz if suffix else write_poscar)(atoms, output, comment, options.force))
+    out.say('Wrote %s (%s, step %d of %d)' % (written, atoms.get_chemical_formula(), index, len(steps)-1))
+    e0, _ = energies(atoms)
+    return dict(structure_info(atoms), output=str(Path(written).resolve()), format='xyz' if suffix else 'poscar',
+                step=index, last_step=len(steps)-1, source=str(path.resolve()), e0_eV=e0, fmax_eV_per_A=fmax(atoms))
 
 
-def cmd_minforce(options):
+def cmd_minforce(options, out):
     path, steps = read_steps(options.source)
     forces = [fmax(atoms) for atoms in steps]
     neb = neb_forces(path.parent)
@@ -294,8 +342,8 @@ def cmd_minforce(options):
     if neb and len(neb) == len(steps):
         forces, kind = neb, 'NEB force (VTST)'
     elif neb:
-        print('Warning: VTST NEB run, but its %d NEB force lines do not match %d steps; using stored forces.'
-              % (len(neb), len(steps)), file=sys.stderr)
+        out.warn('VTST NEB run, but its %d NEB force lines do not match %d steps; using stored forces.'
+                 % (len(neb), len(steps)))
     valid = [(f, i) for i, f in enumerate(forces) if f is not None]
     if not valid:
         raise ValueError('%s stores no forces' % path)
@@ -304,12 +352,14 @@ def cmd_minforce(options):
     e0, _ = energies(atoms)
     comment = '%s lowest %s %.4f eV/A at step %d of %d from %s' % (
         atoms.get_chemical_formula(), kind, force, index, len(steps)-1, label(path))
-    written = write_poscar(atoms, options.output or 'POSCAR_minforce', comment, options.force)
+    written = out.wrote(write_poscar(atoms, options.output or 'POSCAR_minforce', comment, options.force))
     energy = '' if e0 is None else ', E(sigma->0) %.6f eV' % e0
-    print('Step %d of %d has the lowest %s %.4f eV/A%s (last step: %.4f).' % (
+    out.say('Step %d of %d has the lowest %s %.4f eV/A%s (last step: %.4f).' % (
         index, len(steps)-1, kind, force, energy, forces[-1] if forces[-1] is not None else float('nan')))
-    print('Wrote %s' % written)
-    return 0
+    out.say('Wrote %s' % written)
+    return dict(structure_info(atoms), output=str(Path(written).resolve()), step=index, last_step=len(steps)-1,
+                force_eV_per_A=force, force_kind='NEB (VTST)' if kind != 'fmax' else 'stored',
+                last_force_eV_per_A=forces[-1], e0_eV=e0, source=str(path.resolve()))
 
 
 def kpoints_text(root):
@@ -349,7 +399,7 @@ def incar_text(root):
     return '\n'.join(lines)+'\n'
 
 
-def cmd_extract(options):
+def cmd_extract(options, out):
     from ase.io import read
     path = calculation_file(options.source)
     if not path.name.lower().endswith('.xml') and not path.name.startswith('vasprun'):
@@ -366,13 +416,17 @@ def cmd_extract(options):
     write_poscar(atoms, targets[0], 'Initial structure from %s' % label(path), options.force)
     targets[1].write_text(incar)
     targets[2].write_text(kpoints)
-    print('Wrote %s' % ', '.join(str(t) for t in targets))
-    print('Note: vasprun.xml records only some INCAR tags. Tags such as IMAGES, LCLIMB or NCORE may be\n'
-          'missing; compare with the original INCAR. POTCAR is not written: use p4v pp.')
-    return 0
+    for target in targets: out.wrote(target)
+    out.say('Wrote %s' % ', '.join(str(t) for t in targets))
+    note = ('vasprun.xml records only some INCAR tags. Tags such as IMAGES, LCLIMB or NCORE may be '
+            'missing; compare with the original INCAR. POTCAR is not written: use p4v pp.')
+    if out.json: out.warnings.append(note)
+    else: out.say('Note: '+note.replace('may be missing', 'may be\nmissing'))
+    tags = dict(line.split(' = ', 1) for line in incar.splitlines() if ' = ' in line)
+    return dict(structure_info(atoms), directory=str(folder.resolve()), source=str(path.resolve()), incar=tags)
 
 
-def cmd_supercell(options):
+def cmd_supercell(options, out):
     atoms = read_structure(options.input)
     sizes = (options.nx, options.ny, options.nz)
     if min(sizes) < 1:
@@ -387,20 +441,23 @@ def cmd_supercell(options):
     bigger = reorder(bigger, species_order(bigger))
     output = options.output or '%s_%dx%dx%d' % (Path(options.input).name, *sizes)
     comment = '%s %dx%dx%d supercell of %s' % (bigger.get_chemical_formula(), *sizes, label(options.input))
-    print('Wrote %s (%d atoms)' % (write_poscar(bigger, output, comment, options.force), len(bigger)))
-    return 0
+    written = out.wrote(write_poscar(bigger, output, comment, options.force))
+    out.say('Wrote %s (%d atoms)' % (written, len(bigger)))
+    return dict(structure_info(bigger), output=str(Path(written).resolve()), repeat=list(sizes),
+                input=str(Path(options.input).resolve()))
 
 
-def cmd_unselect(options):
+def cmd_unselect(options, out):
     atoms = read_structure(options.input)
     atoms.set_constraint()
     output = options.output or Path(options.input).name+'.notselective'
     comment = '%s without selective dynamics, from %s' % (atoms.get_chemical_formula(), label(options.input))
-    print('Wrote %s' % write_poscar(atoms, output, comment, options.force))
-    return 0
+    written = out.wrote(write_poscar(atoms, output, comment, options.force))
+    out.say('Wrote %s' % written)
+    return dict(structure_info(atoms), output=str(Path(written).resolve()), input=str(Path(options.input).resolve()))
 
 
-def cmd_sortz(options):
+def cmd_sortz(options, out):
     atoms = read_structure(options.input)
     z = atoms.positions[:, 2]
     order = []
@@ -409,8 +466,9 @@ def cmd_sortz(options):
     atoms = reorder(atoms, order)
     output = options.output or Path(options.input).name+'.sorted'
     comment = '%s sorted by z within each species, from %s' % (atoms.get_chemical_formula(), label(options.input))
-    print('Wrote %s' % write_poscar(atoms, output, comment, options.force))
-    return 0
+    written = out.wrote(write_poscar(atoms, output, comment, options.force))
+    out.say('Wrote %s' % written)
+    return dict(structure_info(atoms), output=str(Path(written).resolve()), input=str(Path(options.input).resolve()))
 
 
 def parser():
@@ -458,18 +516,33 @@ def parser():
 
     for command in sub.choices.values():
         command.add_argument('--force', action='store_true', help='replace existing output files')
+        command.add_argument('--json', action='store_true',
+                             help='print one JSON object (schema %s) instead of text' % SCHEMA)
     return top
 
 
 def main(args=None):
     options = parser().parse_args(args)
-    need_ase()
-    from ase.io import ParseError
+    out = Reporter(options.command, options.json)
     try:
-        return options.run(options)
-    except (OSError, ValueError, ET.ParseError, ParseError) as error:
-        print('p4v %s: %s' % (options.command, error), file=sys.stderr)
-        return 1
+        need_ase()
+        from ase.io import ParseError
+        errors = (OSError, ValueError, RuntimeError, ET.ParseError, ParseError)
+    except RuntimeError as error:
+        errors, failure = (), error
+    else:
+        failure = None
+    if failure is None:
+        try:
+            result = options.run(options, out)
+        except errors as error:
+            failure = error
+        else:
+            if out.json: out.emit(result)
+            return 0
+    if out.json: out.emit(error=str(failure))
+    else: print('p4v %s: %s' % (options.command, failure), file=sys.stderr)
+    return 1
 
 
 if __name__ == '__main__':

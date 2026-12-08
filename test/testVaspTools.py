@@ -5,6 +5,7 @@ Run with .venv-science/bin/python (or P4VASP_SCIENCE_PYTHON); skipped without AS
 import contextlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -152,6 +153,47 @@ class VaspToolsTest(unittest.TestCase):
         names, counts, positions, flags = poscar('sorted')
         self.assertEqual([round(p[2], 9) for p in positions], [0.1, 0.2, 0.3, 0.5, 0.9])
         self.assertEqual(flags, [['F']*3, ['T', 'F', 'T'], ['T']*3, ['F']*3, ['T']*3])
+
+    def envelope(self, *args, ok=True):
+        code, text = run(*args, '--json')
+        self.assertEqual(code, 0 if ok else 1, text)
+        data = json.loads(text)  # stdout holds exactly one JSON object, nothing else
+        self.assertEqual((data['schema'], data['command'], data['ok']), ('p4vasp-cli/1', args[0], ok))
+        self.assertEqual(set(data) - {'error'}, {'schema', 'command', 'ok', 'result', 'files', 'warnings'})
+        return data
+
+    def test_json_energy_numbers_and_neb(self):
+        row = self.envelope('energy', '.', '--csv', 'e.csv')['result']['rows'][0]
+        self.assertEqual((row['folder'], row['steps'], row['source'], row['fmax_kind']), ('run', 2, 'vasprun.xml', 'stored'))
+        self.assertAlmostEqual(row['e0_eV'], -10.5)
+        self.assertAlmostEqual(row['toten_eV'], -10.52)
+        self.assertAlmostEqual(row['fmax_eV_per_A'], 0.05)
+        self.assertTrue(Path(row['path']).is_absolute())
+        self.assertEqual(self.envelope('energy', '.', '--csv', 'e.csv', ok=False)['result'], None)
+        Path('run/OUTCAR').write_text(' CHAIN: Running the NEB\n   FORCES: max atom, RMS     0.200000    0.1\n'
+                                      '   FORCES: max atom, RMS     0.012345    0.1\n')
+        row = self.envelope('energy', 'run')['result']['rows'][0]
+        self.assertEqual(row['fmax_kind'], 'NEB (VTST)'); self.assertAlmostEqual(row['fmax_eV_per_A'], 0.012345)
+        data = self.envelope('minforce', 'run')
+        self.assertEqual((data['result']['step'], data['result']['force_kind']), (1, 'NEB (VTST)'))
+        self.assertEqual(data['files'], [str(Path('POSCAR_minforce').resolve())])
+
+    def test_json_structure_extract_and_errors(self):
+        result = self.envelope('structure', 'run', '--step', 'initial')['result']
+        self.assertEqual((result['step'], result['last_step'], result['natoms'], result['format']), (0, 1, 3, 'poscar'))
+        self.assertAlmostEqual(result['e0_eV'], -10.0)
+        data = self.envelope('extract', 'run', '-d', 'inputs')
+        self.assertEqual(data['result']['incar']['ENCUT'], '450.00000000')
+        self.assertEqual(len(data['files']), 3)
+        self.assertTrue(any('IMAGES' in w for w in data['warnings']))
+        error = self.envelope('structure', 'run', '--step', '5', ok=False)
+        self.assertIn('outside', error['error'])
+        self.assertIn('does not exist', self.envelope('supercell', 'missing', '1', '1', '1', ok=False)['error'])
+        run('structure', 'run', '-o', 'base')
+        result = self.envelope('supercell', 'base', '2', '1', '1', '-o', 'sc')['result']
+        self.assertEqual((result['natoms'], result['repeat']), (6, [2, 1, 1]))
+        for command in ('unselect', 'sortz'):
+            self.assertEqual(self.envelope(command, 'base', '-o', command)['result']['natoms'], 3)
 
     def test_launcher_through_p4v(self):
         env = dict(os.environ, P4VASP_SCIENCE_PYTHON=sys.executable,
