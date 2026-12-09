@@ -90,6 +90,11 @@
     "description": "Cluster structures · global optimization and energy landscapes"
   },
   {
+    "name": "CCCBDB",
+    "url": "https://cccbdb.nist.gov/",
+    "description": "NIST Computational Chemistry Comparison and Benchmark DataBase · SRD 101"
+  },
+  {
     "name": "periodic table",
     "url": "https://periodictable.com/",
     "description": "Interactive periodic table and element properties"

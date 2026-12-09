@@ -20,7 +20,7 @@ class Resources(unittest.TestCase):
 
     def test_bundled_schemas_and_23_sites(self):
         for key in FILES: validate(key, self.store.read(key)[0])
-        self.assertEqual(len(validate('websites', self.store.read('websites')[0])), 23)
+        self.assertEqual(len(validate('websites', self.store.read('websites')[0])), 24)
 
     def test_save_backup_and_conflict(self):
         text, original = self.store.read('websites')

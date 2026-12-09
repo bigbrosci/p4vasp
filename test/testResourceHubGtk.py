@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as temporary:
     window.add(applet.createPanel()); applet.initUI(); window.show_all()
     for _ in range(10):
         while Gtk.events_pending(): Gtk.main_iteration()
-    assert len(applet.online_buttons) == 23
-    assert applet.online_buttons[18].get_child().get_text()=='periodic table'
-    assert applet.online_buttons[19].get_child().get_text()=='VTST Tools'
+    assert len(applet.online_buttons) == 24
+    assert applet.online_buttons[19].get_child().get_text()=='periodic table'
+    assert applet.online_buttons[20].get_child().get_text()=='VTST Tools'
     resource_tabs=applet.useful_tools.get_parent()
     assert [resource_tabs.get_tab_label_text(resource_tabs.get_nth_page(i)) for i in range(resource_tabs.get_n_pages())]==['Databases','Useful tools and links','Help and Support']
     for i, button in enumerate(applet.online_buttons):
@@ -32,11 +32,11 @@ with tempfile.TemporaryDirectory() as temporary:
         assert applet.online.child_get_property(button, 'top-attach') == i // 4
         assert button.get_allocation().width > 40
     from p4vasp.gtk3 import Gdk
-    for index, url in [(0, 'https://opencatalystproject.org/'), (2, 'https://materialsproject.org/'), (16, 'https://janaf.nist.gov/'), (17, 'http://www-wales.ch.cam.ac.uk/CCD.html'), (18, 'https://periodictable.com/'), (19, 'https://henkelmangroup.github.io/vtsttools/')]:
+    for index, url in [(0, 'https://opencatalystproject.org/'), (2, 'https://materialsproject.org/'), (16, 'https://janaf.nist.gov/'), (17, 'http://www-wales.ch.cam.ac.uk/CCD.html'), (18, 'https://cccbdb.nist.gov/'), (19, 'https://periodictable.com/'), (20, 'https://henkelmangroup.github.io/vtsttools/')]:
         applet.online_buttons[index].clicked()
         assert applet.link_entry.get_text()==url
         assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()==url
-    for button, (name, url) in zip(applet.online_buttons[20:], (
+    for button, (name, url) in zip(applet.online_buttons[21:], (
         ('ASE', 'https://docs.ase-lib.org/index.html#'),
         ('Pymatgen', 'https://github.com/materialsproject/pymatgen'),
         ('RDKit', 'https://www.rdkit.org'),
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as temporary:
     models=ModelsApplet()
     window.add(models.createPanel());models.initUI();window.show_all()
     notebook=models.notebook
-    assert [notebook.get_tab_label_text(notebook.get_nth_page(i)) for i in range(notebook.get_n_pages())]==['single atom','gas phase','bulk','surface','adsorption']
+    assert [notebook.get_tab_label_text(notebook.get_nth_page(i)) for i in range(notebook.get_n_pages())]==['single atom','gas phase','bulk','surface','adsorption','NEB']
     window.remove(models.panel)
     table=ElementTable(applet.store,lambda:window,lambda *args:None)
     window.add(table);window.show_all()

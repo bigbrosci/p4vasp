@@ -4,7 +4,7 @@
 
 ## 在线数据库
 
-19 张卡片按四列排列，新增项目自动换行，必要时滚动，只显示网站名称。点击后在网格下方显示可选中复制的网址，并自动复制到剪贴板；不自动打开浏览器。剪贴板不可用时可在网址框按 Ctrl+C 手动复制。悬停显示用途和网址，启动不联网获取图标或数据。
+24 张卡片按四列排列，新增项目自动换行，必要时滚动，只显示网站名称。点击后在网格下方显示可选中复制的网址，并自动复制到剪贴板；不自动打开浏览器。剪贴板不可用时可在网址框按 Ctrl+C 手动复制。悬停显示用途和网址，启动不联网获取图标或数据。
 
 网站目录为 `websites.json`。部分服务需注册、订阅或许可证，导航不提供这些权限。左侧 Models 以顶部横向五个标签页 single atom、gas phase、bulk、surface、adsorption 展示建模功能，元素资料由 Settings 独立提供，Database 菜单只保留 Resources；左侧工具栏 Commit 已移除。
 
@@ -53,4 +53,6 @@ GTK 原生结构显示和图片导出均读取新资料。为让未知资料的�
 维护者须逐项核验条件及来源，不把generic hexagonal/fcc Bravais标签当成完整结构，不把原型中列出的高压相当常温相。
 只供Single atom参考显示，不参与输入生成或个人元素覆盖。详见[使用说明](../../doc/single-atom-zh.md#固相结构参考)。
 
-第19个入口为[periodic table](https://periodictable.com/)，沿用四列卡片、网址显示及自动复制功能。
+第 19 个入口为 [CCCBDB](https://cccbdb.nist.gov/)（NIST Computational Chemistry Comparison and Benchmark DataBase，SRD 101），提供气相分子的实验与从头算热化学、几何结构和振动频率对比数据。
+
+第20个入口为[periodic table](https://periodictable.com/)，沿用四列卡片、网址显示及自动复制功能。
