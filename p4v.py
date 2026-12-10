@@ -351,7 +351,7 @@ class Frame(SystemListListener):
         for button in self.toolbar.get_children():
             if isinstance(button,gtk.ToolButton):
                 from p4vasp.gtk3.icons import SIDEBAR,replace_icon
-                if replace_icon(button,SIDEBAR.get(button.get_label(),''),30):
+                if replace_icon(button,SIDEBAR.get(button.get_label(),''),36,tile=True):
                     button.set_homogeneous(True);self.toolbar_size_group.add_widget(button)
                     continue
                 image=button.get_icon_widget()

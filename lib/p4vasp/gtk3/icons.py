@@ -309,32 +309,113 @@ GRAPH = {'autoscale_button': 'autoscale', 'autoscale_x_button': 'autoscale_x',
          'pick_button': 'pick', 'quick_export_button': 'camera'}
 
 
-class Icon(Gtk.DrawingArea):
-    """A vector icon widget usable wherever a Gtk.Image icon was used."""
+# macOS-style app tiles for the main sidebar: (top, bottom) gradient per icon.
+TILE_COLORS = {
+    'open': ((.36, .68, 1.), (.07, .42, .93)),          # blue
+    'show': ((.62, .52, 1.), (.38, .25, .88)),          # violet
+    'control': ((.62, .67, .74), (.35, .40, .48)),      # graphite
+    'build': ((1., .72, .30), (.96, .45, .05)),         # orange
+    'incar': ((.33, .86, .62), (.06, .62, .42)),        # green
+    'dos': ((1., .48, .55), (.90, .17, .33)),           # pink-red
+    'vibrations': ((1., .84, .30), (.95, .62, 0.)),     # yellow
+    'stm': ((.32, .85, .94), (.03, .59, .76)),          # cyan
+    'models': ((.47, .58, 1.), (.22, .33, .95)),        # indigo
+}
+WHITE = dict(ink=(1., 1., 1.), accent=(1., 1., 1.), soft=(1., 1., 1., .30), warm=(1., 1., 1., .82))
 
-    def __init__(self, name, size=24):
+
+def squircle(cr, x, y, size):
+    """Continuous-corner rounded square (Apple-style superellipse, n = 5)."""
+    half = size / 2; cx, cy = x + half, y + half; n = 5.
+    for k in range(73):
+        t = TAU * k / 72; c, s_ = math.cos(t), math.sin(t)
+        px = cx + half * math.copysign(abs(c) ** (2 / n), c)
+        py = cy + half * math.copysign(abs(s_) ** (2 / n), s_)
+        (cr.move_to if k == 0 else cr.line_to)(px, py)
+    cr.close_path()
+
+
+def draw_tile(cr, name, size, lift=0., press=0.):
+    """A macOS-like app tile: soft shadow, gradient squircle, top sheen, white glyph."""
+    top, bottom = TILE_COLORS[name]
+    inset = size * .06; tile = size - 2 * inset
+    y = inset - lift * size * .03 + press * size * .015
+    # Shadow grows a little as the tile lifts on hover.
+    for spread, alpha in ((2.2, .05), (1.2, .08), (.4, .12)):
+        cr.save(); cr.translate(0, size * (.035 + .02 * lift))
+        squircle(cr, inset - spread, y - spread * .6, tile + 2 * spread)
+        cr.set_source_rgba(0, 0, 0, alpha * (1 + .6 * lift)); cr.fill(); cr.restore()
+    import cairo
+    gradient = cairo.LinearGradient(0, y, 0, y + tile)
+    bright = .10 * lift - .10 * press
+    gradient.add_color_stop_rgb(0, *[min(1., max(0., v + bright)) for v in top])
+    gradient.add_color_stop_rgb(1, *[min(1., max(0., v + bright)) for v in bottom])
+    squircle(cr, inset, y, tile); cr.set_source(gradient); cr.fill_preserve()
+    cr.set_source_rgba(0, 0, 0, .18); cr.set_line_width(max(.6, size / 64)); cr.stroke()
+    # Glassy sheen on the upper half.
+    cr.save(); squircle(cr, inset, y, tile); cr.clip()
+    sheen = cairo.LinearGradient(0, y, 0, y + tile * .55)
+    sheen.add_color_stop_rgba(0, 1, 1, 1, .28); sheen.add_color_stop_rgba(1, 1, 1, 1, 0.)
+    cr.rectangle(inset, y, tile, tile * .55); cr.set_source(sheen); cr.fill(); cr.restore()
+    # White glyph, ~62% of the tile, with a faint drop shadow for depth.
+    glyph = tile * .62; gx = inset + (tile - glyph) / 2; gy = y + (tile - glyph) / 2
+    for dy, palette in ((glyph * .035, dict((k, (0, 0, 0, .18)) for k in WHITE)), (0, WHITE)):
+        cr.save(); cr.translate(gx, gy + dy); cr.scale(glyph / 24., glyph / 24.)
+        cr.set_line_width(2.1); cr.set_line_cap(1); cr.set_line_join(1)
+        DRAW[name](cr, palette); cr.restore()
+
+
+class Icon(Gtk.DrawingArea):
+    """A vector icon widget usable wherever a Gtk.Image icon was used.
+
+    tile=True draws a macOS-style app tile that eases up on hover and down on press."""
+
+    def __init__(self, name, size=24, tile=False):
         super().__init__()
-        self.icon_name, self.size = name, size
+        self.icon_name, self.size, self.tile = name, size, tile and name in TILE_COLORS
+        self.lift = self.press = 0.; self._tick = None
         self.set_size_request(size, size)
         self.connect('draw', self.on_draw)
+        if self.tile:
+            self.connect('state-flags-changed', self.animate)
+
+    def targets(self):
+        flags = self.get_state_flags()
+        return (1. if flags & Gtk.StateFlags.PRELIGHT else 0.), (1. if flags & Gtk.StateFlags.ACTIVE else 0.)
+
+    def animate(self, *_):
+        if self._tick is None:
+            self._tick = self.add_tick_callback(self.step)
+
+    def step(self, widget, clock):
+        lift, press = self.targets()
+        # Ease toward the target (about 120 ms at 60 frames per second).
+        self.lift += (lift - self.lift) * .28; self.press += (press - self.press) * .4
+        if abs(self.lift - lift) < .01 and abs(self.press - press) < .01:
+            self.lift, self.press = lift, press; self._tick = None; self.queue_draw()
+            return False
+        self.queue_draw(); return True
 
     def on_draw(self, widget, cr):
         w, h = self.get_allocated_width(), self.get_allocated_height()
-        scale = self.size / 24.
-        cr.translate((w - self.size) / 2, (h - self.size) / 2); cr.scale(scale, scale)
-        cr.set_line_width(1.8); cr.set_line_cap(1); cr.set_line_join(1)  # round caps/joins
+        cr.translate((w - self.size) / 2, (h - self.size) / 2)
         if not self.get_sensitive():
             cr.push_group()
-        DRAW[self.icon_name](cr, colors())
+        if self.tile:
+            draw_tile(cr, self.icon_name, self.size, self.lift, self.press)
+        else:
+            cr.scale(self.size / 24., self.size / 24.)
+            cr.set_line_width(1.8); cr.set_line_cap(1); cr.set_line_join(1)  # round caps/joins
+            DRAW[self.icon_name](cr, colors())
         if not self.get_sensitive():
             cr.pop_group_to_source(); cr.paint_with_alpha(.4)
         return False
 
 
-def replace_icon(item, name, size):
+def replace_icon(item, name, size, tile=False):
     """Give a Gtk.ToolButton a vector icon; returns True if it was replaced."""
     if name not in DRAW or not hasattr(item, 'set_icon_widget'):
         return False
-    icon = Icon(name, size)
+    icon = Icon(name, size, tile)
     item.set_icon_widget(icon); icon.show()
     return True

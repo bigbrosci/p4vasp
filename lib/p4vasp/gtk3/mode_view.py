@@ -4,8 +4,10 @@ This is a display copy, independent of the editable native structure window.
 No calculation or mode normalization is performed by the renderer.
 """
 import math
+import time
 import cairo
 from p4vasp.gtk3 import Gtk, Gdk
+from gi.repository import GLib
 from p4vasp.periodic_preview import geometry, bonds
 import gi
 gi.require_version('PangoCairo', '1.0')
@@ -138,7 +140,7 @@ class ModeView(Gtk.DrawingArea):
             if not success or not amount:return False
         else:return False
         self.zoom=math.exp(max(math.log(.1),min(math.log(10.),math.log(self.zoom)-amount*math.log(1.12))))
-        self.queue_draw();return True
+        self.settle_soon();self.queue_draw();return True
 
     def projection_scale(self):
         return min(self.get_allocated_width(),self.get_allocated_height())*.75/self.extent*self.zoom
@@ -152,8 +154,12 @@ class ModeView(Gtk.DrawingArea):
         distance = self.perspective_distance()
         return distance / max(.05 * distance, distance - depth)
 
+    def atom_radius(self, index):
+        """Displayed sphere radius in Å."""
+        return max(.15, self.ball_radii[index] * self.radius_factor)
+
     def atom_screen_radius(self, index, depth):
-        radius = max(.15, self.ball_radii[index] * self.radius_factor)
+        radius = self.atom_radius(index)
         return max(2., self.projection_scale() * self.depth_scale(depth) * radius)
 
     def project(self,p):
@@ -163,6 +169,25 @@ class ModeView(Gtk.DrawingArea):
         factor *= self.depth_scale(z)
         return (self.get_allocated_width()/2+self.pan[0]+factor*x,
                 self.get_allocated_height()/2-self.pan[1]-factor*y,z)
+
+    def project_all(self,positions):
+        """project() for many points at once (numpy when available)."""
+        try:
+            import numpy
+        except ImportError:
+            return [self.project(p) for p in positions]
+        if not len(positions):
+            return []
+        factor=self.projection_scale()
+        xyz=(numpy.asarray(positions,dtype=float)-numpy.asarray(self.center,dtype=float))@numpy.asarray(self.rotation,dtype=float).T
+        if self.perspective:
+            distance=self.perspective_distance()
+            scale=factor*distance/numpy.maximum(.05*distance,distance-xyz[:,2])
+        else:
+            scale=factor
+        sx=self.get_allocated_width()/2+self.pan[0]+scale*xyz[:,0]
+        sy=self.get_allocated_height()/2-self.pan[1]-scale*xyz[:,1]
+        return list(zip(sx.tolist(),sy.tolist(),xyz[:,2].tolist()))
 
     def extra_objects(self):
         return ()
@@ -174,6 +199,54 @@ class ModeView(Gtk.DrawingArea):
         """True while the user has not picked their own color for attribute."""
         default={'background':self.DEFAULT_BACKGROUND,'cell_color':self.DEFAULT_CELL_COLOR,'bond_color':BOND_COLOR}[attribute]
         return tuple(getattr(self,attribute))==tuple(default)
+
+    FOG_LEVELS=12
+
+    def interactive(self):
+        """True while the user drags or has just scrolled: draw a lighter frame."""
+        return (self.drag is not None or getattr(self,'atom_drag',None) is not None
+                or time.monotonic()<getattr(self,'_fast_until',0.))
+
+    def settle_soon(self,seconds=.18):
+        """Draw light frames for a moment, then one full-quality frame."""
+        self._fast_until=time.monotonic()+seconds
+        if not getattr(self,'_settle_pending',False):
+            self._settle_pending=True
+            def settle():
+                if time.monotonic()<self._fast_until:
+                    return True
+                self._settle_pending=False;self.queue_draw();return False
+            GLib.timeout_add(int(seconds*1000)+20,settle)
+
+    def shades(self,color,level,fog_color,fog):
+        """(base, bond, highlight, sphere stops) for a color at a fog level, cached per frame."""
+        key=(tuple(color[:3]),level)
+        cached=self._shade_cache.get(key)
+        if cached is None:
+            base=mix(color[:3],fog_color,fog*level/(self.FOG_LEVELS-1)) if fog else tuple(color[:3])
+            cached=(base,shade(base,-.12),shade(base,.55),shade(base,.82),shade(base,.28),shade(base,-.55))
+            self._shade_cache[key]=cached
+        return cached
+
+    def sphere_sprite(self,cr,shades,radius,outline):
+        """A cached, pre-shaded sphere image; stamping it is far cheaper than a gradient fill."""
+        target=cr.get_target();sx,sy=target.get_device_scale()
+        radius=round(radius*2*sx)/(2*sx)  # quantize to half a device pixel
+        key=(shades[0],radius,outline,sx,type(target))  # never stamp an X11 sprite onto an image (or back)
+        cache=self.__dict__.setdefault('_sprites',{})
+        sprite=cache.get(key)
+        if sprite is None:
+            if len(cache)>600:cache.clear()
+            pad=2;size=int(math.ceil(2*radius))+2*pad
+            sprite=target.create_similar(cairo.CONTENT_COLOR_ALPHA,size,size)
+            c=cairo.Context(sprite);x=y=size/2
+            gradient=cairo.RadialGradient(x-radius*.38,y-radius*.42,radius*.02,x-radius*.12,y-radius*.12,radius*1.12)
+            gradient.add_color_stop_rgb(0,*shades[3]);gradient.add_color_stop_rgb(.22,*shades[4])
+            gradient.add_color_stop_rgb(.62,*shades[0]);gradient.add_color_stop_rgb(1,*shades[5])
+            c.arc(x,y,radius,0,2*math.pi);c.set_source(gradient);c.fill_preserve()
+            c.set_source_rgba(*outline);c.set_line_width(max(.7,min(1.6,radius*.05)));c.stroke()
+            sprite=(sprite,size/2);cache[key]=sprite
+        return sprite
 
     def paint_background(self,cr):
         if not self.modern('background'):
@@ -248,26 +321,34 @@ class ModeView(Gtk.DrawingArea):
             PangoCairo.show_layout(cr,layout)
             cx+=width+gap
 
-    def draw_bond(self,cr,a,b,width,color_a,color_b):
-        """Two-tone stick: each half in its atom's color, outlined, with a soft highlight."""
-        theme=palette()
+    def draw_bond(self,cr,a,b,width,shades_a,shades_b,outline,fast=False):
+        """Two-tone stick: each half in its atom's color; outlined with a soft highlight
+        when not interacting (the highlight only where the stick is wide enough to show it)."""
         (x0,y0),(x1,y1)=a[:2],b[:2]
         length=math.hypot(x1-x0,y1-y0)
         if length<1e-6:return
         mx,my=(x0+x1)/2,(y0+y1)/2
-        cr.new_path();cr.set_line_cap(cairo.LINE_CAP_ROUND)
-        cr.set_source_rgba(*theme['outline']);cr.set_line_width(width+2.)
-        cr.move_to(x0,y0);cr.line_to(x1,y1);cr.stroke()
-        cr.set_line_cap(cairo.LINE_CAP_BUTT);cr.set_line_width(width)
-        cr.set_source_rgb(*shade(color_a,-.12));cr.move_to(x0,y0);cr.line_to(mx,my);cr.stroke()
-        cr.set_source_rgb(*shade(color_b,-.12));cr.move_to(mx,my);cr.line_to(x1,y1);cr.stroke()
+        if not fast:
+            cr.set_source_rgba(*outline);cr.set_line_width(width+2.)
+            cr.move_to(x0,y0);cr.line_to(x1,y1);cr.stroke()
+        cr.set_line_width(width)
+        same=shades_a is shades_b  # same element and fog level: one stroke
+        if same:
+            cr.set_source_rgb(*shades_a[1]);cr.move_to(x0,y0);cr.line_to(x1,y1);cr.stroke()
+        else:
+            cr.set_source_rgb(*shades_a[1]);cr.move_to(x0,y0);cr.line_to(mx,my);cr.stroke()
+            cr.set_source_rgb(*shades_b[1]);cr.move_to(mx,my);cr.line_to(x1,y1);cr.stroke()
+        if fast or width<4.:return
         # Highlight stripe toward the upper-left light, like the sphere shading.
         nx,ny=-(y1-y0)/length,(x1-x0)/length
         if nx+ny>0:nx,ny=-nx,-ny
         off=width*.22;stripe=max(.8,width*.28)
         cr.set_line_cap(cairo.LINE_CAP_ROUND);cr.set_line_width(stripe)
-        cr.set_source_rgba(*shade(color_a,.55),.55);cr.move_to(x0+nx*off,y0+ny*off);cr.line_to(mx+nx*off,my+ny*off);cr.stroke()
-        cr.set_source_rgba(*shade(color_b,.55),.55);cr.move_to(mx+nx*off,my+ny*off);cr.line_to(x1+nx*off,y1+ny*off);cr.stroke()
+        if same:
+            cr.set_source_rgba(*shades_a[2],.55);cr.move_to(x0+nx*off,y0+ny*off);cr.line_to(x1+nx*off,y1+ny*off);cr.stroke()
+        else:
+            cr.set_source_rgba(*shades_a[2],.55);cr.move_to(x0+nx*off,y0+ny*off);cr.line_to(mx+nx*off,my+ny*off);cr.stroke()
+            cr.set_source_rgba(*shades_b[2],.55);cr.move_to(mx+nx*off,my+ny*off);cr.line_to(x1+nx*off,y1+ny*off);cr.stroke()
         cr.set_line_cap(cairo.LINE_CAP_BUTT)
 
     def on_draw(self,widget,cr):
@@ -277,7 +358,8 @@ class ModeView(Gtk.DrawingArea):
         if not self.data:
             cr.set_source_rgb(*theme['text']);cr.move_to(18,35);cr.show_text('Open a frequency OUTCAR to preview modes.');return False
         factor=self.projection_scale();project=self.project
-        points=[project(p) for p in self.display_positions()]
+        positions=self.display_positions()
+        points=self.project_all(positions)
         modern_bonds=self.modern('bond_color');modern_scene=self.modern('background')
         # Draw the lattice behind atoms/bonds so the frame cannot hide a mode.
         if self.show_cell:
@@ -294,13 +376,18 @@ class ModeView(Gtk.DrawingArea):
         near,far=(max(depths),min(depths)) if depths else (0.,0.)
         span=near-far;fog_color=self.background_rgb()
         fog=theme['fog'] if modern_scene and span>1e-6 else 0.
-        def fogged(color,depth):
-            return mix(color[:3],fog_color,fog*(near-depth)/span) if fog else tuple(color[:3])
+        self._shade_cache={};fast=self.interactive();top=self.FOG_LEVELS-1
+        pixel=cr.get_target().get_device_scale()[0] or 1.
+        def shades_at(color,depth):
+            level=int(round(top*(near-depth)/span)) if fog else 0
+            return self.shades(color,level,fog_color,fog)
         objects = []
         if self.show_bonds:
-            objects.extend(((points[i][2]+points[j][2])/2, 'bond', (i,j))
-                           for i,j in self.bonds
-                           if self.indices[i] not in self.hidden and self.indices[j] not in self.hidden)
+            visible=[(i,j) for i,j in self.bonds
+                     if self.indices[i] not in self.hidden and self.indices[j] not in self.hidden]
+            # Full-length sticks (as before): at the default sphere size short bonds
+            # would otherwise vanish inside their spheres and Show bonds would seem broken.
+            objects.extend(((points[i][2]+points[j][2])/2, 'bond', (i,j)) for i,j in visible)
         objects.extend((p[2],'atom',i) for i,p in enumerate(points) if self.indices[i] not in self.hidden)
         objects.extend(self.extra_objects())
         for _,kind,item in sorted(objects,key=lambda obj:obj[0]):
@@ -318,7 +405,8 @@ class ModeView(Gtk.DrawingArea):
                 width=.7*max(2.,factor*self.depth_scale(depth)*2*self.bond_radius)
                 if modern_bonds:
                     self.draw_bond(cr,points[i],points[j],width,
-                                   fogged(self.colors[self.indices[i]],depth),fogged(self.colors[self.indices[j]],depth))
+                                   shades_at(self.colors[self.indices[i]],depth),shades_at(self.colors[self.indices[j]],depth),
+                                   theme['outline'],fast)
                 else:
                     cr.set_source_rgb(*self.bond_color)
                     cr.set_line_width(width)
@@ -326,15 +414,14 @@ class ModeView(Gtk.DrawingArea):
             else:
                 index=self.indices[item]
                 x,y,depth=points[item];radius=self.atom_screen_radius(index, depth)
-                red,green,blue=fogged(self.colors[index],depth)
+                shades=shades_at(self.colors[index],depth)
+                red,green,blue=shades[0]
                 if modern_scene:
-                    gradient=cairo.RadialGradient(x-radius*.38,y-radius*.42,radius*.02,x-radius*.12,y-radius*.12,radius*1.12)
-                    gradient.add_color_stop_rgb(0,*shade((red,green,blue),.82))
-                    gradient.add_color_stop_rgb(.22,*shade((red,green,blue),.28))
-                    gradient.add_color_stop_rgb(.62,red,green,blue)
-                    gradient.add_color_stop_rgb(1,*shade((red,green,blue),-.55))
-                    cr.new_path();cr.set_source(gradient);cr.arc(x,y,radius,0,2*math.pi);cr.fill_preserve()
-                    cr.set_source_rgba(*theme['outline']);cr.set_line_width(max(.7,min(1.6,radius*.05)));cr.stroke()
+                    sprite,half=self.sphere_sprite(cr,shades,radius,theme['outline'])
+                    # Whole device pixels keep the stamped sphere crisp.
+                    left,top_=round((x-half)*pixel)/pixel,round((y-half)*pixel)/pixel
+                    cr.set_source_surface(sprite,left,top_)
+                    cr.new_path();cr.rectangle(left,top_,2*half,2*half);cr.fill()
                 else:
                     gradient=cairo.RadialGradient(x-radius*.3,y-radius*.3,radius*.05,x,y,radius)
                     gradient.add_color_stop_rgb(0,min(1,red*.6+.4),min(1,green*.6+.4),min(1,blue*.6+.4))

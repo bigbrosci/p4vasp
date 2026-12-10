@@ -48,7 +48,45 @@ finally:
 for mapping in (icons.SIDEBAR, icons.TOOLBAR, icons.GRAPH):
     assert set(mapping.values()) <= set(icons.DRAW), mapping
 
+# macOS-style sidebar tiles: every tile draws, and hover eases the tile up then back.
+for name in icons.TILE_COLORS:
+    cr = cairo.Context(surface); icons.draw_tile(cr, name, 24, lift=.5, press=.5)
+assert set(icons.SIDEBAR.values()) <= set(icons.TILE_COLORS)
+import time
+window = Gtk.Window(); button = Gtk.Button(); tile = icons.Icon('open', 36, tile=True)
+button.add(tile); window.add(button); window.show_all()
+def pump(seconds):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        while Gtk.events_pending(): Gtk.main_iteration()
+        time.sleep(.005)
+pump(.2)
+tile.set_state_flags(Gtk.StateFlags.PRELIGHT, False); pump(.6)
+assert tile.lift > .95, tile.lift
+tile.unset_state_flags(Gtk.StateFlags.PRELIGHT); pump(.6)
+assert tile.lift < .05, tile.lift
+window.destroy()
+
+# Renderer: every bond is drawn; spheres come from a small cache.
+from p4vasp.gtk3.structure_view import StructureView
+class Owner:
+    def notifyAtomSelection(self, *args): pass
+data = dict(symbols=['Pt', 'Pt', 'O'], positions=[[0., 0., 0.], [2.77, 0., 0.], [0., 0., 3.0]],
+            cell=[[8., 0., 0.], [0., 8., 0.], [0., 0., 8.]], radii=[1.36, 1.36, .66],
+            colors=[[.8, .8, .9], [.8, .8, .9], [1., 0., 0.]], constrained=set(), masses=[195., 195., 16.])
+view = StructureView(Owner()); view.set_data(data)
+window = Gtk.OffscreenWindow(); window.set_size_request(400, 300); window.add(view); window.show_all()
+target = cairo.ImageSurface(cairo.FORMAT_ARGB32, 400, 300)
+drawn = []
+original_bond = view.draw_bond
+view.draw_bond = lambda cr, a, b, *rest: drawn.append((a, b)) or original_bond(cr, a, b, *rest)
+view.on_draw(view, cairo.Context(target))
+assert len(drawn) == len(view.bonds) > 0  # every bond is drawn, also when spheres overlap it
+sprites = len(view._sprites); view.on_draw(view, cairo.Context(target))
+assert len(view._sprites) == sprites  # a second identical frame creates no new sphere images
+window.destroy()
+
 # Graph canvas: the Grace page color becomes white, unknown colors pass through.
 assert modern_rgb(1., 1., 222/255.) == (1., 1., 1.)
 assert modern_rgb(.123, .456, .789) == (.123, .456, .789)
-print('PASS: appearance validation, palette fallback for user colors, all icons draw, graph color map')
+print('PASS: appearance validation, palette fallback, icons and tiles draw, tile hover animation, bonds drawn, sphere cache, graph color map')

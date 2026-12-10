@@ -16,12 +16,17 @@ toolbar.p4v-sidebar toolbutton > button {
   background: none;
   box-shadow: none;
 }
-toolbar.p4v-sidebar toolbutton > button:hover {
-  background-color: @p4v_hover;
+/* The app tiles animate themselves on hover/press (p4vasp.gtk3.icons), like the macOS Dock. */
+toolbar.p4v-sidebar toolbutton > button:hover,
+toolbar.p4v-sidebar toolbutton > button:active {
+  background: none;
+  box-shadow: none;
 }
-toolbar.p4v-sidebar toolbutton > button:active,
 toolbar.p4v-sidebar toolbutton > button:checked {
   background-color: @p4v_accent_soft;
+}
+toolbar.p4v-sidebar toolbutton > button:hover label {
+  color: @p4v_text;
 }
 toolbar.p4v-sidebar toolbutton > button label {
   font-size: 0.86em;
@@ -53,10 +58,14 @@ button.combo {
 }
 button {
   border-radius: 8px;
+  transition: background-color 150ms ease-out, box-shadow 150ms ease-out, color 150ms ease-out;
 }
 button.flat,
 toolbutton > button {
   border-radius: 8px;
+}
+entry, spinbutton {
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 entry:focus,
 spinbutton:focus {
