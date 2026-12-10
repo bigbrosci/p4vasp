@@ -7,7 +7,7 @@ Last updated: 2026-12-10. This is a repository navigation and handoff document. 
 - 会话移到云端（容器内克隆 `/home/user/p4vasp`，Python 3.12 系统 GTK，Xvfb；本机 WSL 的 venv、POTCAR 库、MP key 不在云端）。12-09：Databases 新增 NIST CCCBDB 卡片，修正 `testResourceHubGtk` 过时的 Models 标签断言（[12-09](update_history/update_2026_12_09.md)）。
 - 12-10 用户要求现代化外观（GUI 例外，布局不变）并随后要求“像苹果桌面图标、更舒服、操作更流畅”。代码位置：`lib/p4vasp/viewer_theme.py`（3D 视图调色板）、`gtk3/mode_view.py`（渐变背景、球体缓存贴图 `sphere_sprite`、键仍画全长（截断方案已撤回，见更新记录）、拖动／滚动时轻量帧 `interactive`／`settle_soon`、numpy 投影 `project_all`、元素图例）、`gtk3/theme.py`＋`data/theme/p4vasp.css`（CSS 与 Light／Dark／Follow system，深色强制 Adwaita）、`gtk3/icons.py`（矢量线条图标；主侧栏为 macOS 式彩色圆角方块 `draw_tile`，悬停／按下缓动动画）、`piddle/piddleGTK3/core.py`（屏幕图形现代配色，`MODERN_GRAPHS`；导出不变）。设置项 `general.json` 的 `appearance`（默认 light）。用户自选背景／晶胞／键颜色时 3D 视图回到旧画法。
 - 证据：云端全部 113 测试与未改动 HEAD 基线逐一对比结果相同（83 过／30 败，失败因缺 ASE／pymatgen 等）；新增 `test/testModernLook.py`。基准（Pt(111)+CO 6×6 重复，396 原子）每帧：旧版 16.7 ms，美化初版 55 ms，现 17.1 ms（拖动 12.1 ms）。详见 [12-10](update_history/update_2026_12_10.md)。
-- 未验证：macOS、Windows、原生 FLTK/OpenGL Show 窗口（未改）、Windows exe（需重建）。待用户在 Mac 上 `git pull` 实看并反馈颜色／图标／默认主题。
+- 用户已在 Mac 上实测（12-10，含 Settings／About 菜单），反馈很好。未验证：Windows、原生 FLTK/OpenGL Show 窗口（未改）、Windows exe（需重建）。
 - 12-10 第三轮：云端 `.venv-science`（ase／pymatgen／rdkit，不提交），原 30 失败测试中 17 项通过、2 项因新外观更新、13 项旧代码同样失败（列表见更新记录）。用户要求：Settings 菜单直接列 General／Elements（同一窗口切页，`show_settings(page=)`），Help 改名 About（首项 About p4vasp）；提示文字与文档改为 “Settings › General／Elements”。
 
 ## 维护模式（2026-12-08，用户决定）
