@@ -12,7 +12,7 @@ Last updated: 2026-12-10. This is a repository navigation and handoff document. 
 
 ## 版本号（2026-12-10，用户决定）
 
-- 当前版本 **1.0.0**（tag `v1.0.0`）。语义化版本，每次更新都升版本：改 `lib/p4vasp/version.py`、`CHANGELOG.md` 顶部加节、提交后打 tag `vX.Y.Z` 一起推送（规则见 `AGENTS.md`、`CHANGELOG.md`）。About 与 `p4v --version` 显示版本；Windows 成品写 `VERSION.txt`（未在 Windows 实跑）。
+- 当前版本 **1.1.0**（侧栏 AI chat；tag `v1.1.0`，与 `v1.0.0` 一样待用户在 Mac 上推送）。1.0.0 为首个编号版本（tag `v1.0.0`）。语义化版本，每次更新都升版本：改 `lib/p4vasp/version.py`、`CHANGELOG.md` 顶部加节、提交后打 tag `vX.Y.Z` 一起推送（规则见 `AGENTS.md`、`CHANGELOG.md`）。About 与 `p4v --version` 显示版本；Windows 成品写 `VERSION.txt`（未在 Windows 实跑）。
 - 云端会话推 tag 被代理拒绝（git 与 GitHub API 均 403），只能推分支。`v1.0.0` 应指向提交 `833c59f`，待用户在 Mac 上创建并推送：`git pull && git tag -a v1.0.0 833c59f -m "p4vasp 1.0.0 (2026-12-10)" && git push origin v1.0.0`。下次确认远端已有该 tag。
 
 ## 维护模式（2026-12-08，用户决定）
@@ -591,6 +591,8 @@ Last updated: 2026-12-10. This is a repository navigation and handoff document. 
 - 保留待办：Linux bulk紧凑窗口480x320断言旧/新均532x409，完整testBulkGtk不计通过；旧SQL驱动、字典旧排序及历史后端未全部清理。未升级依赖版本，不扩展AI或另启动性能任务。当前无待自动构建事项；后续按新指令继续。交付记录后续文档提交不改变已冻结源码，不因此重复打包。
 
 ## 手动ChatGPT问答：本地结构摘要复制（2026-11-14）
+
+- 2026-12-10 起改为侧栏 **AI chat** 页面（`applet/ChatContextApplet.py`、`gtk3/chat_context.py::ChatContextPage`，Edit → AI chat；旧对话框和 Edit → Copy for ChatGPT... 已删）。用户嫌 API 费用高，暂不接大模型 API；以后若接，候选为默认 Haiku 5.5＋月度上限，需用户决定。
 
 - 用户同意复制结构/参数并关注数字token；实现Edit→Copy for ChatGPT...（Frame动态菜单，无左栏/Glade改动）。默认摘要含来源、原子数、组成、物理晶胞矢量，无逐原子坐标；完整POSCAR和INCAR手动勾选，字符数不冒充token。无网络/API/自动浏览器/依赖，不自动产生API费。
 - chat_context.capture_structure优先同一当前体系Show的原始序列/index并复制，否则INITIAL_STRUCTURE；不取渲染包装/隐藏/扩展，也不自动取Models/振动独立预览或未写回编辑。format_context只规范化私有副本用于晶胞摘要，完整writer保留源全部原子/固定标记；快照在对话框打开时固定，INCAR仅勾选读取并缓存。不是完整计算输入导出。

@@ -27,6 +27,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.1.0] - 2026-12-10
+
+- New sidebar button **AI chat** (between STM and Models): shows a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat. Replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
+  新增左侧 **AI chat** 按钮（STM 与 Models 之间）：主窗口显示当前体系摘要，带 Copy 与 Refresh，复制后粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
+
 ## [1.0.0] - 2026-12-10
 
 First numbered release of p4vasp-py3 (Python 3 / GTK3), counting everything up to this date.

@@ -3,7 +3,7 @@
 Semantic Versioning (MAJOR.MINOR.PATCH); every published update bumps it.
 Rules and history: CHANGELOG.md at the repository root.
 """
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 RELEASE_DATE = '2026-12-10'
 
 

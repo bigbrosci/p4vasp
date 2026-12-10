@@ -140,6 +140,18 @@ def draw_models(cr, c):
     _dot(cr, 9.5, 14.5, 2.4, c['accent']); _dot(cr, 17, 7.5, 1.8, c['warm'])
 
 
+def draw_ai(cr, c):
+    # Chat bubble with a sparkle (ask an AI about the model).
+    _rounded(cr, 3, 4, 15, 11, 3.5); _stroke(cr, c['ink'])
+    _line(cr, (7, 15), (6, 20), (11.5, 15)); _stroke(cr, c['ink'])
+    for x in (7.5, 10.5, 13.5):
+        _dot(cr, x, 9.5, 1.2, c['ink'])
+    cr.move_to(19.5, 2.5)
+    for x, y in ((20.4, 5.1), (23, 6), (20.4, 6.9), (19.5, 9.5), (18.6, 6.9), (16, 6), (18.6, 5.1)):
+        cr.line_to(x, y)
+    cr.close_path(); _fill(cr, c['accent'])
+
+
 def draw_front(cr, c):
     _axes(cr, c, 'X', 'Y')
 
@@ -297,7 +309,7 @@ DRAW = {name[5:]: function for name, function in globals().items() if name.start
 
 # Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
 SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
-           'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm', 'Models': 'models'}
+           'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm', 'AI chat': 'ai', 'Models': 'models'}
 TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',
            'persp_button': 'persp', 'home_button': 'home', 'zoom_in_button': 'zoom_in',
            'zoom_out_button': 'zoom_out', 'zoom_11_button': 'zoom_11', 'cuc_button': 'center_cell',
@@ -320,6 +332,7 @@ TILE_COLORS = {
     'vibrations': ((1., .84, .30), (.95, .62, 0.)),     # yellow
     'stm': ((.32, .85, .94), (.03, .59, .76)),          # cyan
     'models': ((.47, .58, 1.), (.22, .33, .95)),        # indigo
+    'ai': ((.95, .49, .86), (.64, .22, .82)),           # magenta-purple
 }
 WHITE = dict(ink=(1., 1., 1.), accent=(1., 1., 1.), soft=(1., 1., 1., .30), warm=(1., 1., 1., .82))
 

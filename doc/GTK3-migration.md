@@ -467,6 +467,12 @@ The separate lazy bulk offscreen screenshot was inspected successfully.
 
 ### Local chat-context clipboard action (2026-11-14)
 
+Update 2026-12-10: this is now the sidebar page **AI chat**
+(`p4vasp.applet.ChatContextApplet`, `gtk3/chat_context.py::ChatContextPage`,
+`data/glade2/chat_context.glade`), embedded like Vibrations, with Refresh and
+Copy buttons; its menupath adds Edit / AI chat. The old dialog and the
+Edit / Copy for ChatGPT... item are removed. The text below is the original note.
+
 Frame.createFrame adds Edit / Copy for ChatGPT... using the existing menu builder;
 no Glade layout or left-toolbar item is added. The callback uses repository
 findActive (never creates a Show applet), snapshots the active system's Show
