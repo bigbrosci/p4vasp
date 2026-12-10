@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime
 import hashlib
+import runpy
 import importlib.util
 import json
 import os
@@ -101,6 +102,8 @@ def main(args=None):
         release = Path(tempfile.mkdtemp(prefix=prefix, dir=destination))
         shutil.copytree(source/'dist/windows/p4vasp', release, dirs_exist_ok=True)
         (release/'SOURCE-COMMIT.txt').write_text(revision+'\n', encoding='utf-8')
+        version = runpy.run_path(str(source/'lib/p4vasp/version.py'))
+        (release/'VERSION.txt').write_text(version['VERSION']+' ('+version['RELEASE_DATE']+')\n', encoding='utf-8')
         (release/'BUILD-STATUS.txt').write_text('Verification pending\n')
         print('Checking portable runtime, GUI and bundled models (test windows will open briefly)...', flush=True)
         verify(release, release.with_name(release.name+'-checks'))

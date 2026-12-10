@@ -7,6 +7,8 @@ bash install/install.sh
 source ~/.zshrc    # macOS 默认 zsh；Bash 使用 source ~/.bashrc
 ```
 
+查看版本号 / Show the version: `p4v --version`（规则见 [CHANGELOG](../CHANGELOG.md)）。
+
 在计算文件所在目录运行，文件名可替换成实际路径。
 
 ```bash

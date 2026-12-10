@@ -4,6 +4,8 @@
 前提：Windows 已安装 MSYS2 UCRT64 和项目构建依赖，且已建立独立 Git checkout。
 首次安装、依赖和构建细节见 [安装指南](../install/install.md#windows-native-build--windows-原生构建试验)。
 
+版本号（2026-12-10 起）：从 1.0.0 开始，每次更新升版本并打 Git tag `vX.Y.Z`，规则见 [CHANGELOG](../CHANGELOG.md)。成品目录除 `SOURCE-COMMIT.txt` 外还写入 `VERSION.txt`（如 `1.0.0 (2026-12-10)`），About 窗口显示同一版本号。建议只在已打 tag 的提交上打包。
+
 ## 当前交付（2026-12-05）
 
 源码提交：`eed68c07f37b6ccb2d9bb19e9075ef40fe3a0436`。本次包含此前的结构工具栏、Settings、POTCAR 及 Structures 列表更新，修正 Windows 打包诊断使用旧 DOS 原子编号的问题，不改科学算法。

@@ -12,7 +12,11 @@ class Credits(unittest.TestCase):
         self.assertIn('Primary contributors: Bigbrosci and Whitehare2023',text)
         self.assertIn('Maintained and further developed by Bigbrosci',text)
         self.assertIn('Copyright (C) 2026 Bigbrosci, for new contributions.',text)
-        self.assertIn('development version',text)
+        from p4vasp.version import VERSION, RELEASE_DATE
+        self.assertIn('p4vasp '+VERSION,text)
+        self.assertIn('Released: '+RELEASE_DATE,text)
+        self.assertNotIn('development version',text)
+        self.assertIn('About › License agreement',text)
         self.assertIn('Homepage: https://github.com/bigbrosci/p4vasp/tree/p4vasp-py3',text)
         self.assertIn('Original project website: http://www.p4vasp.at',text)
 
@@ -22,5 +26,17 @@ class Credits(unittest.TestCase):
         self.assertIn('Fork <A&B> v3r1',text)
         self.assertIn('/tmp/A&B/<fork>',text)
         self.assertNotIn('development version',text)
+
+    def test_version_is_semantic_and_listed_in_changelog(self):
+        import re
+        from pathlib import Path
+        from p4vasp.version import VERSION, RELEASE_DATE, version_text
+        self.assertRegex(VERSION,r'^\d+\.\d+\.\d+$')
+        self.assertRegex(RELEASE_DATE,r'^\d{4}-\d{2}-\d{2}$')
+        self.assertEqual(version_text(),'p4vasp %s (%s)'%(VERSION,RELEASE_DATE))
+        changelog=(Path(__file__).resolve().parents[1]/'CHANGELOG.md').read_text(encoding='utf-8')
+        # The newest release heading must match lib/p4vasp/version.py.
+        newest=re.search(r'^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})',changelog,re.M)
+        self.assertEqual(newest.groups(),(VERSION,RELEASE_DATE))
 
 if __name__=='__main__':unittest.main()

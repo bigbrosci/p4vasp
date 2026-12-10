@@ -10,6 +10,10 @@ Last updated: 2026-12-10. This is a repository navigation and handoff document. 
 - 用户已在 Mac 上实测（12-10，含 Settings／About 菜单），反馈很好。未验证：Windows、原生 FLTK/OpenGL Show 窗口（未改）、Windows exe（需重建）。
 - 12-10 第三轮：云端 `.venv-science`（ase／pymatgen／rdkit，不提交），原 30 失败测试中 17 项通过、2 项因新外观更新、13 项旧代码同样失败（列表见更新记录）。用户要求：Settings 菜单直接列 General／Elements（同一窗口切页，`show_settings(page=)`），Help 改名 About（首项 About p4vasp）；提示文字与文档改为 “Settings › General／Elements”。
 
+## 版本号（2026-12-10，用户决定）
+
+- 当前版本 **1.0.0**（tag `v1.0.0`）。语义化版本，每次更新都升版本：改 `lib/p4vasp/version.py`、`CHANGELOG.md` 顶部加节、提交后打 tag `vX.Y.Z` 一起推送（规则见 `AGENTS.md`、`CHANGELOG.md`）。About 与 `p4v --version` 显示版本；Windows 成品写 `VERSION.txt`（未在 Windows 实跑）。
+
 ## 维护模式（2026-12-08，用户决定）
 
 - p4vasp 只修 bug，不再增加 GUI 功能；新的可视化工作放到 qrob_v3。例外（用户当日明确要求）：Models › bulk 的 Materials Project 导入。qrob_v3 的同类功能由用户在 qrob_v3 专用对话中做，本仓库对话不改 qrob_v3。

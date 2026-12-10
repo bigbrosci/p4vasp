@@ -1,6 +1,8 @@
 """About-dialog credits for the original project and the p4vasp-py3 fork."""
 from html import escape
 
+from p4vasp.version import VERSION, RELEASE_DATE
+
 HOMEPAGE = 'https://github.com/bigbrosci/p4vasp/tree/p4vasp-py3'
 
 ORIGINAL_NOTICE = 'Copyright (C) 2003, 2004 Orest Dubay <dubay@danubiananotech.com>'
@@ -15,7 +17,7 @@ def about_markup(metadata):
         name, number, release, build = map(lambda value: escape(str(value)), version)
         title = '<big><b>%s <i>v%sr%s</i></b></big>\nBuild: %s' % (name, number, release, build)
     else:
-        title = '<big><b>P4vasp <span foreground="red"><i>development version</i></span></b></big>'
+        title = '<big><b>p4vasp %s</b></big>\nReleased: %s' % (escape(VERSION), escape(RELEASE_DATE))
     return title+'''\nA graphical user interface for VASP
 Homepage: <a href="%s">%s</a>
 
@@ -32,7 +34,7 @@ Original project website: http://www.p4vasp.at
 
 GNU General Public License (GPL); original notices retained.
 <u>ABSOLUTELY NO WARRANTY.</u>
-See Help/License agreement for details.
+See About › License agreement for details.
 
 <small>P4vasp home directory: %s</small>''' % (
         escape(HOMEPAGE, quote=True), escape(HOMEPAGE), escape(ORIGINAL_NOTICE), escape(PORT_CREDITS), escape(MAINTENANCE_CREDITS),
