@@ -2,6 +2,8 @@
 import json
 
 DEFAULT_SPHERE_SIZE = 2.
+APPEARANCES = ('light', 'dark', 'system')
+DEFAULT_APPEARANCE = 'light'
 _cache = None
 
 
@@ -22,6 +24,21 @@ def load(store=None, *, refresh=False):
 def sphere_size():
     """Default Sphere multiplier for structure views (radius factor = 0.5 × size)."""
     return float(load().get('sphere_size', DEFAULT_SPHERE_SIZE))
+
+
+def appearance():
+    """Settings › General › Appearance: 'light', 'dark' or 'system'."""
+    value = load().get('appearance', DEFAULT_APPEARANCE)
+    return value if value in APPEARANCES else DEFAULT_APPEARANCE
+
+
+def dark_mode_active():
+    """True when p4vasp draws in dark mode (Appearance dark, or system and the platform is dark)."""
+    value = appearance()
+    if value == 'system':
+        from p4vasp.gtk3.theme import system_prefers_dark
+        return system_prefers_dark()
+    return value == 'dark'
 
 
 def save(store, values):

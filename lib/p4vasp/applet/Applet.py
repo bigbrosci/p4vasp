@@ -162,11 +162,10 @@ class Applet(AppletTag,p4vasp.SystemPM.SystemListListener):
 #    return None
         b=self.xml.get_widget("pin_button")
         if b is not None:
-            i=gtk.Image()
-            if self.pin_status:
-                i.set_from_pixbuf(self.pin_image.get_pixbuf())
-            else:
-                i.set_from_pixbuf(self.unpin_image.get_pixbuf())
+            from p4vasp.gtk3.icons import Icon
+            i=Icon('pin' if self.pin_status else 'unpin',22)
+            b.set_tooltip_text('Pinned to this system (click to follow the selected system)' if self.pin_status
+                               else 'Follows the selected system (click to pin)')
             if hasattr(b,"set_icon_widget"):
                 b.set_icon_widget(i)
             else:
@@ -184,11 +183,9 @@ class Applet(AppletTag,p4vasp.SystemPM.SystemListListener):
     def updateEmbeddedStatusImage(self):
         b=self.xml.get_widget("embedded_button")
         if b is not None:
-            i=gtk.Image()
-            if self.isEmbedded():
-                i.set_from_pixbuf(self.external_image.get_pixbuf())
-            else:
-                i.set_from_pixbuf(self.embedded_image.get_pixbuf())
+            from p4vasp.gtk3.icons import Icon
+            i=Icon('pop_out' if self.isEmbedded() else 'dock',22)
+            b.set_tooltip_text('Open in its own window' if self.isEmbedded() else 'Put back into the main window')
             if hasattr(b,"set_icon_widget"):
                 b.set_icon_widget(i)
             else:

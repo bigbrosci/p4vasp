@@ -93,6 +93,8 @@ class FrameMessageDriver(p4vasp.message.MessageDriver):
         self.progressbar          = xml.get_widget("progressbar")
         self.progressbar.set_pulse_step(0.1)
         self.statusbar            = xml.get_widget("statusbar")
+        from p4vasp.gtk3.theme import mark
+        mark(self.statusbar,"p4v-statusbar")
         self.consoleout=0
         self.progressbar.set_no_show_all(True)
         self.progressbar.hide()
@@ -341,11 +343,17 @@ class Frame(SystemListListener):
         self.menubar=xml.get_widget("menubar")
         self.getMenuItem(["Edit", "Copy for ChatGPT..."]).connect("activate", self.copy_chat_context)
         self.toolbar=xml.get_widget("toolbar")
+        from p4vasp.gtk3.theme import mark
+        mark(self.toolbar,"p4v-sidebar");mark(self.menubar,"p4v-menubar")
         # File icons are 32 px; use the same size for theme/stock icons too.
         self.toolbar.set_icon_size(gtk.IconSize.DND)
         self.toolbar_size_group=gtk.SizeGroup(mode=gtk.SizeGroupMode.BOTH)
         for button in self.toolbar.get_children():
             if isinstance(button,gtk.ToolButton):
+                from p4vasp.gtk3.icons import SIDEBAR,replace_icon
+                if replace_icon(button,SIDEBAR.get(button.get_label(),''),30):
+                    button.set_homogeneous(True);self.toolbar_size_group.add_widget(button)
+                    continue
                 image=button.get_icon_widget()
                 pixels=image.get_pixbuf() if isinstance(image,gtk.Image) and image.get_storage_type()==gtk.ImageType.PIXBUF else None
                 if pixels is not None:
@@ -1065,6 +1073,11 @@ def startApplet(widget,applet,frame,model_owner=None,hosted_stm=False):
 def init():
 #  msg().message("p4vasp init:")
 #  yield 1
+    try:
+        from p4vasp.gtk3 import theme
+        theme.apply()
+    except Exception:
+        traceback.print_exc()
     frame=Frame()
 #  msg().message("  frame constr.")
 #  yield 1

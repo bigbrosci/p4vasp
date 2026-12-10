@@ -244,20 +244,28 @@ class StructureView(ModeView):
 
     def on_draw(self,widget,cr):
         if not self.data:
-            cr.set_source_rgb(*self.background);cr.paint()
+            self.paint_background(cr)
             if self.welcome is not None:self.welcome(self,cr)
             return False
         super().on_draw(widget,cr)
         chosen=set(self.selected.getAtoms())
         circled=self.circled_images(chosen)
-        cr.set_source_rgb(.1,.65,1.);cr.set_line_width(2.)
+        from p4vasp.viewer_theme import palette
+        accent=palette()['accent']
         for n,(i,p) in enumerate(zip(self.indices,self.display_positions())):
             if n in circled and i not in self.hidden:
                 x,y,z=self.project(p)
                 radius=self.atom_screen_radius(i, z)+3
-                cr.new_sub_path();cr.arc(x,y,radius,0,2*math.pi);cr.stroke()
+                # Soft halo, then a crisp accent ring.
+                cr.new_path();cr.arc(x,y,radius+1.5,0,2*math.pi)
+                cr.set_source_rgba(*accent,.28);cr.set_line_width(6.);cr.stroke()
+                cr.new_path();cr.arc(x,y,radius,0,2*math.pi)
+                cr.set_source_rgb(*accent);cr.set_line_width(2.);cr.stroke()
+        cr.set_source_rgb(*accent);cr.set_line_width(2.)
         if self.box is not None:
             x,y,x1,y1,w,h=self.box
             if (w,h)==(self.get_allocated_width(),self.get_allocated_height()):
-                cr.new_path();cr.rectangle(x,y,x1-x,y1-y);cr.stroke()
+                cr.new_path();cr.rectangle(x,y,x1-x,y1-y)
+                cr.set_source_rgba(*accent,.12);cr.fill_preserve()
+                cr.set_source_rgb(*accent);cr.set_dash([5.,3.]);cr.stroke();cr.set_dash([])
         return False

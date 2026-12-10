@@ -67,6 +67,8 @@ def validate(key, text):
         low, high = SPHERE_SIZE_RANGE
         if isinstance(size, bool) or not isinstance(size, (int, float)) or not math.isfinite(size) or not low <= size <= high:
             raise ValueError('Sphere size must be %g–%g.' % (low, high))
+        if data.get('appearance', 'light') not in ('light', 'dark', 'system'):
+            raise ValueError('Appearance must be light, dark or system.')
         return data
     if key == 'periodic':
         from p4vasp.element_data import SYMBOLS

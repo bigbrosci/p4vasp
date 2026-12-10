@@ -1,4 +1,4 @@
-"""Settings › General: POTCAR library folder and default sphere size."""
+"""Settings › General: POTCAR library, default sphere size, Materials Project key and appearance."""
 import json
 from pathlib import Path
 
@@ -38,6 +38,13 @@ class GeneralSettings(Gtk.Box):
                                            'The Sphere slider still changes the open view.')
         note.set_line_wrap(True)
         grid.attach(note, 1, 5, 2, 1)
+        self.appearance = Gtk.ComboBoxText()
+        for value, text in (('light', 'Light'), ('dark', 'Dark'), ('system', 'Follow system')):
+            self.appearance.append(value, text)
+        self.appearance.set_tooltip_text('Colors of the whole p4vasp window and of the structure views.')
+        grid.attach(self.heading('Appearance'), 0, 9, 3, 1)
+        grid.attach(Gtk.Label(label='Theme', xalign=0), 0, 10, 1, 1)
+        grid.attach(self.appearance, 1, 10, 1, 1)
 
         grid.attach(self.heading('Materials Project'), 0, 6, 3, 1)
         self.mp_key = entry('')
@@ -63,6 +70,17 @@ class GeneralSettings(Gtk.Box):
         self.load()
 
     @staticmethod
+    def apply_appearance():
+        """Re-theme every open window now (the general settings cache was cleared by save)."""
+        from p4vasp.gtk3 import theme
+        try:
+            theme.apply()
+        except Exception:
+            return
+        for window in Gtk.Window.list_toplevels():
+            window.queue_draw()
+
+    @staticmethod
     def heading(text):
         label = Gtk.Label(xalign=0); label.set_markup('<b>%s</b>' % text)
         return label
@@ -74,6 +92,7 @@ class GeneralSettings(Gtk.Box):
             self.potcar_text, self.potcar_original = self.store.read('potcar')
             self.library.set_text(json.loads(self.potcar_text)['library'])
             self.sphere.set_value(float(load(self.store)['sphere_size']))
+            self.appearance.set_active_id(load(self.store).get('appearance', 'light'))
             from p4vasp import mp_key
             self.mp_saved = mp_key.saved_key()
             self.mp_key.set_text(self.mp_saved)
@@ -144,6 +163,11 @@ class GeneralSettings(Gtk.Box):
             if size != float(general_settings.load(self.store)['sphere_size']):
                 general_settings.save(self.store, dict(sphere_size=size))
                 saved.append('sphere size %.1f×' % size)
+            appearance = self.appearance.get_active_id() or 'light'
+            if appearance != general_settings.load(self.store).get('appearance', 'light'):
+                general_settings.save(self.store, dict(appearance=appearance))
+                saved.append('appearance (%s)' % appearance)
+                self.apply_appearance()
             if key != getattr(self, 'mp_saved', ''):
                 mp_key.save(key)
                 saved.append('Materials Project key' if key else 'removal of the Materials Project key')

@@ -7,6 +7,10 @@ import math
 import cairo
 from p4vasp.gtk3 import Gtk, Gdk
 from p4vasp.periodic_preview import geometry, bonds
+import gi
+gi.require_version('PangoCairo', '1.0')
+from gi.repository import Pango, PangoCairo
+from p4vasp.viewer_theme import palette, mix, shade
 from p4vasp.viewer_style import ball_radius, display_values, RADIUS_FACTOR, BOND_FACTOR, BOND_COLOR, BOND_RADIUS, CELL_LINE_WIDTH
 
 
@@ -163,19 +167,135 @@ class ModeView(Gtk.DrawingArea):
     def extra_objects(self):
         return ()
 
+    # Built-in defaults: while a view keeps these, the modern palette draws it.
+    DEFAULT_BACKGROUND=(1.,1.,1.);DEFAULT_CELL_COLOR=(0.,0.,0.)
+
+    def modern(self, attribute):
+        """True while the user has not picked their own color for attribute."""
+        default={'background':self.DEFAULT_BACKGROUND,'cell_color':self.DEFAULT_CELL_COLOR,'bond_color':BOND_COLOR}[attribute]
+        return tuple(getattr(self,attribute))==tuple(default)
+
+    def paint_background(self,cr):
+        if not self.modern('background'):
+            cr.set_source_rgb(*self.background);cr.paint();return
+        theme=palette();h=max(1,self.get_allocated_height())
+        gradient=cairo.LinearGradient(0,0,0,h)
+        gradient.add_color_stop_rgb(0,*theme['background_top'])
+        gradient.add_color_stop_rgb(1,*theme['background_bottom'])
+        cr.set_source(gradient);cr.paint()
+
+    def background_rgb(self):
+        """The color fog fades toward: the user's background, else the gradient's middle."""
+        if not self.modern('background'):return tuple(self.background)
+        theme=palette();return mix(theme['background_top'],theme['background_bottom'],.5)
+
+    def text_layout(self,cr,text,size=11.,bold=False):
+        layout=PangoCairo.create_layout(cr)
+        font=Pango.FontDescription('Sans');font.set_absolute_size(size*Pango.SCALE)
+        if bold:font.set_weight(Pango.Weight.BOLD)
+        layout.set_font_description(font);layout.set_text(text,-1)
+        return layout
+
+    @staticmethod
+    def rounded_rectangle(cr,x,y,w,h,r):
+        r=min(r,w/2,h/2)
+        cr.new_sub_path()
+        cr.arc(x+w-r,y+r,r,-math.pi/2,0);cr.arc(x+w-r,y+h-r,r,0,math.pi/2)
+        cr.arc(x+r,y+h-r,r,math.pi/2,math.pi);cr.arc(x+r,y+r,r,math.pi,1.5*math.pi)
+        cr.close_path()
+
+    def panel(self,cr,x,y,w,h):
+        theme=palette()
+        cr.new_path();self.rounded_rectangle(cr,x,y,w,h,8.)
+        cr.set_source_rgba(*theme['panel']);cr.fill_preserve()
+        cr.set_source_rgba(*theme['panel_border']);cr.set_line_width(1.);cr.stroke()
+
+    def draw_info(self,cr,text):
+        theme=palette();h=self.get_allocated_height()
+        layout=self.text_layout(cr,text,10.5)
+        tw,th=layout.get_pixel_size()
+        x,y=10,h-th-18
+        self.panel(cr,x,y,tw+16,th+8)
+        cr.set_source_rgb(*theme['text']);cr.move_to(x+8,y+4);PangoCairo.show_layout(cr,layout)
+
+    def legend_entries(self):
+        """(symbol, color, count) of the displayed atoms, in order of appearance."""
+        symbols=self.data.get('symbols',());order=[];counts={};colors={}
+        for i in self.indices:
+            if i in self.hidden or i>=len(symbols):continue
+            symbol=str(symbols[i]).strip()
+            if symbol not in counts:order.append(symbol);counts[symbol]=0;colors[symbol]=self.colors[i]
+            counts[symbol]+=1
+        return [(symbol,colors[symbol],counts[symbol]) for symbol in order]
+
+    def draw_legend(self,cr):
+        entries=self.legend_entries()
+        if not entries or len(entries)>12:return
+        theme=palette();layouts=[self.text_layout(cr,'%s %d'%(symbol,count),11.) for symbol,_,count in entries]
+        dot=6.;gap=12.;pad=8.
+        widths=[2*dot+6+layout.get_pixel_size()[0] for layout in layouts]
+        th=max(layout.get_pixel_size()[1] for layout in layouts)
+        total=sum(widths)+gap*(len(widths)-1)+2*pad
+        if total>self.get_allocated_width()-20:return
+        x,y=10.,10.;height=th+2*pad-4
+        self.panel(cr,x,y,total,height)
+        cx=x+pad;cy=y+height/2
+        for (symbol,color,count),layout,width in zip(entries,layouts,widths):
+            cr.new_path();cr.arc(cx+dot,cy,dot,0,2*math.pi)
+            cr.set_source_rgb(*color[:3]);cr.fill_preserve()
+            cr.set_source_rgba(*theme['outline']);cr.set_line_width(1.);cr.stroke()
+            cr.set_source_rgb(*theme['text']);cr.move_to(cx+2*dot+6,cy-layout.get_pixel_size()[1]/2)
+            PangoCairo.show_layout(cr,layout)
+            cx+=width+gap
+
+    def draw_bond(self,cr,a,b,width,color_a,color_b):
+        """Two-tone stick: each half in its atom's color, outlined, with a soft highlight."""
+        theme=palette()
+        (x0,y0),(x1,y1)=a[:2],b[:2]
+        length=math.hypot(x1-x0,y1-y0)
+        if length<1e-6:return
+        mx,my=(x0+x1)/2,(y0+y1)/2
+        cr.new_path();cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.set_source_rgba(*theme['outline']);cr.set_line_width(width+2.)
+        cr.move_to(x0,y0);cr.line_to(x1,y1);cr.stroke()
+        cr.set_line_cap(cairo.LINE_CAP_BUTT);cr.set_line_width(width)
+        cr.set_source_rgb(*shade(color_a,-.12));cr.move_to(x0,y0);cr.line_to(mx,my);cr.stroke()
+        cr.set_source_rgb(*shade(color_b,-.12));cr.move_to(mx,my);cr.line_to(x1,y1);cr.stroke()
+        # Highlight stripe toward the upper-left light, like the sphere shading.
+        nx,ny=-(y1-y0)/length,(x1-x0)/length
+        if nx+ny>0:nx,ny=-nx,-ny
+        off=width*.22;stripe=max(.8,width*.28)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND);cr.set_line_width(stripe)
+        cr.set_source_rgba(*shade(color_a,.55),.55);cr.move_to(x0+nx*off,y0+ny*off);cr.line_to(mx+nx*off,my+ny*off);cr.stroke()
+        cr.set_source_rgba(*shade(color_b,.55),.55);cr.move_to(mx+nx*off,my+ny*off);cr.line_to(x1+nx*off,y1+ny*off);cr.stroke()
+        cr.set_line_cap(cairo.LINE_CAP_BUTT)
+
     def on_draw(self,widget,cr):
         w=self.get_allocated_width();h=self.get_allocated_height()
-        cr.set_source_rgb(*self.background);cr.paint()
+        self.paint_background(cr)
+        theme=palette()
         if not self.data:
-            cr.set_source_rgb(.35,.35,.35);cr.move_to(18,35);cr.show_text('Open a frequency OUTCAR to preview modes.');return False
+            cr.set_source_rgb(*theme['text']);cr.move_to(18,35);cr.show_text('Open a frequency OUTCAR to preview modes.');return False
         factor=self.projection_scale();project=self.project
         points=[project(p) for p in self.display_positions()]
+        modern_bonds=self.modern('bond_color');modern_scene=self.modern('background')
         # Draw the lattice behind atoms/bonds so the frame cannot hide a mode.
         if self.show_cell:
-            cr.set_source_rgb(*self.cell_color);cr.set_line_width(CELL_LINE_WIDTH)
+            if self.modern('cell_color'):
+                cr.set_source_rgba(*theme['cell']);cr.set_line_width(max(1.2,CELL_LINE_WIDTH))
+                cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            else:
+                cr.set_source_rgb(*self.cell_color);cr.set_line_width(CELL_LINE_WIDTH)
             for a,b in self.cell_edges:
                 cr.move_to(*project(a)[:2]);cr.line_to(*project(b)[:2])
-            cr.stroke()
+            cr.stroke();cr.set_line_cap(cairo.LINE_CAP_BUTT)
+        # Depth cue: far atoms fade slightly toward the background (modern scene only).
+        depths=[p[2] for i,p in enumerate(points) if self.indices[i] not in self.hidden]
+        near,far=(max(depths),min(depths)) if depths else (0.,0.)
+        span=near-far;fog_color=self.background_rgb()
+        fog=theme['fog'] if modern_scene and span>1e-6 else 0.
+        def fogged(color,depth):
+            return mix(color[:3],fog_color,fog*(near-depth)/span) if fog else tuple(color[:3])
         objects = []
         if self.show_bonds:
             objects.extend(((points[i][2]+points[j][2])/2, 'bond', (i,j))
@@ -195,18 +315,32 @@ class ModeView(Gtk.DrawingArea):
             elif kind=='bond':
                 i,j=item
                 depth = (points[i][2]+points[j][2])/2
-                cr.set_source_rgb(*self.bond_color)
-                cr.set_line_width(.7*max(2.,factor*self.depth_scale(depth)*2*self.bond_radius))
-                cr.move_to(*points[i][:2]);cr.line_to(*points[j][:2]);cr.stroke()
+                width=.7*max(2.,factor*self.depth_scale(depth)*2*self.bond_radius)
+                if modern_bonds:
+                    self.draw_bond(cr,points[i],points[j],width,
+                                   fogged(self.colors[self.indices[i]],depth),fogged(self.colors[self.indices[j]],depth))
+                else:
+                    cr.set_source_rgb(*self.bond_color)
+                    cr.set_line_width(width)
+                    cr.move_to(*points[i][:2]);cr.line_to(*points[j][:2]);cr.stroke()
             else:
                 index=self.indices[item]
                 x,y,depth=points[item];radius=self.atom_screen_radius(index, depth)
-                red,green,blue=self.colors[index]
-                gradient=cairo.RadialGradient(x-radius*.3,y-radius*.3,radius*.05,x,y,radius)
-                gradient.add_color_stop_rgb(0,min(1,red*.6+.4),min(1,green*.6+.4),min(1,blue*.6+.4))
-                gradient.add_color_stop_rgb(.65,red,green,blue)
-                gradient.add_color_stop_rgb(1,red*.45,green*.45,blue*.45)
-                cr.set_source(gradient);cr.arc(x,y,radius,0,2*math.pi);cr.fill()
+                red,green,blue=fogged(self.colors[index],depth)
+                if modern_scene:
+                    gradient=cairo.RadialGradient(x-radius*.38,y-radius*.42,radius*.02,x-radius*.12,y-radius*.12,radius*1.12)
+                    gradient.add_color_stop_rgb(0,*shade((red,green,blue),.82))
+                    gradient.add_color_stop_rgb(.22,*shade((red,green,blue),.28))
+                    gradient.add_color_stop_rgb(.62,red,green,blue)
+                    gradient.add_color_stop_rgb(1,*shade((red,green,blue),-.55))
+                    cr.new_path();cr.set_source(gradient);cr.arc(x,y,radius,0,2*math.pi);cr.fill_preserve()
+                    cr.set_source_rgba(*theme['outline']);cr.set_line_width(max(.7,min(1.6,radius*.05)));cr.stroke()
+                else:
+                    gradient=cairo.RadialGradient(x-radius*.3,y-radius*.3,radius*.05,x,y,radius)
+                    gradient.add_color_stop_rgb(0,min(1,red*.6+.4),min(1,green*.6+.4),min(1,blue*.6+.4))
+                    gradient.add_color_stop_rgb(.65,red,green,blue)
+                    gradient.add_color_stop_rgb(1,red*.45,green*.45,blue*.45)
+                    cr.set_source(gradient);cr.arc(x,y,radius,0,2*math.pi);cr.fill()
                 if index in self.constrained:
                     # Paint with the sphere so foreground atoms occlude the mark.
                     size=radius*.48
@@ -215,6 +349,11 @@ class ModeView(Gtk.DrawingArea):
                     cr.move_to(x-size,y+size);cr.line_to(x+size,y-size)
                     cr.set_source_rgb(.08,.08,.08);cr.set_line_width(width*2);cr.stroke_preserve()
                     cr.set_source_rgb(1.,1.,1.);cr.set_line_width(width);cr.stroke()
-        cr.set_source_rgb(.3,.3,.3);cr.move_to(10,h-12)
-        cr.show_text('%d atoms | %d displayed | %d x %d x %d'%(len(self.positions),len(points),*self.repeats))
+        info='%d atoms | %d displayed | %d x %d x %d'%(len(self.positions),len(points),*self.repeats)
+        if modern_scene:
+            if getattr(self,'show_legend',True):self.draw_legend(cr)
+            self.draw_info(cr,info)
+        else:
+            cr.set_source_rgb(.3,.3,.3);cr.move_to(10,h-12)
+            cr.show_text(info)
         return False

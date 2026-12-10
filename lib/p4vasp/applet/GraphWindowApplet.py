@@ -94,6 +94,9 @@ class GraphWindowApplet(p4vasp.applet.Applet.Applet):
                 self.world=createGraph(self.world_name)
 
         self.graph_box=self.xml.get_widget("graph_box")
+        from p4vasp.gtk3.icons import GRAPH,replace_icon
+        for name,icon in GRAPH.items():
+            replace_icon(self.xml.get_widget(name),icon,22)
         self.menubar=self.xml.get_widget("menubar")
 
 

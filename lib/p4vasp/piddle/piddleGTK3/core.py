@@ -16,6 +16,43 @@ from gi.repository import Gtk, Gdk, Pango, PangoCairo
 from p4vasp.piddle import piddle
 
 
+# Modern on-screen look for Grace-style graphs. Only this GTK/Cairo canvas (screen
+# and PNG snapshots) uses it; .agr, PS, EPS and PDF exports keep the template colors.
+# Each classic Grace color maps to a softer modern color of the same hue.
+MODERN_GRAPHS = True
+MODERN_COLORS = {
+    (255, 255, 222): (1., 1., 1.),                # Grace "BG" page (pale yellow) -> white
+    (0, 0, 0): (.17, .20, .26),                    # black -> slate (axes, text, frame)
+    (255, 0, 0): (.89, .28, .30),                  # red
+    (0, 255, 0): (.19, .64, .42),                  # green
+    (0, 0, 255): (.04, .45, .91),                  # blue
+    (255, 255, 0): (.96, .71, 0.),                 # yellow
+    (188, 143, 143): (.63, .53, .50),              # brown
+    (148, 0, 211): (.56, .31, .78),                # violet
+    (0, 255, 255): (.07, .65, .72),                # cyan
+    (255, 0, 255): (.84, .25, .62),                # magenta
+    (255, 165, 0): (.97, .42, .08),                # orange
+    (114, 33, 188): (.43, .34, .81),               # indigo
+    (103, 7, 72): (.61, .17, .31),                 # maroon
+    (64, 224, 208): (.07, .65, .58),               # turquoise
+    (0, 139, 0): (.18, .49, .20),                  # green4
+}
+SERIF_FACES = ('times', 'serif', 'times-roman', 'times new roman')
+
+
+def modern_rgb(red, green, blue):
+    if MODERN_GRAPHS:
+        key = (round(red * 255), round(green * 255), round(blue * 255))
+        if key in MODERN_COLORS:
+            return MODERN_COLORS[key]
+    return red, green, blue
+
+
+def modern_width(width):
+    # Slightly heavier strokes read better on modern displays.
+    return width * 1.3 if MODERN_GRAPHS and width else width
+
+
 class BasicCanvas(piddle.Canvas):
     def __init__(self, area=None):
         piddle.Canvas.__init__(self)
@@ -74,7 +111,7 @@ class BasicCanvas(piddle.Canvas):
 
     @staticmethod
     def _color(context, color):
-        context.set_source_rgb(color.red, color.green, color.blue)
+        context.set_source_rgb(*modern_rgb(color.red, color.green, color.blue))
 
     def clear(self, background=None):
         if background is not None:
@@ -116,7 +153,9 @@ class BasicCanvas(piddle.Canvas):
             return
         context = cairo.Context(self.drawable)
         self._color(context, color)
-        context.set_line_width(self.defaultLineWidth if width is None else width)
+        context.set_line_width(modern_width(self.defaultLineWidth if width is None else width))
+        if MODERN_GRAPHS:
+            context.set_line_cap(cairo.LINE_CAP_ROUND); context.set_line_join(cairo.LINE_JOIN_ROUND)
         for x1, y1, x2, y2 in lineList:
             context.move_to(x1, y1)
             context.line_to(x2, y2)
@@ -138,7 +177,9 @@ class BasicCanvas(piddle.Canvas):
             context.fill_preserve()
         if edgeColor != piddle.transparent:
             self._color(context, edgeColor)
-            context.set_line_width(self.defaultLineWidth if edgeWidth is None else edgeWidth)
+            context.set_line_width(modern_width(self.defaultLineWidth if edgeWidth is None else edgeWidth))
+            if MODERN_GRAPHS:
+                context.set_line_join(cairo.LINE_JOIN_ROUND)
             context.stroke()
 
     def drawRect(self, x1, y1, x2, y2, edgeColor=None, edgeWidth=None, fillColor=None):
@@ -150,7 +191,10 @@ class BasicCanvas(piddle.Canvas):
         face = font.face or 'sans'
         if isinstance(face, (list, tuple)):
             face = face[0] if face else 'sans'
-        description.set_family({'sansserif': 'sans', 'serif': 'serif', 'monospaced': 'monospace'}.get(face, face))
+        family = {'sansserif': 'sans', 'serif': 'serif', 'monospaced': 'monospace'}.get(face, face)
+        if MODERN_GRAPHS and str(family).lower().split('-')[0] in SERIF_FACES + ('times',):
+            family = 'sans'
+        description.set_family(family)
         description.set_size(int(font.size * Pango.SCALE))
         description.set_weight(Pango.Weight.BOLD if font.bold else Pango.Weight.NORMAL)
         description.set_style(Pango.Style.ITALIC if font.italic else Pango.Style.NORMAL)

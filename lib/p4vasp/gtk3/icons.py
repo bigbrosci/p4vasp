@@ -1,0 +1,340 @@
+"""Modern line icons for the main sidebar and the structure toolbar.
+
+Each icon is vector-drawn with Cairo on a 24×24 grid (no image files), so it
+stays sharp at any HiDPI scale and follows light/dark mode on every redraw.
+Only the picture changes: buttons, names, tooltips and callbacks stay as they were.
+"""
+import math
+
+from p4vasp.gtk3 import Gtk
+
+TAU = 2 * math.pi
+
+
+def colors():
+    from p4vasp.viewer_theme import palette, DARK
+    dark = palette() is DARK
+    return dict(ink=(.86, .89, .94) if dark else (.20, .25, .33),
+                accent=(.30, .66, 1.) if dark else (.10, .52, .96),
+                soft=(.30, .66, 1., .22) if dark else (.10, .52, .96, .14),
+                warm=(1., .62, .26) if dark else (.95, .50, .10))
+
+
+# --- small helpers (24-unit grid) ----------------------------------------------
+def _line(cr, *points):
+    cr.move_to(*points[0])
+    for point in points[1:]:
+        cr.line_to(*point)
+
+
+def _rounded(cr, x, y, w, h, r):
+    cr.new_sub_path()
+    cr.arc(x+w-r, y+r, r, -math.pi/2, 0); cr.arc(x+w-r, y+h-r, r, 0, math.pi/2)
+    cr.arc(x+r, y+h-r, r, math.pi/2, math.pi); cr.arc(x+r, y+r, r, math.pi, 1.5*math.pi)
+    cr.close_path()
+
+
+def _dot(cr, x, y, r, color):
+    cr.new_path(); cr.arc(x, y, r, 0, TAU); cr.set_source_rgba(*color); cr.fill()
+
+
+def _stroke(cr, color):
+    cr.set_source_rgba(*color); cr.stroke()
+
+
+def _fill(cr, color):
+    cr.set_source_rgba(*color); cr.fill()
+
+
+def _cube(cr, c, front=(4, 9, 11, 11), depth=(5, -5)):
+    x, y, w, h = front; dx, dy = depth
+    cr.rectangle(x, y, w, h)
+    _line(cr, (x, y), (x+dx, y+dy), (x+w+dx, y+dy), (x+w, y))
+    _line(cr, (x+w+dx, y+dy), (x+w+dx, y+h+dy), (x+w, y+h))
+    _stroke(cr, c['ink'])
+
+
+def _axes(cr, c, first, second):
+    # Origin dot with two labeled axes: horizontal (first) and vertical (second).
+    _line(cr, (5, 19), (19, 19)); _line(cr, (16, 16), (19, 19), (16, 22)); _stroke(cr, c['accent'])
+    _line(cr, (5, 19), (5, 5)); _line(cr, (2, 8), (5, 5), (8, 8)); _stroke(cr, c['ink'])
+    _dot(cr, 5, 19, 1.8, c['ink'])
+    _text(cr, first, 15, 14.5, 7.5, c['accent']); _text(cr, second, 9, 7, 7.5, c['ink'])
+
+
+def _text(cr, text, x, y, size, color):
+    cr.select_font_face('Sans', 0, 1); cr.set_font_size(size)
+    extents = cr.text_extents(text)
+    cr.move_to(x - extents.x_bearing - extents.width/2, y - extents.y_bearing - extents.height/2)
+    cr.set_source_rgba(*color); cr.show_text(text); cr.new_path()
+
+
+def _magnifier(cr, c):
+    cr.new_path(); cr.arc(10, 10, 6.5, 0, TAU); _stroke(cr, c['ink'])
+    cr.set_line_width(2.6); _line(cr, (15, 15), (20.5, 20.5)); _stroke(cr, c['ink']); cr.set_line_width(1.8)
+
+
+# --- icons --------------------------------------------------------------------
+def draw_open(cr, c):
+    _line(cr, (3, 7), (3, 19), (19, 19), (21, 11), (7.5, 11), (5, 19)); _stroke(cr, c['ink'])
+    _line(cr, (3, 7), (3, 5), (9, 5), (11, 7), (18, 7), (18, 11)); _stroke(cr, c['ink'])
+
+
+def draw_show(cr, c):
+    # A small molecule: three atoms joined by bonds.
+    _line(cr, (7, 16), (12, 8), (18, 15)); _stroke(cr, c['ink'])
+    _dot(cr, 12, 8, 3.6, c['accent']); _dot(cr, 7, 16, 3, c['ink']); _dot(cr, 18, 15, 2.6, c['warm'])
+
+
+def draw_control(cr, c):
+    for y, knob in ((6, 15), (12, 8), (18, 13)):
+        _line(cr, (3, y), (21, y)); _stroke(cr, c['ink'])
+        cr.new_path(); cr.arc(knob, y, 2.4, 0, TAU); cr.set_source_rgba(*c['accent']); cr.fill_preserve()
+        cr.set_line_width(1.2); _stroke(cr, c['ink']); cr.set_line_width(1.8)
+
+
+def draw_build(cr, c):
+    # Atoms on a grid with a "+" (build a structure).
+    for x, y in ((6, 18), (12, 18), (6, 12)):
+        _dot(cr, x, y, 2.6, c['ink'])
+    _line(cr, (6, 18), (12, 18)); _line(cr, (6, 18), (6, 12)); _stroke(cr, c['ink'])
+    cr.set_line_width(2.4); _line(cr, (17, 4), (17, 12)); _line(cr, (13, 8), (21, 8)); _stroke(cr, c['accent'])
+    cr.set_line_width(1.8)
+
+
+def draw_incar(cr, c):
+    _line(cr, (6, 3), (14, 3), (19, 8), (19, 21), (6, 21)); cr.close_path(); _stroke(cr, c['ink'])
+    _line(cr, (14, 3), (14, 8), (19, 8)); _stroke(cr, c['ink'])
+    for y, w in ((12, 8), (15, 6), (18, 7)):
+        _line(cr, (9, y), (9+w, y)); _stroke(cr, c['accent'] if y == 12 else c['ink'])
+
+
+def draw_dos(cr, c):
+    _line(cr, (3, 3), (3, 21), (21, 21)); _stroke(cr, c['ink'])
+    cr.move_to(4, 19)
+    cr.curve_to(7, 19, 7, 7, 9.5, 7); cr.curve_to(12, 7, 11, 16, 13.5, 16)
+    cr.curve_to(16, 16, 16, 10, 18, 10); cr.curve_to(19.5, 10, 20, 17, 21, 18)
+    _stroke(cr, c['accent'])
+    cr.set_dash([1.5, 2.]); _line(cr, (13.5, 4), (13.5, 20)); _stroke(cr, c['ink']); cr.set_dash([])
+
+
+def draw_vibrations(cr, c):
+    _dot(cr, 12, 12, 3.2, c['accent'])
+    for side in (-1, 1):
+        cr.new_path(); cr.arc(12, 12, 6.5, -0.6 + (0 if side > 0 else math.pi), 0.6 + (0 if side > 0 else math.pi)); _stroke(cr, c['ink'])
+        cr.new_path(); cr.arc(12, 12, 10, -0.5 + (0 if side > 0 else math.pi), 0.5 + (0 if side > 0 else math.pi)); _stroke(cr, c['ink'])
+
+
+def draw_stm(cr, c):
+    # Tip above a corrugated surface.
+    _line(cr, (12, 13), (8, 3), (16, 3)); cr.close_path(); _fill(cr, c['ink'])
+    cr.move_to(2, 19)
+    for x in range(2, 22, 5):
+        cr.curve_to(x+1.2, 15, x+3.8, 15, x+5, 19)
+    _stroke(cr, c['accent'])
+    cr.set_dash([1.2, 1.8]); _line(cr, (12, 14), (12, 16.5)); _stroke(cr, c['ink']); cr.set_dash([])
+
+
+def draw_models(cr, c):
+    _cube(cr, c, (4, 9, 11, 11), (5, -5))
+    _dot(cr, 9.5, 14.5, 2.4, c['accent']); _dot(cr, 17, 7.5, 1.8, c['warm'])
+
+
+def draw_front(cr, c):
+    _axes(cr, c, 'X', 'Y')
+
+
+def draw_bottom(cr, c):
+    _axes(cr, c, 'X', 'Z')
+
+
+def draw_ortho(cr, c):
+    _cube(cr, c, (5, 9, 10, 10), (4, -4))
+
+
+def draw_persp(cr, c):
+    # Back face smaller than the front: perspective.
+    cr.rectangle(3.5, 8.5, 12, 12)
+    cr.rectangle(11, 4, 7, 7)
+    _line(cr, (3.5, 8.5), (11, 4)); _line(cr, (15.5, 8.5), (18, 4))
+    _line(cr, (15.5, 20.5), (18, 11)); _stroke(cr, c['ink'])
+    cr.set_dash([1.5, 1.5]); _line(cr, (3.5, 20.5), (11, 11)); _stroke(cr, c['accent']); cr.set_dash([])
+
+
+def draw_home(cr, c):
+    _line(cr, (3, 11.5), (12, 4), (21, 11.5)); _stroke(cr, c['ink'])
+    _line(cr, (5.5, 10), (5.5, 20), (18.5, 20), (18.5, 10)); _stroke(cr, c['ink'])
+    _rounded(cr, 10, 14, 4, 6, 1); _fill(cr, c['accent'])
+
+
+def draw_zoom_in(cr, c):
+    _magnifier(cr, c); _line(cr, (7, 10), (13, 10)); _line(cr, (10, 7), (10, 13)); _stroke(cr, c['accent'])
+
+
+def draw_zoom_out(cr, c):
+    _magnifier(cr, c); _line(cr, (7, 10), (13, 10)); _stroke(cr, c['accent'])
+
+
+def draw_zoom_11(cr, c):
+    _magnifier(cr, c); _text(cr, '1:1', 10, 10, 6.5, c['accent'])
+
+
+def _cell(cr, c, color=None):
+    _line(cr, (4, 8), (16, 8), (20, 4)); _line(cr, (4, 8), (8, 4), (20, 4))
+    cr.rectangle(4, 8, 12, 12); _line(cr, (16, 20), (20, 16), (20, 4)); _stroke(cr, color or c['ink'])
+
+
+def draw_center_cell(cr, c):
+    _cell(cr, c); _dot(cr, 12, 12, 2.6, c['accent'])
+    cr.set_line_width(1.2); _line(cr, (12, 6.5), (12, 9)); _line(cr, (12, 15), (12, 17.5)); _stroke(cr, c['accent'])
+
+
+def draw_to_cell(cr, c):
+    _cell(cr, c)
+    _dot(cr, 10, 14, 2.3, c['accent'])
+    cr.set_line_width(1.5); _line(cr, (22, 22), (13.5, 16.5)); _line(cr, (14, 20), (13.5, 16.5), (17, 16.2)); _stroke(cr, c['accent'])
+    cr.set_line_width(1.8)
+
+
+def draw_show_cell(cr, c):
+    _cell(cr, c, c['accent'])
+
+
+def draw_hide_cell(cr, c):
+    cr.set_dash([2., 2.]); _cell(cr, c); cr.set_dash([])
+    cr.set_line_width(2.2); _line(cr, (3, 21), (21, 3)); _stroke(cr, c['warm']); cr.set_line_width(1.8)
+
+
+def draw_background(cr, c):
+    _rounded(cr, 3.5, 3.5, 17, 17, 3.5); _stroke(cr, c['ink'])
+    cr.save(); _rounded(cr, 3.5, 3.5, 17, 17, 3.5); cr.clip()
+    _line(cr, (3.5, 20.5), (20.5, 3.5), (20.5, 20.5)); cr.close_path(); _fill(cr, c['ink']); cr.restore()
+    _dot(cr, 12, 12, 3.4, c['accent'])
+
+
+def draw_camera(cr, c):
+    _rounded(cr, 3, 7, 18, 13, 2.5); _stroke(cr, c['ink'])
+    _line(cr, (8, 7), (9.5, 4.5), (14.5, 4.5), (16, 7)); _stroke(cr, c['ink'])
+    cr.new_path(); cr.arc(12, 13.5, 3.6, 0, TAU); _stroke(cr, c['accent'])
+
+
+def draw_bonds(cr, c):
+    cr.set_line_width(2.4); _line(cr, (7, 17), (17, 7)); _stroke(cr, c['ink']); cr.set_line_width(1.8)
+    _dot(cr, 7, 17, 4, c['accent']); _dot(cr, 17, 7, 4, c['accent'])
+
+
+def _plot_frame(cr, c):
+    _line(cr, (3, 3), (3, 21), (21, 21)); _stroke(cr, c['ink'])
+
+
+def _arrows(cr, c, horizontal=True, vertical=True):
+    cr.set_line_width(1.6)
+    if horizontal:
+        _line(cr, (6, 12), (20, 12)); _line(cr, (9, 9), (6, 12), (9, 15)); _line(cr, (17, 9), (20, 12), (17, 15))
+    if vertical:
+        _line(cr, (13, 4), (13, 18)); _line(cr, (10, 7), (13, 4), (16, 7)); _line(cr, (10, 15), (13, 18), (16, 15))
+    _stroke(cr, c['accent']); cr.set_line_width(1.8)
+
+
+def draw_autoscale(cr, c):
+    for x, y, dx, dy in ((3, 3, 1, 1), (21, 3, -1, 1), (3, 21, 1, -1), (21, 21, -1, -1)):
+        _line(cr, (x+5*dx, y), (x, y), (x, y+5*dy))
+    _stroke(cr, c['ink'])
+    cr.move_to(6, 17); cr.curve_to(9, 17, 9, 7, 12, 7); cr.curve_to(15, 7, 15, 14, 18, 14); _stroke(cr, c['accent'])
+
+
+def draw_autoscale_x(cr, c):
+    _plot_frame(cr, c); _arrows(cr, c, vertical=False)
+
+
+def draw_autoscale_y(cr, c):
+    _plot_frame(cr, c); _arrows(cr, c, horizontal=False)
+
+
+def draw_zoom_box(cr, c):
+    cr.set_dash([2., 2.]); cr.rectangle(3, 3, 13, 11); _stroke(cr, c['accent']); cr.set_dash([])
+    cr.new_path(); cr.arc(14, 14, 4.5, 0, TAU); _stroke(cr, c['ink'])
+    cr.set_line_width(2.4); _line(cr, (17.5, 17.5), (21, 21)); _stroke(cr, c['ink']); cr.set_line_width(1.8)
+
+
+def draw_move(cr, c):
+    _arrows(cr, c)
+    _dot(cr, 13, 12, 1.8, c['ink'])
+
+
+def draw_pick(cr, c):
+    cr.new_path(); cr.arc(12, 12, 6, 0, TAU); _stroke(cr, c['ink'])
+    _line(cr, (12, 2), (12, 7)); _line(cr, (12, 17), (12, 22)); _line(cr, (2, 12), (7, 12)); _line(cr, (17, 12), (22, 12))
+    _stroke(cr, c['ink']); _dot(cr, 12, 12, 2.2, c['accent'])
+
+
+def draw_pin(cr, c):
+    # Pinned: filled pin head.
+    _line(cr, (9, 4), (15, 4)); _line(cr, (10, 4), (10, 10), (7, 14), (17, 14), (14, 10), (14, 4))
+    cr.close_path(); cr.set_source_rgba(*c['accent']); cr.fill_preserve(); _stroke(cr, c['ink'])
+    _line(cr, (12, 14), (12, 21)); _stroke(cr, c['ink'])
+
+
+def draw_unpin(cr, c):
+    _line(cr, (9, 4), (15, 4)); _line(cr, (10, 4), (10, 10), (7, 14), (17, 14), (14, 10), (14, 4)); _stroke(cr, c['ink'])
+    _line(cr, (12, 14), (12, 21)); _stroke(cr, c['ink'])
+
+
+def draw_pop_out(cr, c):
+    # Open this panel in its own window.
+    _rounded(cr, 3, 6, 15, 15, 2.5); _stroke(cr, c['ink'])
+    _line(cr, (11, 13), (21, 3)); _line(cr, (14, 3), (21, 3), (21, 10)); _stroke(cr, c['accent'])
+
+
+def draw_dock(cr, c):
+    # Put this panel back into the main window.
+    _rounded(cr, 3, 3, 18, 18, 2.5); _stroke(cr, c['ink'])
+    cr.rectangle(3, 3, 7, 18); _fill(cr, c['soft'])
+    _line(cr, (19, 12), (12, 12)); _line(cr, (15, 9), (12, 12), (15, 15)); _stroke(cr, c['accent'])
+
+
+DRAW = {name[5:]: function for name, function in globals().items() if name.startswith('draw_')}
+
+# Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
+SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
+           'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm', 'Models': 'models'}
+TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',
+           'persp_button': 'persp', 'home_button': 'home', 'zoom_in_button': 'zoom_in',
+           'zoom_out_button': 'zoom_out', 'zoom_11_button': 'zoom_11', 'cuc_button': 'center_cell',
+           'tuc_button': 'to_cell', 'showcell_button': 'show_cell', 'hidecell_button': 'hide_cell',
+           'background_button': 'background', 'foto_button': 'camera', 'bonds_button': 'bonds'}
+# Graph windows (DOS, bands, ...): toolbar buttons by Glade id.
+GRAPH = {'autoscale_button': 'autoscale', 'autoscale_x_button': 'autoscale_x',
+         'autoscale_y_button': 'autoscale_y', 'zoom_button': 'zoom_box', 'move_button': 'move',
+         'pick_button': 'pick', 'quick_export_button': 'camera'}
+
+
+class Icon(Gtk.DrawingArea):
+    """A vector icon widget usable wherever a Gtk.Image icon was used."""
+
+    def __init__(self, name, size=24):
+        super().__init__()
+        self.icon_name, self.size = name, size
+        self.set_size_request(size, size)
+        self.connect('draw', self.on_draw)
+
+    def on_draw(self, widget, cr):
+        w, h = self.get_allocated_width(), self.get_allocated_height()
+        scale = self.size / 24.
+        cr.translate((w - self.size) / 2, (h - self.size) / 2); cr.scale(scale, scale)
+        cr.set_line_width(1.8); cr.set_line_cap(1); cr.set_line_join(1)  # round caps/joins
+        if not self.get_sensitive():
+            cr.push_group()
+        DRAW[self.icon_name](cr, colors())
+        if not self.get_sensitive():
+            cr.pop_group_to_source(); cr.paint_with_alpha(.4)
+        return False
+
+
+def replace_icon(item, name, size):
+    """Give a Gtk.ToolButton a vector icon; returns True if it was replaced."""
+    if name not in DRAW or not hasattr(item, 'set_icon_widget'):
+        return False
+    icon = Icon(name, size)
+    item.set_icon_widget(icon); icon.show()
+    return True
