@@ -440,12 +440,14 @@ class Frame(SystemListListener):
             msg().confirm_error('Cannot copy chat context: %s' % error)
 
     def createHelpMenu(self):
-        self.getMenuItem(['Settings','p4vasp data']).connect('activate',self.show_settings)
+        # Settings opens straight to the chosen page of the settings window.
+        self.getMenuItem(['Settings','General']).connect('activate',lambda *_:self.show_settings(page='general'))
+        self.getMenuItem(['Settings','Elements']).connect('activate',lambda *_:self.show_settings(page='elements'))
         self.getMenuItem(['Settings']).set_right_justified(1)
-        helpitem=gtk.MenuItem("Help")
+        helpitem=gtk.MenuItem("About")
         helpitem.set_right_justified(1)
         helpmenu=gtk.Menu()
-        about=gtk.MenuItem("About")
+        about=gtk.MenuItem("About p4vasp")
         lic=gtk.MenuItem("License agreement")
         acknowledgment=gtk.MenuItem("Acknowledgment")
         self.menubar.add(helpitem)
@@ -458,15 +460,15 @@ class Frame(SystemListListener):
         acknowledgment.connect("activate",self.show_acknowledgment_dialog)
         helpitem.show_all()
 
-    def show_settings(self,*args):
+    def show_settings(self,*args,page='general'):
         dialog=getattr(self,'_settings_dialog',None)
-        if dialog is not None:
-            dialog.present()
-            return dialog
-        from p4vasp.gtk3.element_table import ElementSettings
-        dialog=ElementSettings(self.root_window)
-        self._settings_dialog=dialog
-        dialog.connect('destroy',lambda *_:setattr(self,'_settings_dialog',None))
+        if dialog is None:
+            from p4vasp.gtk3.element_table import ElementSettings
+            dialog=ElementSettings(self.root_window)
+            self._settings_dialog=dialog
+            dialog.connect('destroy',lambda *_:setattr(self,'_settings_dialog',None))
+        dialog.show_page(page)
+        dialog.present()
         return dialog
 
 

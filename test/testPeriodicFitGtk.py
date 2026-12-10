@@ -39,24 +39,30 @@ def main():
         models=frame.embedded_applet
         assert models.notebook.get_n_pages()==6 and not hasattr(models,'element_table')
         labels=[item.get_label() for item in frame.menubar.get_children()]
-        assert labels.index('Settings')+1==labels.index('Help')
+        assert labels.index('Settings')+1==labels.index('About') and 'Help' not in labels
+        about_labels=[item.get_label() for item in frame.menubar.get_children()[labels.index('About')].get_submenu().get_children()]
+        assert about_labels==['About p4vasp','License agreement','Acknowledgment'],about_labels
+        settings_labels=[item.get_label() for item in frame.getMenuItem(['Settings']).get_submenu().get_children()]
+        assert settings_labels==['General','Elements'],settings_labels
         assert frame.xml.get_widget('save_settings') is None
         file_labels=[item.get_label() for item in frame.getMenuItem(['File']).get_submenu().get_children()]
         assert 'Save Settings' not in file_labels and any('Save' in (label or '') for label in file_labels)
         main_window=window
         settings_item=frame.getMenuItem(['Settings'])
-        help_item=frame.menubar.get_children()[labels.index('Help')]
+        help_item=frame.menubar.get_children()[labels.index('About')]
         assert settings_item.translate_coordinates(window,0,0)[0]<help_item.translate_coordinates(window,0,0)[0]
         store=ResourceStore(ROOT,folder/'backups',user_root=folder/'profile')
         with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
-            frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
+            frame.getMenuItem(['Settings','General']).activate();pump()
         window=frame._settings_dialog;page=window.table
-        # Settings opens on General; the periodic table is the Elements tab.
+        # Settings › General opens the General tab; Settings › Elements the periodic table.
         assert [window.notebook.get_tab_label_text(window.notebook.get_nth_page(i)) for i in range(2)]==['General','Elements']
         assert window.notebook.get_current_page()==0 and window.general.sphere.get_value()==2.
-        window.notebook.set_current_page(1);pump()
+        frame.getMenuItem(['Settings','Elements']).activate();pump()
+        assert frame._settings_dialog is window and window.notebook.get_current_page()==1
+        assert window.get_title()=='Settings'
         assert frame.embedded_applet is models
-        assert frame.show_settings() is window
+        assert frame.show_settings(page='elements') is window and window.notebook.get_current_page()==1
         window.resize(640,480);pump()
         def check():
             assert len(page.buttons)==118
@@ -105,7 +111,7 @@ def main():
         page.buttons['H'].clicked();assert page.symbol=='H'
         page.atom_dialog.response(Gtk.ResponseType.CANCEL)
         with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
-            frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
+            frame.getMenuItem(['Settings','Elements']).activate();pump()
         window=frame._settings_dialog;page=window.table;window.notebook.set_current_page(1);pump();check()
         assert models._page_contents[0].symbol=='H'
         assert not (folder/'profile').exists(),'Layout checks must not save user settings'
@@ -118,7 +124,7 @@ def main():
         window.response(Gtk.ResponseType.CLOSE);pump()
         assert frame._settings_dialog is None
         with patch('p4vasp.gtk3.element_table.ResourceStore',return_value=store):
-            frame.getMenuItem(['Settings','p4vasp data']).activate();pump()
+            frame.getMenuItem(['Settings','Elements']).activate();pump()
         assert frame._settings_dialog.table.data.rows[28][7]=='1.25'
         frame._settings_dialog.response(Gtk.ResponseType.CLOSE);pump()
         shot=cairo.ImageSurface(cairo.FORMAT_ARGB32,main_window.get_allocated_width(),main_window.get_allocated_height())

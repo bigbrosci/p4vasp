@@ -71,7 +71,7 @@ class AtomInputDialog(Gtk.Dialog):
         magbox.pack_start(self.use_reference,False,False,0);row(2,'MAGMOM (μB)',magbox)
         atomic_moment='Unknown' if spin is None else '%g μB'%(2*spin)
         saved_moment=(element_row[7]+' μB') if element_row[7] else 'Not set'
-        self.moment_source=Gtk.Label(label='Use atomic 2S: NIST neutral free-atom LS spin, 2S = '+atomic_moment+'.\np4vasp data Magmom: '+saved_moment+' (editable initial-moment preset; separate source).\nNeither value guarantees the converged DFT magnetic moment.',xalign=0)
+        self.moment_source=Gtk.Label(label='Use atomic 2S: NIST neutral free-atom LS spin, 2S = '+atomic_moment+'.\nSettings › Elements Magmom: '+saved_moment+' (editable initial-moment preset; separate source).\nNeither value guarantees the converged DFT magnetic moment.',xalign=0)
         self.moment_source.set_line_wrap(True);self.moment_source.set_max_width_chars(60)
         grid.attach(self.moment_source,0,7,2,1)
         self.constrain=Gtk.CheckButton(label='Constrain spin (NUPDOWN)')
@@ -130,7 +130,7 @@ class AtomInputDialog(Gtk.Dialog):
             self.nupdown.set_sensitive(spin and self.constrain.get_active())
             suggestion=self.suggestion()
             self.use_reference.set_sensitive(spin and suggestion is not None)
-            self.use_reference.set_tooltip_text(('NIST neutral free-atom LS spin: 2S = %g μB. Independent of the p4vasp data Magmom preset; check POTCAR valence and the DFT state.'%suggestion) if suggestion is not None else 'Enter spin manually for charged, unknown or heavy-atom states.')
+            self.use_reference.set_tooltip_text(('NIST neutral free-atom LS spin: 2S = %g μB. Independent of the Settings › Elements Magmom preset; check POTCAR valence and the DFT state.'%suggestion) if suggestion is not None else 'Enter spin manually for charged, unknown or heavy-atom states.')
             files=input_contents(self.symbol,self.config,self.request())
             self.preview.get_buffer().set_text(files['INCAR']);self.generate.set_sensitive(True)
             self.status.set_text('Charged template: complete NELECT using POTCAR before running.' if 'SET_AFTER_POTCAR' in files['INCAR'] else '')

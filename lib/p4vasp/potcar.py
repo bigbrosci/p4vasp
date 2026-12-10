@@ -193,7 +193,7 @@ def plan(species, library, config, overrides=None):
         if not name: raise ValueError('No recommendation for '+symbol+'. Choose a local potential explicitly.')
         check_name(name, symbol)
         if name not in available:
-            raise ValueError('Missing '+name+' in '+str(library)+'. Select a different potential explicitly in p4vasp data.')
+            raise ValueError('Missing '+name+' in '+str(library)+'. Select a different potential explicitly in Settings › Elements.')
         records.append(dict(symbol=symbol, **read_potential(available[name], name)))
     if len({r['functional'] for r in records}) != 1:
         raise ValueError('Cannot mix exchange-correlation families in one POTCAR.')

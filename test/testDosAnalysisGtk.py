@@ -132,7 +132,9 @@ def main():
             assert canvas.world.page_size_x==width and canvas.world.page_size_y==height,stage
             assert surface.get_width()>=width and surface.get_height()>=height,stage
             color=canvas.world.resolveColor(canvas.world.background_color)
-            expected=[round(value*255) for value in (color.blue,color.green,color.red)]
+            from p4vasp.piddle.piddleGTK3.core import modern_rgb
+            red,green,blue=modern_rgb(color.red,color.green,color.blue)  # color as displayed on screen
+            expected=[round(value*255) for value in (blue,green,red)]
             surface.flush();data=memoryview(surface.get_data());stride=surface.get_stride()
             for y in (2,height//2,height-3):
                 offset=y*stride+(width-3)*4

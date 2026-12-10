@@ -183,7 +183,7 @@ class ElementSettings(Gtk.Dialog):
     Opening it does not replace the model.
     """
     def __init__(self,parent,store=None):
-        super().__init__(title='Settings — p4vasp data',transient_for=parent,
+        super().__init__(title='Settings',transient_for=parent,
                          destroy_with_parent=True,use_header_bar=False)
         from p4vasp.applet.ResourceHubApplet import message
         from p4vasp.gtk3.general_settings import GeneralSettings
@@ -198,3 +198,7 @@ class ElementSettings(Gtk.Dialog):
         self.get_content_area().pack_start(self.notebook,True,True,0)
         self.connect('response',lambda dialog,response:dialog.destroy())
         self.show_all()
+
+    def show_page(self,page):
+        """Switch to 'general' or 'elements' (Settings › General / Settings › Elements)."""
+        self.notebook.set_current_page(self.notebook.page_num(self.table if page=='elements' else self.general))

@@ -54,7 +54,7 @@ def api_key(request):
         from p4vasp.mp_key import load
         key = load()[0]
     if not key:
-        raise ValueError('No Materials Project API key. Add it in Settings › p4vasp data › General.')
+        raise ValueError('No Materials Project API key. Add it in Settings › General.')
     return key
 
 
@@ -67,7 +67,7 @@ def get(params, key):
             payload = json.loads(response.read().decode('utf-8'))
     except urllib.error.HTTPError as error:
         if error.code in (401, 403):
-            raise RuntimeError('The Materials Project rejected the API key (HTTP %d). Check Settings › p4vasp data › General.' % error.code) from None
+            raise RuntimeError('The Materials Project rejected the API key (HTTP %d). Check Settings › General.' % error.code) from None
         if error.code == 429:
             raise RuntimeError('Materials Project rate limit reached (HTTP 429). Wait a moment and try again.') from None
         raise RuntimeError('Materials Project request failed (HTTP %d).' % error.code) from None

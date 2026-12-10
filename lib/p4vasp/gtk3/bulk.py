@@ -171,7 +171,7 @@ class BulkPage(Gtk.Box):
         row.pack_start(self.mp_import_button, False, False, 0)
         box.pack_start(row, False, False, 0)
         note = Gtk.Label(xalign=0, label='Computed (DFT-relaxed) structures. '
-                                         'Set the API key in Settings › p4vasp data › General.')
+                                         'Set the API key in Settings › General.')
         note.set_line_wrap(True); note.get_style_context().add_class('dim-label')
         box.pack_start(note, False, False, 0)
         return box
@@ -186,7 +186,7 @@ class BulkPage(Gtk.Box):
         if self.task is not None: return
         key = load()[0]
         if not key:
-            self.status.set_text('No Materials Project API key. Add it in Settings › p4vasp data › General.')
+            self.status.set_text('No Materials Project API key. Add it in Settings › General.')
             return
         request = dict(request, api_key=key)
         task = BulkTask(request, lambda result, error: GLib.idle_add(done, task, result, error),

@@ -441,7 +441,7 @@ class NebPage(Gtk.Paned):
         if self.write_potcar.get_active():
             try: potcar = self.potcar()
             except (OSError, ValueError) as error:
-                self.status.set_text('POTCAR: %s Fix the library or defaults in Settings › p4vasp data, '
+                self.status.set_text('POTCAR: %s Fix the library or defaults in Settings › General (library) or Settings › Elements (defaults), '
                                      'or untick Write POTCAR to save without it.' % error)
                 return
         contents = self.contents(incar, potcar['payload'] if potcar else None)

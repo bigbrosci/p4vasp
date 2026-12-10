@@ -33,7 +33,7 @@ class LibraryChoice(Gtk.Box):
 
 
 class ElementPotential(Gtk.Box):
-    """POTCAR fields inside the existing p4vasp data element editor."""
+    """POTCAR fields inside the Settings › Elements element editor."""
     def __init__(self, store, parent, symbol):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.store, self.symbol = store, symbol

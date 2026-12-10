@@ -49,7 +49,7 @@ Git 只跟踪该目录的 README，实际赝势及本地标签均被忽略，不
 
 已有文件与当前默认完全一致时不重写；不同时只询问是否替换，不弹出文件或路径选择。缺失文件或配置会显示原因。生成使用完整初始结构，不受选区、隐藏和晶胞显示副本影响，也不会自动保存模型编辑到 POSCAR。请先单独保存对结构的修改。INCAR 页保留 Generate POTCAR 高级窗口，可手动选择来源、种类和保存位置。
 
-在 **Settings → p4vasp data → 点击元素** 的属性窗口中，POTCAR defaults 将本地种类显示为互斥按钮，例如 **Cu**、**Cu_pv**；当前选择高亮，窗口变窄时自动换行。点击按钮查看对应的只读 ZVAL／ENMAX，再点击底部 **Save** 保存默认选择；仅切换按钮不会写入设置。官方标准 DFT 推荐另行显示。
+在 **Settings → Elements → 点击元素** 的属性窗口中，POTCAR defaults 将本地种类显示为互斥按钮，例如 **Cu**、**Cu_pv**；当前选择高亮，窗口变窄时自动换行。点击按钮查看对应的只读 ZVAL／ENMAX，再点击底部 **Save** 保存默认选择；仅切换按钮不会写入设置。官方标准 DFT 推荐另行显示。
 
 个人配置为 `~/.p4vasp/resources/potcar.json`，采用字段覆盖，重启后保留且不会被 `git pull` 重置。不同库的种类选择分别保存；生成窗口和命令行下次读取这些设置。
 
@@ -63,6 +63,6 @@ POSCAR 须有明确物种行及匹配计数，支持重复物种块，不排序�
 
 Run `p4v pp` (alias of `p4v potcar`) in a calculation directory to assemble POTCAR in POSCAR species order. Use `p4v pp Cu O H` for explicit order, `Cu_pv` for a variant, or `Cu=Cu` to force the bare potential for that run. Output is protected unless `--force` is supplied.
 
-Copy your unpacked `variant/POTCAR` directories into `database/potpaw_PBE.64/`, with sibling folders such as `database/potpaw_PBE.54/` for other versions. A sole library is selected automatically; multiple libraries require a choice. Click POTCAR at the end of the structure toolbar to generate beside the loaded local structure with saved defaults; no source/path chooser is shown. A copyable report lists the library, species, potentials, ENMAX, ZVAL and neutral valence-electron counts. The File entry is removed; INCAR retains the advanced dialog. Identical output is left untouched; a different existing POTCAR needs replacement confirmation. In Settings → p4vasp data, click an element, select a highlighted variant button and click Save; buttons wrap and do not persist changes until Save. Personal per-library overrides live outside Git. The bundled standard-DFT recommendation records its official source and date; missing recommended variants require an explicit choice.
+Copy your unpacked `variant/POTCAR` directories into `database/potpaw_PBE.64/`, with sibling folders such as `database/potpaw_PBE.54/` for other versions. A sole library is selected automatically; multiple libraries require a choice. Click POTCAR at the end of the structure toolbar to generate beside the loaded local structure with saved defaults; no source/path chooser is shown. A copyable report lists the library, species, potentials, ENMAX, ZVAL and neutral valence-electron counts. The File entry is removed; INCAR retains the advanced dialog. Identical output is left untouched; a different existing POTCAR needs replacement confirmation. In Settings → Elements, click an element, select a highlighted variant button and click Save; buttons wrap and do not persist changes until Save. Personal per-library overrides live outside Git. The bundled standard-DFT recommendation records its official source and date; missing recommended variants require an explicit choice.
 
 The tool concatenates validated local files without changing their bytes, rejects mixed exchange-correlation families and does not infer release versions from dates. It does not modify INCAR, calculate NELECT or distribute potential files. See the update history for Linux/WSLg verification; Windows/macOS remain unverified.

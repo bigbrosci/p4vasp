@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as name:
     from p4vasp.element_data import ElementData, NUMBERS
     from p4vasp.resource_data import ResourceStore
     preset=ElementData(ResourceStore()).rows[NUMBERS['Fe']-1][7]
-    assert 'p4vasp data Magmom: '+preset+' μB' in dialog.moment_source.get_text()
+    assert 'Settings › Elements Magmom: '+preset+' μB' in dialog.moment_source.get_text()
     dialog.use_reference.clicked();assert dialog.magmom.get_text()=='4'
     assert dialog.use_reference.get_label()=='Use atomic 2S'
     container=dialog.moment_source.get_parent()

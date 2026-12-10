@@ -4,7 +4,7 @@
 
 ## 1. 启动与认识窗口
 
-**Help → Acknowledgment** 打开只读致谢表，列为 Who、QQ号、Donate、Suggestion、Date，按 Date 从早到晚排列，记录捐款支持和问题／建议贡献；没有提供的项目留空，Close 关闭。名单保存在 `data/acknowledgments.json`，本次按用户提供的信息录入。
+**About → Acknowledgment** 打开只读致谢表，列为 Who、QQ号、Donate、Suggestion、Date，按 Date 从早到晚排列，记录捐款支持和问题／建议贡献；没有提供的项目留空，Close 关闭。名单保存在 `data/acknowledgments.json`，本次按用户提供的信息录入。
 
 从当前项目目录启动：
 
@@ -113,7 +113,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | DOS+bands | 查看态密度和能带；需要相应计算数据 |
 | STM | 左侧查看 STM，右侧调整原 STM 控件；需要计算目录下的 PARCHG |
 | Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
-| Settings → p4vasp data | General：POTCAR 库文件夹、默认球大小；Elements：周期表及个人元素／赝势默认设置 |
+| Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题；Elements：周期表及个人元素／赝势默认设置 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
 
@@ -500,7 +500,7 @@ Top/Side 等视图与缩放围绕模型中心进行。手动旋转后，普通�
 
 左侧 **Models** 打开模型与元素资料；顶部菜单 **Database → Resources** 打开资源导航。两页均隐藏顶部 System／Selection，切回 Build 等结构编辑面板恢复。
 **Databases** 提供 23 个网站（包括 NIST-JANAF、剑桥团簇数据库、VTST Tools、ASE、Pymatgen 和 RDKit），按四列排列并自动换行，点击后在网格下方显示网址并自动复制到剪贴板，用户可粘贴到浏览器；剪贴板不可用时选中网址按 Ctrl+C 手动复制。悬停查看用途与网址；卡片只显示数据库名称，不重复显示缩写。
-**p4vasp data** 位于顶部 Settings → p4vasp data，窗口分 **General** 和 **Elements** 两页。General 设置 POTCAR 库文件夹（留空或点 Auto 时自动在 `database/` 中查找，下方显示实际使用的库、版本和赝势数，不可用的文件夹不保存）和结构视图默认球大小（0.5–5×，默认 2.0×，新打开的预览、Show、Control 使用；Sphere 滑块仍调整当前视图），以及 Materials Project API key（供 Models → bulk 导入，见[体相指南](ase-bulk-zh.md)；key 单独存于仅本人可读的 `~/.p4vasp/mp_api_key`，Show 可显示明文）。个人设置存于 `~/.p4vasp/resources`，Git 更新不覆盖。Elements 页以周期表显示 H 到 Og 共 118 个元素，镧系/锕系分行显示。元素格颜色来自默认资料及已保存的个人覆盖；缺少颜色时仅用中性灰显示，不补写参考值。点击元素打开属性窗口：质量 (u)、显示半径 (Å)、RGB (0–255)、Magmom (μB)、U/J (eV)，元素符号及原子序数只读。可通过颜色选择器或RGB输入修改颜色，点击窗口中的 **Save** 保存并立即更新元素格颜色；Cancel或关闭窗口放弃本次修改。周期表随面板大小自动调整格子与字体，初次打开、缩放和最大化/还原时均完整显示；窗口很小时文字也会变小，可悬停查看元素信息。
+顶部 **Settings** 菜单直接列出 **General** 和 **Elements** 两项，分别打开同一设置窗口（标题 Settings）的对应页。General 设置 POTCAR 库文件夹（留空或点 Auto 时自动在 `database/` 中查找，下方显示实际使用的库、版本和赝势数，不可用的文件夹不保存）和结构视图默认球大小（0.5–5×，默认 2.0×，新打开的预览、Show、Control 使用；Sphere 滑块仍调整当前视图），以及 Materials Project API key（供 Models → bulk 导入，见[体相指南](ase-bulk-zh.md)；key 单独存于仅本人可读的 `~/.p4vasp/mp_api_key`，Show 可显示明文）。个人设置存于 `~/.p4vasp/resources`，Git 更新不覆盖。Elements 页以周期表显示 H 到 Og 共 118 个元素，镧系/锕系分行显示。元素格颜色来自默认资料及已保存的个人覆盖；缺少颜色时仅用中性灰显示，不补写参考值。点击元素打开属性窗口：质量 (u)、显示半径 (Å)、RGB (0–255)、Magmom (μB)、U/J (eV)，元素符号及原子序数只读。可通过颜色选择器或RGB输入修改颜色，点击窗口中的 **Save** 保存并立即更新元素格颜色；Cancel或关闭窗口放弃本次修改。周期表随面板大小自动调整格子与字体，初次打开、缩放和最大化/还原时均完整显示；窗口很小时文字也会变小，可悬停查看元素信息。
 
 补充数据参考 ASE 3.29.0：质量、范德华显示半径、Jmol 颜色及共价半径；已有 36 元素设置原值保留。目前质量 118 项、显示半径 62 项、颜色 109 套。没有的数据留空，空白不等于零，可自行补填或清空；RGB 为 0–255 整数。radii 为显示半径，共价半径单独保留，不混作同一字段。
 
@@ -512,7 +512,7 @@ Top/Side 等视图与缩放围绕模型中心进行。手动旋转后，普通�
 
 从左侧 **Models** 打开模型库。此页也隐藏 System／Selection，切回编辑面板恢复。顶部横向排列五个标签页，与 Resources 的标签页样式一致：
 **single atom**、**gas phase**、**bulk**、**surface**、**adsorption**。点击切换，默认打开 single atom；gas phase 支持本地分子库与SMILES，bulk使用ASE生成体相，surface使用ASE生成金属模板或按输入晶胞切面。
-Models 独立为左侧按钮，Database 菜单只保留 Resources；元素资料表通过顶部 Settings → p4vasp data 独立打开，Commit 快捷入口已移除。
+Models 独立为左侧按钮，Database 菜单只保留 Resources；元素资料表通过顶部 Settings → Elements 独立打开，Commit 快捷入口已移除。
 首次打开Models只创建默认单原子页；气相、bulk、surface 和 adsorption 在首次点击对应标签时创建，之后复用，切换标签保留建模输入；元素资料改由 Settings 独立窗口编辑。气相页再次进入时仍刷新本地XYZ文件列表；首次进入不重复扫描。首次访问各页仍需完成该页自身加载，不代表全部计算在后台执行。
 
 ### 单原子输入生成
@@ -567,11 +567,11 @@ Build 3D 的计算Charge默认0，Multiplicity默认1；留空时也使用0/1，
 
 ### Useful tools and links
 
-Database → Resources 的顶部标签为 Databases、Useful tools and links、Help and Support；p4vasp data 位于顶部 Settings 菜单。Useful tools and links 包含 [VASPwiki](https://vasp.at/wiki/Main_page) 、[大师兄网站](https://www.bigbrosci.com/zh-cn/latest/)、[ASE](https://docs.ase-lib.org/)、[Pymatgen](https://pymatgen.org/)、[phonopy](https://phonopy.github.io/phonopy/) 和 [Cantera](https://cantera.org/)。点击卡片后，下方显示网址并自动复制到剪贴板，与 Databases 相同；剪贴板不可用时可选中网址按 Ctrl+C。
+Database → Resources 的顶部标签为 Databases、Useful tools and links、Help and Support；General 和 Elements 设置位于顶部 Settings 菜单。Useful tools and links 包含 [VASPwiki](https://vasp.at/wiki/Main_page) 、[大师兄网站](https://www.bigbrosci.com/zh-cn/latest/)、[ASE](https://docs.ase-lib.org/)、[Pymatgen](https://pymatgen.org/)、[phonopy](https://phonopy.github.io/phonopy/) 和 [Cantera](https://cantera.org/)。点击卡片后，下方显示网址并自动复制到剪贴板，与 Databases 相同；剪贴板不可用时可选中网址按 Ctrl+C。
 
 ## 关于与贡献署名
 
-Help → About 分别列出原作者 Orest Dubay、Python 2→3 移植的主要贡献者 Bigbrosci／Whitehare2023，以及 p4vasp-py3 后续维护与新功能开发者 Bigbrosci。保留原版权、既有GPL许可及无担保声明；详见 [版权与贡献说明](../AUTHORS.md)。关于窗口内容可选中复制、滚动，较长路径也会折行。
+About → About p4vasp 分别列出原作者 Orest Dubay、Python 2→3 移植的主要贡献者 Bigbrosci／Whitehare2023，以及 p4vasp-py3 后续维护与新功能开发者 Bigbrosci。保留原版权、既有GPL许可及无担保声明；详见 [版权与贡献说明](../AUTHORS.md)。关于窗口内容可选中复制、滚动，较长路径也会折行。
 
 ### Help and Support
 
@@ -712,7 +712,7 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 ## Cairo 结构视图
 
-结构视图工具栏末尾的 **POTCAR** 使用已保存默认值，在当前载入结构文件的目录直接生成并显示可复制的信息表，无需选文件或输出位置。File 中的生成入口已移除，INCAR 页保留高级生成窗口。**Settings → p4vasp data → 元素属性 → POTCAR defaults** 继续保存每套库的默认种类；命令行仍为 `p4v pp`。详见 [POTCAR 指南](potcar-zh.md)。
+结构视图工具栏末尾的 **POTCAR** 使用已保存默认值，在当前载入结构文件的目录直接生成并显示可复制的信息表，无需选文件或输出位置。File 中的生成入口已移除，INCAR 页保留高级生成窗口。**Settings → Elements → 元素属性 → POTCAR defaults** 继续保存每套库的默认种类；命令行仍为 `p4v pp`。详见 [POTCAR 指南](potcar-zh.md)。
 
 工具栏 **Show** 与独立的 **Structure → Window** 共用GTK/Cairo球棍绘图组件，原子颜色、球半径、晶胞线和鼠标操作沿用共同设置。保留空格/Shift框选/Esc、Delete及方向键编辑；只有初始结构允许修改，最终结构和轨迹帧不作为初始结构编辑。File → Save仍保存当前体系的初始结构，不自动保存正在播放的轨迹帧。
 

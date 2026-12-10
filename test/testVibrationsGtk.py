@@ -58,14 +58,16 @@ def main():
         assert frame.toolbar.get_icon_size()==Gtk.IconSize.DND
         for _ in range(10):pump();time.sleep(.02)
         assert len({(item.get_allocated_width(),item.get_allocated_height()) for item in sidebar})==1
+        from p4vasp.gtk3.icons import Icon
         def images(widget):
-            found=[widget] if isinstance(widget,Gtk.Image) else []
+            found=[widget] if isinstance(widget,(Gtk.Image,Icon)) else []
             if isinstance(widget,Gtk.Container):
                 for child in widget.get_children():found.extend(images(child))
             return found
         for item in sidebar:
             icons=images(item)
-            assert len(icons)==1 and icons[0].get_allocated_width()==32 and icons[0].get_allocated_height()==32,(item.get_label(),[(icon.get_allocated_width(),icon.get_allocated_height()) for icon in icons])
+            # Sidebar icons are the macOS-style vector tiles (36 px), all one size.
+            assert len(icons)==1 and icons[0].get_allocated_width()==36 and icons[0].get_allocated_height()==36,(item.get_label(),[(icon.get_allocated_width(),icon.get_allocated_height()) for icon in icons])
         assert page.view.get_mapped() and len(page.store)==6
         assert page.thermo.get_mapped()
         assert page.layout_grid.get_column_homogeneous()

@@ -75,7 +75,7 @@ Python 脚本只需 ASE，可编辑其中的 `REQUEST`，建议使用保存时�
 
 ## 5. 从 Materials Project 导入（2026-12-08）
 
-1. 先在 **Settings → p4vasp data → General → Materials Project** 填入 API key 并点 Save。key 在 materialsproject.org 登录后的账户页（Dashboard / API）获取。key 只保存在 `~/.p4vasp/mp_api_key`（仅本人可读），不进 `~/.p4vasp/resources`、备份、Git 或保存的结构文件夹；未保存时也读取环境变量 `MP_API_KEY` 或 `PMG_MAPI_KEY`。
+1. 先在 **Settings → General → Materials Project** 填入 API key 并点 Save。key 在 materialsproject.org 登录后的账户页（Dashboard / API）获取。key 只保存在 `~/.p4vasp/mp_api_key`（仅本人可读），不进 `~/.p4vasp/resources`、备份、Git 或保存的结构文件夹；未保存时也读取环境变量 `MP_API_KEY` 或 `PMG_MAPI_KEY`。
 2. 在 bulk 页左下 **Import from Materials Project** 区输入 ID（`mp-149`，可多个）、化学式（`Fe2O3`，可用 `*`）或化学体系（`Li-Fe-O`），点 Search。列表按 energy above hull 由低到高显示最多 50 条（不含已废弃条目），列出空间群、原子数及 stable／theoretical 标记。
 3. 选中一行，选择 Cell：`as stored`（数据库中的计算晶胞）、`primitive` 或 `conventional`（pymatgen 标准化，symprec 0.1），并在本区的 Supercell n1–n3 设置超胞（与 ASE 区的超胞互不影响）；点 Import selected 或双击该行。结构显示在右侧，随后 Open 3D window、Save POSCAR 和 Surface 页的 Use bulk result 与普通 bulk 结果相同。
 4. Save POSCAR 生成新文件夹（默认名如 `mp-149_Si8`），包含 `POSCAR` 和 `mp_source.json`（ID、数据库版本、晶胞选择、重复数、获取时间；不含 key）。不生成 rebuild 脚本：重新获取需要网络和 key，数据库也可能更新。

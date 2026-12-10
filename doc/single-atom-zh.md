@@ -34,7 +34,7 @@
 未提供ZVAL时允许导出明确标注的模板，INCAR写`NELECT = SET_AFTER_POTCAR`，**必须在运行VASP前根据所选POTCAR替换为数值**。
 弹窗、目录窗口及主页面均提示待完成NELECT；不能从NIST全电子组态擅自推算POTCAR价电子数。参见[NELECT](https://vasp.at/wiki/NELECT)。
 
-该弹窗的设置用于当前原子输入，不改p4vasp data中的质量、颜色、Magmom/U/J默认资料；不会运行VASP或生成POTCAR。
+该弹窗的设置用于当前原子输入，不改 Settings → Elements 中的质量、颜色、Magmom/U/J默认资料；不会运行VASP或生成POTCAR。
 
 ## 固相结构参考
 
@@ -50,4 +50,4 @@
 ## 两种磁矩来源
 
 **Use atomic 2S**（原Use reference）按NIST中性自由原子的LS项取2S，作为自旋初始MAGMOM估计，不是含轨道贡献的总磁矩，也不是由J算有效磁矩。Fe的基态⁵D对应S=2，因此按钮填4 μB。
-**p4vasp data → Magmom**则是可编辑的计算初始矩预设，例如Fe的3 μB；它不是NIST自由原子基态数据，也不应视作实验体相磁矩。弹窗分别显示两者的来源与当前值，原子参考按钮不会覆盖个人预设。两者都不保证最终DFT磁矩，按钮默认不自动应用。
+**Settings → Elements → Magmom**则是可编辑的计算初始矩预设，例如Fe的3 μB；它不是NIST自由原子基态数据，也不应视作实验体相磁矩。弹窗分别显示两者的来源与当前值，原子参考按钮不会覆盖个人预设。两者都不保证最终DFT磁矩，按钮默认不自动应用。
