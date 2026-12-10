@@ -13,6 +13,7 @@ Last updated: 2026-12-10. This is a repository navigation and handoff document. 
 ## 版本号（2026-12-10，用户决定）
 
 - 当前版本 **1.0.0**（tag `v1.0.0`）。语义化版本，每次更新都升版本：改 `lib/p4vasp/version.py`、`CHANGELOG.md` 顶部加节、提交后打 tag `vX.Y.Z` 一起推送（规则见 `AGENTS.md`、`CHANGELOG.md`）。About 与 `p4v --version` 显示版本；Windows 成品写 `VERSION.txt`（未在 Windows 实跑）。
+- 云端会话推 tag 被代理拒绝（git 与 GitHub API 均 403），只能推分支。`v1.0.0` 应指向提交 `833c59f`，待用户在 Mac 上创建并推送：`git pull && git tag -a v1.0.0 833c59f -m "p4vasp 1.0.0 (2026-12-10)" && git push origin v1.0.0`。下次确认远端已有该 tag。
 
 ## 维护模式（2026-12-08，用户决定）
 
