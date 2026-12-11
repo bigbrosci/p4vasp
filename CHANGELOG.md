@@ -15,8 +15,8 @@ Every published update gets a new version. 每次发布更新都升一个版本�
 
 | Change / 改动 | Bump / 升级 | Example / 例 |
 |---|---|---|
-| Bug fix, wording, docs, tests / 修 bug、文字、文档、测试 | PATCH 修订号 | 1.0.0 → 1.0.1 |
-| New feature or visible UI change the user asked for / 用户要求的新功能或可见界面变化 | MINOR 次版本 | 1.0.1 → 1.1.0 |
+| Bug fix, wording, docs, tests; rearranging existing menus or pages without adding a function / 修 bug、文字、文档、测试；整理现有菜单或页面但不增加功能 | PATCH 修订号 | 1.0.0 → 1.0.1 |
+| New function the user asked for / 用户要求的新功能 | MINOR 次版本 | 1.0.1 → 1.1.0 |
 | Breaking: settings, saved files or commands no longer compatible / 不兼容：设置、保存文件或命令无法沿用 | MAJOR 主版本 | 1.1.0 → 2.0.0 |
 
 Steps for each update / 每次更新的步骤:
@@ -30,7 +30,7 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
-## [1.1.0] - 2026-12-11
+## [1.0.1] - 2026-12-11
 
 - Database menu lists three pages: **Databases**, **Useful tools** (ASE, Pymatgen, phonopy, Cantera) and **Useful links** (VASPwiki, 大师兄网站); the tabbed Resources page is gone.
   Database 菜单分为三项：**Databases**、**Useful tools**（ASE、Pymatgen、phonopy、Cantera）、**Useful links**（VASPwiki、大师兄网站）；原带标签页的 Resources 页取消。
