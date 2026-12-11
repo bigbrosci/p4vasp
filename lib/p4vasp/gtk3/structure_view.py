@@ -61,7 +61,7 @@ class StructureView(ModeView):
         if editable:
             tooltip=tooltip.replace('Ctrl + left spins', 'Ctrl + left drags selected atoms or spins with no selection')
             tooltip+=' Delete removes selected atoms. Arrows move; Shift + arrows rotate.'
-        self.set_tooltip_text(tooltip)
+        self.help_text=tooltip   # shown by the "?" badge, see ModeView.help_tooltip
 
     def rotate_about_mass_center(self, axis, degrees=15.):
         if not self.data or not self.indices:

@@ -40,6 +40,8 @@ Planned as 1.0.0, the first numbered release of p4vasp-py3 (Python 3 / GTK3). Th
 - Settings menu lists General and Elements; Help is renamed About. Settings 菜单直接列 General／Elements；Help 改名 About。
 - Sidebar button **AI chat** (between STM and Models): a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat; replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
   左侧 **AI chat** 按钮（STM 与 Models 之间）：主窗口显示当前体系摘要，带 Copy 与 Refresh，粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
+- Fixed: a large black help tooltip ("X marks atoms with one ...") kept popping up over the structure view whenever the pointer rested on it (seen on macOS at start-up). The help now appears only on a small "?" badge next to the atom count.
+  修复：鼠标停在结构视图上时总弹出黑色说明框（“X marks atoms with one ...”，Mac 启动时明显）；说明改为原子数旁的小 “?” 圆标，鼠标停在上面才显示。
 - Settings › General › Appearance › **Accent color**: Blue (default), Pink, Purple, Green, Orange or Teal, shown as color swatches. It recolors button highlights, the sidebar and window tint, toolbar icons, selected atoms and the 3D background tint, in light and dark mode.
   Settings › General › Appearance 新增 **Accent color**（强调色）：Blue（默认）、Pink、Purple、Green、Orange、Teal，以色块选择；改变按钮高亮、侧栏与窗口底色、工具栏图标、选中原子和 3D 背景色调，浅色／深色模式都适用。
 - Sidebar **Analysis** page: all analysis tools as grouped cards with a short description and a hint whether the files they read are in the calculation folder (e.g. "✓ vasprun.xml found", "Needs LOCPOT"); click a card to open the tool. It replaces the DOS+bands, Vibrations and STM sidebar buttons (8 buttons instead of 10). The Analysis menu stays.
