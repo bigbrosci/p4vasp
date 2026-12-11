@@ -1,6 +1,7 @@
 """App-wide modern look: Adwaita light/dark plus data/theme/p4vasp.css.
 
-Settings › General › Appearance chooses light, dark or system. Only colors,
+Settings › General › Appearance chooses light, dark or system and an accent
+color (blue, pink, purple, green, orange, teal). Only colors,
 corners and spacing change; layouts, widget names and behavior stay the same.
 """
 import os
@@ -16,6 +17,22 @@ COLORS = {
                  text='#e6e9ef', text_soft='#aab2bf'),
 }
 
+# Accent colors (Settings › General › Appearance › Accent color): accent,
+# selection tint and a faint tint of the sidebar and window chrome.
+ACCENT_COLORS = {
+    'blue': dict(light=dict(), dark=dict()),
+    'pink': dict(light=dict(accent='#e0457b', accent_soft='rgba(224,69,123,0.16)', sidebar='#f9e4ed', chrome='#fdf3f7'),
+                 dark=dict(accent='#ff7aa8', accent_soft='rgba(255,122,168,0.22)', sidebar='#2b2227', chrome='#33292f')),
+    'purple': dict(light=dict(accent='#8a4fe0', accent_soft='rgba(138,79,224,0.16)', sidebar='#ede6fa', chrome='#f7f4fd'),
+                   dark=dict(accent='#b38bff', accent_soft='rgba(179,139,255,0.22)', sidebar='#26232e', chrome='#2d2a35')),
+    'green': dict(light=dict(accent='#23a15a', accent_soft='rgba(35,161,90,0.16)', sidebar='#e3f3e9', chrome='#f3faf6'),
+                  dark=dict(accent='#4fd08a', accent_soft='rgba(79,208,138,0.22)', sidebar='#212823', chrome='#28302a')),
+    'orange': dict(light=dict(accent='#e8771a', accent_soft='rgba(232,119,26,0.16)', sidebar='#faeadb', chrome='#fdf7f0'),
+                   dark=dict(accent='#ffa24c', accent_soft='rgba(255,162,76,0.22)', sidebar='#2a2520', chrome='#322b25')),
+    'teal': dict(light=dict(accent='#0f9aa8', accent_soft='rgba(15,154,168,0.16)', sidebar='#e1f2f4', chrome='#f2fafb'),
+                 dark=dict(accent='#3fd0dc', accent_soft='rgba(63,208,220,0.22)', sidebar='#202729', chrome='#272f31')),
+}
+
 _providers = []
 _system_prefers_dark = None
 _original_theme = None
@@ -26,13 +43,15 @@ def css_path():
     return os.path.join(p4vasp_home, 'data', 'theme', 'p4vasp.css')
 
 
-def color_definitions(mode):
-    return ''.join('@define-color p4v_%s %s;\n' % item for item in COLORS[mode].items())
+def color_definitions(mode, accent='blue'):
+    colors = dict(COLORS[mode])
+    colors.update(ACCENT_COLORS.get(accent, ACCENT_COLORS['blue'])[mode])
+    return ''.join('@define-color p4v_%s %s;\n' % item for item in colors.items())
 
 
 def apply(screen=None):
     """Install (or refresh) the theme for the default screen. Safe to call again."""
-    from p4vasp.general_settings import dark_mode_active
+    from p4vasp.general_settings import dark_mode_active, accent
     global _system_prefers_dark, _original_theme
     screen = screen or Gdk.Screen.get_default()
     if screen is None:
@@ -60,10 +79,10 @@ def apply(screen=None):
     except OSError:
         text = ''
     try:
-        provider.load_from_data((color_definitions(mode) + text).encode('utf-8'))
+        provider.load_from_data((color_definitions(mode, accent()) + text).encode('utf-8'))
     except Exception:
         # A broken style sheet must never stop p4vasp from starting.
-        provider = Gtk.CssProvider(); provider.load_from_data(color_definitions(mode).encode('utf-8'))
+        provider = Gtk.CssProvider(); provider.load_from_data(color_definitions(mode, accent()).encode('utf-8'))
     Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     _providers.append(provider)
     return mode

@@ -22,6 +22,41 @@ except ValueError:
 else:
     raise AssertionError('invalid appearance accepted')
 
+# Accent color: optional, one of the six names; it recolors the window CSS,
+# the 3D view accent/background and the line icons, in light and dark mode.
+from p4vasp.general_settings import ACCENTS
+from p4vasp.gtk3 import theme
+assert ACCENTS == ('blue', 'pink', 'purple', 'green', 'orange', 'teal')
+for name in ACCENTS:
+    validate('general', json.dumps(dict(base, accent=name)))
+try:
+    validate('general', json.dumps(dict(base, accent='rainbow')))
+except ValueError:
+    pass
+else:
+    raise AssertionError('invalid accent accepted')
+assert '@define-color p4v_accent #1a85f2;' in theme.color_definitions('light')
+assert '@define-color p4v_accent #e0457b;' in theme.color_definitions('light', 'pink')
+assert '@define-color p4v_sidebar #f9e4ed;' in theme.color_definitions('light', 'pink')
+assert '@define-color p4v_accent #ff7aa8;' in theme.color_definitions('dark', 'pink')
+assert viewer_theme.themed(False, 'blue')['accent'] == viewer_theme.LIGHT['accent']
+pink = viewer_theme.themed(False, 'pink')
+assert pink['accent'] == (.88, .27, .48) and pink['background_top'] == viewer_theme.LIGHT['background_top']
+assert viewer_theme.themed(True, 'pink')['dark'] and not pink['dark']
+assert viewer_theme.themed(False, 'pink') is pink           # cached: same dict each frame
+assert viewer_theme.themed(False, 'rainbow') is viewer_theme.themed(False, 'blue')
+original_palette = viewer_theme.palette
+try:
+    viewer_theme.palette = lambda: pink
+    assert icons.colors()['accent'] == pink['accent']
+finally:
+    viewer_theme.palette = original_palette
+from p4vasp.gtk3.general_settings import AccentPicker
+picker = AccentPicker()
+assert list(picker.buttons) == list(ACCENTS) and picker.get_active_id() == 'blue'
+picker.set_active_id('pink'); assert picker.get_active_id() == 'pink'
+picker.set_active_id('rainbow'); assert picker.get_active_id() == 'blue'
+
 # The modern palette is used only while a view keeps its default colors.
 view = ModeView()
 assert view.modern('background') and view.modern('cell_color') and view.modern('bond_color')

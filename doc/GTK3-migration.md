@@ -1199,3 +1199,13 @@ groups, labels, descriptions and the files each tool reads; `p4v.py`
 `ANALYSIS_ORDER` comes from `menu_order()`. A card opens its tool by
 activating the Analysis menu item of the same label. File hints only check
 that a file exists in the calculation folder; cards stay clickable.
+
+## Accent color (2026-12-11)
+
+Settings › General › Appearance › Accent color stores `accent` in general.json
+(`general_settings.ACCENTS`: blue, pink, purple, green, orange, teal; validated
+in `resource_data`). `gtk3/theme.ACCENT_COLORS` overrides the CSS accent,
+selection, sidebar and chrome colors per light/dark; `viewer_theme.themed()`
+gives the 3D views the accent and a faint background tint (cached dict per
+mode and accent); `icons.colors()` takes the accent from the palette. Blue is
+the original look. Sidebar app tiles keep their own colors.

@@ -45,6 +45,9 @@ class GeneralSettings(Gtk.Box):
         grid.attach(self.heading('Appearance'), 0, 9, 3, 1)
         grid.attach(Gtk.Label(label='Theme', xalign=0), 0, 10, 1, 1)
         grid.attach(self.appearance, 1, 10, 1, 1)
+        self.accent = AccentPicker()
+        grid.attach(Gtk.Label(label='Accent color', xalign=0), 0, 11, 1, 1)
+        grid.attach(self.accent, 1, 11, 2, 1)
 
         grid.attach(self.heading('Materials Project'), 0, 6, 3, 1)
         self.mp_key = entry('')
@@ -93,6 +96,7 @@ class GeneralSettings(Gtk.Box):
             self.library.set_text(json.loads(self.potcar_text)['library'])
             self.sphere.set_value(float(load(self.store)['sphere_size']))
             self.appearance.set_active_id(load(self.store).get('appearance', 'light'))
+            self.accent.set_active_id(load(self.store).get('accent', 'blue'))
             from p4vasp import mp_key
             self.mp_saved = mp_key.saved_key()
             self.mp_key.set_text(self.mp_saved)
@@ -168,6 +172,11 @@ class GeneralSettings(Gtk.Box):
                 general_settings.save(self.store, dict(appearance=appearance))
                 saved.append('appearance (%s)' % appearance)
                 self.apply_appearance()
+            accent = self.accent.get_active_id() or 'blue'
+            if accent != general_settings.load(self.store).get('accent', 'blue'):
+                general_settings.save(self.store, dict(accent=accent))
+                saved.append('accent color (%s)' % accent)
+                self.apply_appearance()
             if key != getattr(self, 'mp_saved', ''):
                 mp_key.save(key)
                 saved.append('Materials Project key' if key else 'removal of the Materials Project key')
@@ -178,3 +187,46 @@ class GeneralSettings(Gtk.Box):
         note = ' New structure views use the new sphere size.' if any(s.startswith('sphere') for s in saved) else ''
         self.status.set_text(('Saved %s.%s' % (' and '.join(saved), note)) if saved else 'No changes to save.')
         return True
+
+
+class AccentPicker(Gtk.Box):
+    """Row of color swatches (one choice); same get/set_active_id as a combo box."""
+
+    def __init__(self):
+        super().__init__(spacing=6)
+        from p4vasp.general_settings import ACCENTS
+        from p4vasp.gtk3.theme import COLORS, ACCENT_COLORS
+        self.buttons = {}
+        group = None
+        for name in ACCENTS:
+            color = ACCENT_COLORS[name]['light'].get('accent', COLORS['light']['accent'])
+            button = Gtk.RadioButton.new_from_widget(group)
+            group = group or button
+            button.set_mode(False)  # look like a toggle button, not a radio dot
+            button.set_tooltip_text(name.capitalize())
+            box = Gtk.Box(spacing=5)
+            box.pack_start(self.swatch(color), False, False, 0)
+            box.pack_start(Gtk.Label(label=name.capitalize()), False, False, 0)
+            button.add(box)
+            self.buttons[name] = button
+            self.pack_start(button, False, False, 0)
+
+    @staticmethod
+    def swatch(color):
+        from p4vasp.gtk3 import Gdk
+        rgba = Gdk.RGBA(); rgba.parse(color)
+        area = Gtk.DrawingArea(); area.set_size_request(14, 14)
+
+        def draw(widget, cr):
+            import math
+            cr.arc(7, 7, 6, 0, 2 * math.pi)
+            cr.set_source_rgba(rgba.red, rgba.green, rgba.blue, 1); cr.fill()
+        area.connect('draw', draw)
+        return area
+
+    def get_active_id(self):
+        return next((name for name, button in self.buttons.items() if button.get_active()), None)
+
+    def set_active_id(self, name):
+        button = self.buttons.get(name) or self.buttons['blue']
+        button.set_active(True)

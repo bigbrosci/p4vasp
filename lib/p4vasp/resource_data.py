@@ -69,6 +69,9 @@ def validate(key, text):
             raise ValueError('Sphere size must be %g–%g.' % (low, high))
         if data.get('appearance', 'light') not in ('light', 'dark', 'system'):
             raise ValueError('Appearance must be light, dark or system.')
+        from p4vasp.general_settings import ACCENTS
+        if data.get('accent', 'blue') not in ACCENTS:
+            raise ValueError('Accent color must be one of: %s.' % ', '.join(ACCENTS))
         return data
     if key == 'periodic':
         from p4vasp.element_data import SYMBOLS

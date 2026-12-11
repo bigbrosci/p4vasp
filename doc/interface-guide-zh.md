@@ -112,7 +112,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | INCAR / Edit → INCAR generator | 按预设和自定义参数生成 INCAR |
 | Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
 | Analysis（左侧按钮 / 顶部菜单） | 结果分析统一入口：DOS+bands、收敛、Vibrations、STM 等（见下） |
-| Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题；Elements：周期表及个人元素／赝势默认设置 |
+| Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题（Light／Dark／Follow system）与强调色 Accent color（Blue、Pink、Purple、Green、Orange、Teal，改变按钮高亮、侧栏底色、工具栏图标、选中原子与 3D 背景色调；侧栏彩色方块图标不变）；Elements：周期表及个人元素／赝势默认设置 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
 

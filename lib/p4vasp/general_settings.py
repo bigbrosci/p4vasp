@@ -4,6 +4,8 @@ import json
 DEFAULT_SPHERE_SIZE = 2.
 APPEARANCES = ('light', 'dark', 'system')
 DEFAULT_APPEARANCE = 'light'
+ACCENTS = ('blue', 'pink', 'purple', 'green', 'orange', 'teal')
+DEFAULT_ACCENT = 'blue'
 _cache = None
 
 
@@ -30,6 +32,12 @@ def appearance():
     """Settings › General › Appearance: 'light', 'dark' or 'system'."""
     value = load().get('appearance', DEFAULT_APPEARANCE)
     return value if value in APPEARANCES else DEFAULT_APPEARANCE
+
+
+def accent():
+    """Settings › General › Appearance › Accent color (one of ACCENTS)."""
+    value = load().get('accent', DEFAULT_ACCENT)
+    return value if value in ACCENTS else DEFAULT_ACCENT
 
 
 def dark_mode_active():

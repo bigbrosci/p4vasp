@@ -12,11 +12,11 @@ TAU = 2 * math.pi
 
 
 def colors():
-    from p4vasp.viewer_theme import palette, DARK
-    dark = palette() is DARK
+    from p4vasp.viewer_theme import palette
+    theme = palette(); dark = theme.get('dark', False); accent = tuple(theme['accent'])
     return dict(ink=(.86, .89, .94) if dark else (.20, .25, .33),
-                accent=(.30, .66, 1.) if dark else (.10, .52, .96),
-                soft=(.30, .66, 1., .22) if dark else (.10, .52, .96, .14),
+                accent=accent,
+                soft=accent + ((.22,) if dark else (.14,)),
                 warm=(1., .62, .26) if dark else (.95, .50, .10))
 
 
