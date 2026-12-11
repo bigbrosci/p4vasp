@@ -30,6 +30,13 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.1.0] - 2026-12-11
+
+- Windows exe: the VASP tools run without a separate Python — `p4vasp-console.exe energy`, `structure`, `minforce`, `extract`, `supercell`, `unselect`, `sortz` and `tools` (`--json` too). The bundled science worker carries them; `--check-models` adds a supercell check.
+  Windows EXE：VASP 命令行工具无需另装 Python，`p4vasp-console.exe energy` 等（含 `--json`）由内置科学 worker 执行；`--check-models` 增加 supercell 检查。
+- Help page and the Windows README name `p4vasp-console.exe` as the Windows form of `p4v`. Help 页面和 Windows README 说明 Windows 上用 `p4vasp-console.exe` 代替 `p4v`。
+- Needs a new Windows build; not yet built or verified on Windows. 需重新打包；尚未在 Windows 上构建验证。
+
 ## [1.0.0] - 2026-12-11
 
 The first numbered release of p4vasp-py3 (Python 3 / GTK3).

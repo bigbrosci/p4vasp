@@ -1,4 +1,8 @@
-"""Run bin/vasp_tools.py with the science Python: p4v energy, p4v structure, ..."""
+"""Run bin/vasp_tools.py with the science Python: p4v energy, p4v structure, ...
+
+In the Windows exe the bundled model worker runs them (--vasp-tools), so
+`p4vasp-console.exe energy` works without a separate Python.
+"""
 from pathlib import Path
 import subprocess
 import sys
@@ -12,9 +16,17 @@ def is_tools_command(args):
 
 def main(args):
     import p4vasp
-    from p4vasp.model_worker import scientific_python
+    from p4vasp.model_worker import scientific_python, bundled_worker, launch_options
     if args[0] == 'tools':
         args = args[1:] or ['--help']
+    worker = bundled_worker()
+    if worker is not None:
+        # Windows exe: the bundled science worker carries ASE and vasp_tools
+        # (p4vasp-console.exe energy ...).  Keep the console so output shows.
+        command = [str(worker), '--vasp-tools', *args]
+        options = launch_options(command)
+        options.pop('creationflags', None)
+        return subprocess.call(command, **options)
     python = scientific_python('ase')
     if python is None:
         message = 'p4v %s needs the science environment. Run: bash install/install-science.sh' % args[0]

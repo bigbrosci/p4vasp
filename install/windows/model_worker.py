@@ -12,6 +12,11 @@ def main():
             print(json.dumps({'ase':ase.__version__,'rdkit':rdkit.__version__,
                               'pymatgen':version('pymatgen'),'python':sys.version}))
             return 0
+        if kind=='--vasp-tools':
+            # p4v energy / structure / minforce / ... from p4vasp-console.exe:
+            # plain command-line arguments, text (or --json) on stdout.
+            import vasp_tools
+            return vasp_tools.main(sys.argv[2:])
         request=json.load(sys.stdin)
         if kind=='--dos-analysis':
             from p4vasp.dos_analysis import run_request
@@ -37,7 +42,7 @@ def main():
         elif kind=='--smiles':
             from p4vasp.smiles_builder import build_geometry
             result=build_geometry(request.get('smiles'))
-        else:raise ValueError('Use --bulk, --surface, --neb, --mp, --read-structure, --vibrations or --smiles with a JSON request on stdin.')
+        else:raise ValueError('Use --bulk, --surface, --neb, --mp, --read-structure, --vibrations or --smiles with a JSON request on stdin, or --vasp-tools with p4v tool arguments.')
         print(json.dumps(result,ensure_ascii=True),flush=True)
         return 0
     except Exception as error:

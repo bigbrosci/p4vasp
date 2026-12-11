@@ -8,6 +8,12 @@ An independent clean-machine acceptance check is still required.
 For errors or command-line PNG export, use p4vasp-console.exe.
   p4vasp-console.exe POSCAR -o image.png
 
+VASP tools (1.1.0 and newer builds), no window, in a terminal:
+  p4vasp-console.exe tools
+  p4vasp-console.exe energy C:\path\to\calculations --csv energy.csv
+  p4vasp-console.exe structure .     (also minforce, extract, supercell,
+                                      unselect, sortz; add --json for scripts)
+
 Bundled science: ASE bulk/surface and RDKit SMILES generation/initial optimization
 work through the included model-worker executable. No PATH or Python setup is
 required. pymatgen supports s/p/d/f projected DOS analysis from VASP DOSCAR/XML.
