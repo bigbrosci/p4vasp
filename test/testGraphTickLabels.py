@@ -38,4 +38,22 @@ class TickLabelsTest(unittest.TestCase):
             for value,label in zip(values,labels):
                 self.assertLess(abs(float(label)-value),step*.01)
 
+    def test_step_axis_has_whole_numbers(self):
+        graph=createGraph('econvergence')[0]
+        axis=graph.xaxis
+        self.assertTrue(axis.isIntegerAxis(),axis.label)
+        graph.world_xmin,graph.world_xmax=1.,6.
+        axis.major=axis.minor=1
+        axis.autotick()
+        self.assertGreaterEqual(axis.major,1)
+        self.assertEqual(axis.major,int(axis.major))
+        self.assertEqual(axis.minor,0)
+        self.assertEqual([axis.formatTick(v) for v in (1.,2.,3.)],['1','2','3'])
+        graph.world_xmin,graph.world_xmax=1.,400.
+        axis.autotick()
+        self.assertEqual(axis.major,int(axis.major))
+        self.assertGreater(axis.major,1)
+        # an energy axis keeps fractional ticks
+        self.assertFalse(graph.yaxis.isIntegerAxis())
+
 if __name__=='__main__':unittest.main()

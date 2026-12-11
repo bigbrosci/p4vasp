@@ -149,6 +149,11 @@ def assert_title_fits(applet):
 assert_title_fits(vac)
 assert_title_fits(open_menu('Analysis', 'Energy convergence'))
 print('PASS x-axis titles fit inside the plot')
+for label in ('Energy convergence', 'Forces convergence', 'Selected forces convergence'):
+    xa = open_menu('Analysis', label).world[0].xaxis
+    assert xa.major >= 1 and xa.major == int(xa.major) and not xa.minor, (label, xa.major, xa.minor)
+    assert xa.formatTick(2.0) == '2', (label, xa.formatTick(2.0))
+print('PASS Step axes of the convergence plots show whole numbers')
 
 # 5. One Analysis menu replaces Electronic / Convergence / Mechanics
 names = [i.get_name() for i in frame.menubar.get_children()]

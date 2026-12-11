@@ -1164,10 +1164,22 @@ class Axis(Cloneable):
             else:
                 major=5*order
                 minor=4
+            if self.isIntegerAxis() and major<1:
+                # ionic steps are whole numbers: 1, 2, 3 ... never 1.5
+                major=1
+                minor=0
             if self.major:
                 self.major=major
-            if self.minor:
+            if self.minor or self.isIntegerAxis():
                 self.minor=minor
+
+    def isIntegerAxis(self):
+        """Axes counting steps (convergence plots: label "Step") take only
+        whole-number ticks; integer_ticks set on the axis overrides this."""
+        flag=getattr(self,'integer_ticks',None)
+        if flag is not None:
+            return bool(flag)
+        return (self.label or '').strip().lower() in ('step','steps','ionic step','ionic steps')
 
     def tickDecimals(self):
         """Decimals of the major tick step (0.02 -> 2, 0.25 -> 2, 5 -> 0).
