@@ -1,11 +1,11 @@
 """p4vasp-py3 release version: the single source of the version number.
 
-Semantic Versioning (MAJOR.MINOR.PATCH). Until the user releases 1.0.0 the
-version is '1.0.0-dev' with no release date; changes collect under
-[Unreleased] in CHANGELOG.md at the repository root.
+Semantic Versioning (MAJOR.MINOR.PATCH); every published update bumps it and
+adds a section to CHANGELOG.md at the repository root (rules there and in
+AGENTS.md). 1.0.0 is the first numbered release (2026-12-11).
 """
-VERSION = '1.0.0-dev'
-RELEASE_DATE = None   # 'YYYY-MM-DD' once released
+VERSION = '1.0.0'
+RELEASE_DATE = '2026-12-11'
 
 
 def version_text():

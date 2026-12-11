@@ -4,7 +4,9 @@
 前提：Windows 已安装 MSYS2 UCRT64 和项目构建依赖，且已建立独立 Git checkout。
 首次安装、依赖和构建细节见 [安装指南](../install/install.md#windows-native-build--windows-原生构建试验)。
 
-版本号（2026-12-10 起）：从 1.0.0 开始，每次更新升版本并打 Git tag `vX.Y.Z`，规则见 [CHANGELOG](../CHANGELOG.md)。成品目录除 `SOURCE-COMMIT.txt` 外还写入 `VERSION.txt`（如 `1.0.0 (2026-12-10)`），About 窗口显示同一版本号。建议只在已打 tag 的提交上打包。
+版本号（2026-12-10 起）：从 1.0.0 开始，每次更新升版本并打 Git tag `vX.Y.Z`，规则见 [CHANGELOG](../CHANGELOG.md)。成品目录除 `SOURCE-COMMIT.txt` 外还写入 `VERSION.txt`（内容为 `p4vasp 1.0.0 (2026-12-11)`，即 `p4v --version` 的输出），About 窗口显示同一版本号。建议只在已打 tag 的提交上打包。
+
+**1.0.0（2026-12-11）待打包**：在 Windows checkout 中 `git fetch origin && git checkout v1.0.0`（或 `git pull --ff-only` 到含 1.0.0 的 p4vasp-py3），按下文流程构建；新增的 Analysis／Help 页、Accent color 等均为 Python 与界面资源，但上次原生扩展与科学 worker 来自 2026-12-05，打包脚本会判断是否需重建。
 
 ## 当前交付（2026-12-05）
 

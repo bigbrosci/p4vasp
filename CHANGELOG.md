@@ -8,8 +8,8 @@ p4vasp-py3 使用语义化版本号 `主.次.修订`。版本号只写在 `lib/p
 
 ## Rules / 规则
 
-Before 1.0.0 (user decision 2026-12-11): the version stays `1.0.0-dev`; every change is listed under [Unreleased] and nothing is tagged until the user says to release 1.0.0. From then on:
-1.0.0 发布前（用户 2026-12-11 决定）：版本保持 `1.0.0-dev`，改动都记在 [Unreleased]，用户说发布时才定为 1.0.0 并打 tag。发布之后：
+1.0.0 was released on 2026-12-11. From then on:
+1.0.0 已于 2026-12-11 发布。此后：
 
 Every published update gets a new version. 每次发布更新都升一个版本号：
 
@@ -30,16 +30,16 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
-## [Unreleased]
+## [1.0.0] - 2026-12-11
 
-Planned as 1.0.0, the first numbered release of p4vasp-py3 (Python 3 / GTK3). The user decides when to release.
-计划作为 1.0.0（p4vasp-py3 第一个正式编号版本）发布，发布时间由用户决定。
+The first numbered release of p4vasp-py3 (Python 3 / GTK3).
+p4vasp-py3（Python 3／GTK3）第一个正式编号版本。
 
 - Modern look: gradient 3D view with cached sphere sprites, light/dark/follow-system theme, vector icons, macOS-style sidebar tiles, softer on-screen plots (exports unchanged).
   现代外观：渐变 3D 视图（球体缓存、流畅拖动）、浅色／深色／跟随系统主题、矢量图标、macOS 风格侧栏图标、屏幕图形柔和配色（导出不变）。
 - Settings menu lists General and Elements; Help is renamed About. Settings 菜单直接列 General／Elements；Help 改名 About。
-- Sidebar button **AI chat** (between STM and Models): a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat; replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
-  左侧 **AI chat** 按钮（STM 与 Models 之间）：主窗口显示当前体系摘要，带 Copy 与 Refresh，粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
+- Sidebar button **AI chat** (above Models): a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat; replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
+  左侧 **AI chat** 按钮（Models 之上）：主窗口显示当前体系摘要，带 Copy 与 Refresh，粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
 - Sidebar **Help** button: a page in the main window with the mouse and keyboard operations, how to open files from the terminal, every command-line tool (with a Copy button) and the scripts in bin/ and install/. The big black help tooltip that kept popping up over the structure view is removed.
   左侧新增 **Help** 按钮：主窗口显示鼠标与键盘操作、从终端打开文件、全部命令行工具（每条可 Copy）以及 bin/、install/ 脚本说明；结构视图上总弹出的黑色说明框已去掉。
 - Settings › General › Appearance › **Accent color**: Blue (default), Pink, Purple, Green, Orange or Teal, shown as color swatches. It recolors button highlights, the sidebar and window tint, toolbar icons, selected atoms and the 3D background tint, in light and dark mode.
