@@ -55,7 +55,7 @@ def main():
         frame.embedded_applet.hub.card('Vibrations').clicked();pump()
         page=frame.embedded_applet.page
         sidebar=[item for item in frame.toolbar.get_children() if isinstance(item,Gtk.ToolButton)]
-        assert len(sidebar)==8,[item.get_label() for item in sidebar]
+        assert len(sidebar)==9,[item.get_label() for item in sidebar]
         assert frame.toolbar.get_icon_size()==Gtk.IconSize.DND
         for _ in range(10):pump();time.sleep(.02)
         assert len({(item.get_allocated_width(),item.get_allocated_height()) for item in sidebar})==1

@@ -111,6 +111,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | Build / Edit → Builder | 编辑晶格、原子坐标和选择性动力学标记 |
 | INCAR / Edit → INCAR generator | 按预设和自定义参数生成 INCAR |
 | Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
+| Help（左侧最下） | 使用说明：鼠标与键盘操作、从终端打开文件、命令行工具（p4v energy 等，可一键 Copy）、bin/ 与 install/ 脚本 |
 | Analysis（左侧按钮 / 顶部菜单） | 结果分析统一入口：DOS+bands、收敛、Vibrations、STM 等（见下） |
 | Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题（Light／Dark／Follow system）与强调色 Accent color（Blue、Pink、Purple、Green、Orange、Teal，改变按钮高亮、侧栏底色、工具栏图标、选中原子与 3D 背景色调；侧栏彩色方块图标不变）；Elements：周期表及个人元素／赝势默认设置 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
@@ -152,7 +153,7 @@ DOSCAR按独立总DOS文件读取，可没有POSCAR／INCAR；费米能从DOSCAR
 
 ## 4. 调整视角与显示
 
-结构视图左下角原子数（如 “3 atoms | 3 displayed”）旁的 **?** 小圆标：鼠标停在上面才显示鼠标与键盘操作说明（X 标记、Space、Shift 拖框、旋转／平移／缩放等）。2026-12-11 起说明不再在整个视图上弹出黑色提示框。
+鼠标与键盘操作说明（X 标记、Space、Shift 拖框、旋转／平移／缩放、方向键移动等）在左侧 **Help** 页。2026-12-11 起结构视图上不再弹出黑色说明框。
 
 以下鼠标操作在独立模型窗口内进行：
 

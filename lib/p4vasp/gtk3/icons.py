@@ -176,6 +176,14 @@ def draw_kpoints(cr, c):
         _dot(cr, x, y, 1.6, c['accent'])
 
 
+def draw_help(cr, c):
+    # Question mark in a circle: the Help page.
+    cr.new_path(); cr.arc(12, 12, 9.5, 0, TAU); _stroke(cr, c['ink'])
+    cr.new_path(); cr.arc(12, 9.5, 3.2, math.pi * 1.05, math.pi * 2.25)
+    cr.line_to(12, 14.2); _stroke(cr, c['accent'])
+    _dot(cr, 12, 17.6, 1.4, c['accent'])
+
+
 def draw_front(cr, c):
     _axes(cr, c, 'X', 'Y')
 
@@ -333,7 +341,7 @@ DRAW = {name[5:]: function for name, function in globals().items() if name.start
 
 # Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
 SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
-           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models',
+           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'Help': 'help',
            # DOS+bands, Vibrations and STM moved into the Analysis page (2026-12-11)
            'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm'}
 TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',
@@ -362,6 +370,7 @@ TILE_COLORS = {
     'analysis': ((1., .48, .55), (.90, .17, .33)),      # pink-red (where DOS+bands was)
     'convergence': ((.40, .87, .78), (.05, .62, .58)),  # teal
     'kpoints': ((.70, .76, .86), (.42, .50, .64)),      # slate
+    'help': ((.32, .85, .94), (.03, .59, .76)),         # cyan
 }
 WHITE = dict(ink=(1., 1., 1.), accent=(1., 1., 1.), soft=(1., 1., 1., .30), warm=(1., 1., 1., .82))
 

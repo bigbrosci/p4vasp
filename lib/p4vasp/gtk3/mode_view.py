@@ -44,13 +44,8 @@ class ModeView(Gtk.DrawingArea):
         self.repeats=(1,1,1);self.show_cell=True;self.show_bonds=True;self.indices=[];self.offsets=[];self.cell_edges=[]
         self.rotation=_multiply(_show_rotation(.3,0),_show_rotation(0,-.4))
         self.pan=(0.,0.,0.);self.zoom=1.;self.default_zoom=1.;self.drag=None
-        # Mouse help sits on a small "?" badge next to the atom count, not on the
-        # whole view: a tooltip over the view popped up whenever the pointer
-        # rested on the structure (2026-12-11, seen on macOS at start-up).
-        self.help_text='Show controls: left drag rotates; Ctrl + left drag spins; middle drag pans; right drag horizontally zooms. Scroll also zooms. Read-only preview.'
-        self.help_rect=None
-        self.set_has_tooltip(True)
-        self.connect('query-tooltip',self.help_tooltip)
+        # Mouse and keyboard help is on the sidebar Help page, not a tooltip over
+        # the view (a view-wide tooltip popped up whenever the pointer rested on it).
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK|Gdk.EventMask.BUTTON_RELEASE_MASK|
                         Gdk.EventMask.POINTER_MOTION_MASK|Gdk.EventMask.SCROLL_MASK|Gdk.EventMask.SMOOTH_SCROLL_MASK)
         self.connect('draw',self.on_draw)
@@ -296,29 +291,6 @@ class ModeView(Gtk.DrawingArea):
         x,y=10,h-th-18
         self.panel(cr,x,y,tw+16,th+8)
         cr.set_source_rgb(*theme['text']);cr.move_to(x+8,y+4);PangoCairo.show_layout(cr,layout)
-        self.draw_help_badge(cr,x+tw+16+6,y,th+8)
-
-    def draw_help_badge(self,cr,x,y,size):
-        """Round "?" badge; hovering it shows the mouse help (help_tooltip)."""
-        if not getattr(self,'help_text',None):
-            self.help_rect=None;return
-        theme=palette();r=size/2.
-        cr.new_path();cr.arc(x+r,y+r,r,0,2*math.pi)
-        cr.set_source_rgba(*theme['panel']);cr.fill_preserve()
-        cr.set_source_rgba(*theme['panel_border']);cr.set_line_width(1.);cr.stroke()
-        layout=self.text_layout(cr,'?',10.5);qw,qh=layout.get_pixel_size()
-        cr.set_source_rgb(*theme['accent']);cr.move_to(x+r-qw/2.,y+r-qh/2.);PangoCairo.show_layout(cr,layout)
-        self.help_rect=(x,y,size,size)
-
-    def help_tooltip(self,widget,x,y,keyboard,tooltip):
-        rect=getattr(self,'help_rect',None)
-        if keyboard or rect is None or not getattr(self,'help_text',None):
-            return False
-        rx,ry,rw,rh=rect
-        if not (rx-2<=x<=rx+rw+2 and ry-2<=y<=ry+rh+2):
-            return False
-        tooltip.set_text(self.help_text)
-        return True
 
     def legend_entries(self):
         """(symbol, color, count) of the displayed atoms, in order of appearance."""
@@ -472,6 +444,4 @@ class ModeView(Gtk.DrawingArea):
         else:
             cr.set_source_rgb(.3,.3,.3);cr.move_to(10,h-12)
             cr.show_text(info)
-            extent=cr.text_extents(info)
-            self.draw_help_badge(cr,10+extent.x_advance+8,h-27,18)
         return False

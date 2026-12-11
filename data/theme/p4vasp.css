@@ -132,3 +132,6 @@ label.analysis-heading {
 label.analysis-status { font-size: 0.86em; }
 label.analysis-status.found { color: #1f9d55; }
 label.analysis-status.missing { color: @p4v_text_soft; }
+
+/* Help page (sidebar Help) */
+grid.help-table button { padding: 0 6px; min-height: 0; }

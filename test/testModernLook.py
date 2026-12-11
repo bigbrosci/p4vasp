@@ -119,20 +119,13 @@ view.on_draw(view, cairo.Context(target))
 assert len(drawn) == len(view.bonds) > 0  # every bond is drawn, also when spheres overlap it
 sprites = len(view._sprites); view.on_draw(view, cairo.Context(target))
 assert len(view._sprites) == sprites  # a second identical frame creates no new sphere images
-# Mouse help: only on the small "?" badge beside the atom count, never on the
-# whole view (a view-wide tooltip popped up at start-up on macOS).
-assert view.get_tooltip_text() is None and view.get_has_tooltip()
-assert 'X marks atoms' in view.help_text and view.help_rect is not None
-class Tip:
-    text = None
-    def set_text(self, text): self.text = text
-bx, by, bw, bh = view.help_rect
-tip = Tip(); assert view.help_tooltip(view, bx + bw / 2, by + bh / 2, False, tip) and tip.text == view.help_text
-tip = Tip(); assert not view.help_tooltip(view, 200, 150, False, tip) and tip.text is None
-assert by + bh <= 300 and bx + bw <= 400
+# No tooltip over the whole view: it popped up whenever the pointer rested on
+# the structure. Mouse and keyboard help is on the sidebar Help page.
+assert view.get_tooltip_text() is None and not view.get_has_tooltip()
+assert ModeView().get_tooltip_text() is None
 window.destroy()
 
 # Graph canvas: the Grace page color becomes white, unknown colors pass through.
 assert modern_rgb(1., 1., 222/255.) == (1., 1., 1.)
 assert modern_rgb(.123, .456, .789) == (.123, .456, .789)
-print('PASS: appearance validation, palette fallback, icons and tiles draw, tile hover animation, bonds drawn, sphere cache, help badge tooltip, graph color map')
+print('PASS: appearance validation, palette fallback, icons and tiles draw, tile hover animation, bonds drawn, sphere cache, no view-wide tooltip, graph color map')

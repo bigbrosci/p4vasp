@@ -10,7 +10,8 @@ Boots the real p4v.py init on a synthetic 6-step relaxation and checks:
     before the redraw, not after;
   * the left control panel of Analysis > VAC is not cropped by the paned;
   * one grouped Analysis menu replaces Electronic / Convergence / Mechanics;
-  * the sidebar Analysis page lists the same tools as cards and opens them.
+  * the sidebar Analysis page lists the same tools as cards and opens them;
+  * the sidebar Help page lists real tools and scripts and copies commands.
 Run with DISPLAY pointing at an Xvfb server.
 """
 import os, sys, time, tempfile
@@ -35,7 +36,7 @@ folder = Path(tempfile.mkdtemp(prefix='p4v-conv-'))
 os.chdir(folder)
 sys.argv = ['p4v.py', str(folder/'vasprun.xml')]
 
-from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3 import Gtk, Gdk
 from p4vasp import scheduler
 from p4vasp.applet import getAppletFrame
 assert Gtk.init_check()[0], 'no display'
@@ -182,7 +183,7 @@ print('PASS Analysis menu holds all analysis tools in groups')
 
 # 6. Sidebar Analysis page: grouped cards, file hints, cards open the tools
 labels = [i.get_label() for i in frame.toolbar.get_children() if isinstance(i, Gtk.ToolButton)]
-assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models'], labels
+assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models', 'Help'], labels
 frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked')
 pump(2)
 hub = frame.embedded_applet.hub
@@ -200,6 +201,27 @@ for label, cls in (('Energy convergence', 'EnergyConvergenceApplet'), ('DOS + ba
     assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
 print('PASS Analysis page: sidebar, grouped cards, file hints and opening tools')
 
+# 7. Sidebar Help page: mouse/keyboard, tools and scripts, all real
+from p4vasp.gtk3.help_page import SECTIONS
+from p4vasp.vasp_tools_launcher import COMMANDS
+frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet').emit('clicked'); pump(2)
+assert type(frame.embedded_applet).__name__ == 'HelpApplet'
+page = frame.embedded_applet.page
+titles = [t for t, _, _ in SECTIONS]
+for needed in ('Mouse in the structure view', 'Keyboard in the structure view',
+               'Command-line tools (no window)', 'Scripts in the p4vasp folder'):
+    assert needed in titles, titles
+rows = {t: r for t, _, r in SECTIONS}
+tools = [c.split()[1] for c, _ in rows['Command-line tools (no window)'] if c.startswith('p4v ')]
+known = set(COMMANDS) | {'tools', 'pp', 'relax', 'bulk', 'DOSCAR', 'POSCAR'}
+assert set(tools) <= known, set(tools) - known
+assert set(COMMANDS) <= set(tools), 'tool missing on the Help page: %s' % (set(COMMANDS) - set(tools))
+for script, _ in rows['Scripts in the p4vasp folder']:
+    assert (ROOT / script).is_file(), script
+page.copy_buttons['p4v energy'].clicked(); pump(.5)
+assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == 'p4v energy'
+print('PASS Help page: sections, every tool and script exists, Copy works')
+
 assert not [e for e in errors if 'Traceback' in e], errors
-print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page')
+print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Help page')
 os._exit(0)

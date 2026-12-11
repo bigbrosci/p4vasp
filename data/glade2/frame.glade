@@ -269,6 +269,14 @@
                   <property name="icon">cube_i.png</property>
                 </widget>
               </child>
+              <child>
+                <widget class="GtkToolButton" id="astart p4vasp.applet.HelpApplet.HelpApplet">
+                  <property name="visible">True</property>
+                  <property name="label">Help</property>
+                  <property name="tooltip">How to use p4vasp: mouse, keyboard, command-line tools and scripts</property>
+                  <property name="icon">tip.png</property>
+                </widget>
+              </child>
 
 	    </widget>
 	    <packing>
