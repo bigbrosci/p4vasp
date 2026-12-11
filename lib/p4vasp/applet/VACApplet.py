@@ -103,7 +103,7 @@ def window_function(vac,param):
 
 
 class VACApplet(GraphWindowApplet,p4vasp.Selection.SelectionListener):
-    menupath=["Mechanics","VAC"]
+    menupath=["Analysis","VAC"]
     def __init__(self):
         self.windowfunction=0
         self.freq=[]

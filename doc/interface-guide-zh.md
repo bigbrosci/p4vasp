@@ -113,9 +113,19 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | DOS+bands | 查看态密度和能带；需要相应计算数据 |
 | STM | 左侧查看 STM，右侧调整原 STM 控件；需要计算目录下的 PARCHG |
 | Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
+| Analysis | 结果分析统一入口（见下） |
 | Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题；Elements：周期表及个人元素／赝势默认设置 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
+
+**Analysis 菜单**（2026-12-11 起取代原 Electronic、Convergence、Mechanics 三个菜单），按组排列：
+- 电子结构：DOS + bands、Local DOS+bands control、Local potential、Dielectric function
+- 收敛：Energy convergence、Forces convergence、Selected forces convergence
+- 振动与动力学：Vibrations、Phonon dispersion、VAC
+- STM（与左侧 STM 按钮相同）
+- 独立窗口：View k-points、Phonon k-points path（需要系统 freeglut，Ubuntu 安装脚本已包含 `freeglut3-dev`）
+
+原生 FLTK 的旧 “STM Window” 已从菜单移除，STM 统一用左侧按钮或 Analysis → STM。
 
 顶部 **System** 用于识别／切换当前系统。打开多个结构时，编辑和保存前先核对当前系统。
 
@@ -601,7 +611,7 @@ Show使用与频率预览相同的1像素晶胞细线，并增加线条透明覆
 
 ### VAC／FFT旧接口修复（2026-11-14）
 
-Mechanics → VAC读取具备结构序列的计算，点击Read VAC后再点击FFT；计算的频轴换算需要POTIM，缺失时仍沿用原有1 fs后备和警告，不能把后备结果视为正确时间标定。本次不增加XDATCAR对VAC的支持。
+Analysis → VAC读取具备结构序列的计算，点击Read VAC后再点击FFT；计算的频轴换算需要POTIM，缺失时仍沿用原有1 fs后备和警告，不能把后备结果视为正确时间标定。本次不增加XDATCAR对VAC的支持。
 
 FFT现兼容Python3奇偶样本长度，沿用历史前半谱的整数截取方式；窗函数菜单和digital filter开关使用GTK3实际控件状态。左右滤波宽度可超过数据长度，会在两端裁剪，按真正的采样位置拟合；历史多项式参数按项数处理（3项为二次拟合），不足项数时按可用样本数限制。参数0保留跳过滤波行为，非法负值/非整数和不足2个VAC样本会提示，保留之前结果。
 
@@ -690,7 +700,7 @@ Orbital分s/p、d、f三排按钮；各总壳层与自身分量互斥，分量�
 
 ## k点查看窗口
 
-从 **Electronic → View k-points** 打开独立窗口。点标题栏关闭按钮或按 **Esc** 仅关闭k点窗口，p4vasp主窗口继续运行，可再次打开。右键仍可切换Primitive cell/Supercell，拖动及滚轮操作保留。
+从 **Analysis → View k-points** 打开独立窗口。点标题栏关闭按钮或按 **Esc** 仅关闭k点窗口，p4vasp主窗口继续运行，可再次打开。右键仍可切换Primitive cell/Supercell，拖动及滚轮操作保留。
 Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；不改变GTK或Show的显示后端。macOS/Windows本次未验收。
 
 
@@ -722,9 +732,9 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 这些结构视图首次载入默认以原适配比例的 2 倍显示。点击 **Home** 可重新适配完整结构和晶胞。
 
-**Perspective** 与 **Orthographic** 在当前结构区切换投影，保留视角、平移和缩放。常规结构视图、Measure 和启动预览均可直接切换。体数据等值面仍使用专用 FLTK/OpenGL 窗口，选择 None 后返回结构区。独立的 **Electronic → STM Window** 继续使用原生后端。
+**Perspective** 与 **Orthographic** 在当前结构区切换投影，保留视角、平移和缩放。常规结构视图、Measure 和启动预览均可直接切换。体数据等值面仍使用专用 FLTK/OpenGL 窗口，选择 None 后返回结构区。原生后端的旧 STM Window 已于 2026-12-11 从菜单移除。
 
-工具栏 **STM** 在主窗口左侧显示可旋转、缩放的 STM 表面，右侧保留原有的恒高／恒流、密度来源、颜色、重复、平滑及结构叠加设置。拖动分隔线调整两侧宽度。大网格在交互画布中采样显示，切面、统计和后处理仍由原有 PARCHG 实现生成。需要专用原生渲染时可选择 **Electronic → STM Window**。
+工具栏 **STM** 在主窗口左侧显示可旋转、缩放的 STM 表面，右侧保留原有的恒高／恒流、密度来源、颜色、重复、平滑及结构叠加设置。拖动分隔线调整两侧宽度。大网格在交互画布中采样显示，切面、统计和后处理仍由原有 PARCHG 实现生成。（旧的原生 STM Window 已于 2026-12-11 从菜单移除。）
 
 关闭独立结构窗口后可重新打开，主程序保持运行。
 

@@ -2212,8 +2212,36 @@ class Graph(UserList,Cloneable):
             canvas.drawString(s.legend,tx,y,self.legend_font,c)
 
 
+    def fitBottomMargin(self,canvas):
+        """Raise view_ymin just enough for the x tick labels and title.
+
+        Templates give the bottom margin as a fraction of the page, so on a
+        short plot "Time (fs)" or "Energy (eV)" fell below the edge.  The
+        template value is remembered and used again once the page is tall
+        enough; a view_ymin set from outside becomes the new template value.
+        """
+        if getattr(self,'_fitted_view_ymin',None)!=self.view_ymin:
+            self._base_view_ymin=self.view_ymin
+        base=self._base_view_ymin
+        ymin=base
+        axis=self.xaxis
+        if axis.label and axis.position=="down":
+            page=abs(self.view2screenY(0.0)-self.view2screenY(1.0))
+            if page>0:
+                h=canvas.fontHeight(axis.label_font)
+                hh=canvas.fontHeight(axis.ticklabel_font)
+                try:
+                    descent=canvas.fontDescent(axis.label_font)
+                except Exception:
+                    descent=0.25*h
+                need=(h*1.1+hh*1.3+descent+2)/page
+                ymin=min(max(base,need),max(base,self.view_ymax-0.1))
+        self.view_ymin=ymin
+        self._fitted_view_ymin=ymin
+
     def render(self,canvas,data=None):
         self.setupFonts(canvas)
+        self.fitBottomMargin(canvas)
         if self.frame:
             self.renderFrame(canvas)
         if self.title:

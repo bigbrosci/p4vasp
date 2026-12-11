@@ -859,7 +859,7 @@ single_atom_inputs or spin settings. No new dependency or native renderer change
 
 ### K-point viewer lifecycle (2026-11-25)
 
-Electronic → View k-points remains an external GLUT window, without Glade/GTK
+Analysis → View k-points remains an external GLUT window, without Glade/GTK
 layout changes. A 16 ms GLib timeout pumps its events independently of the task
 scheduler. Window-manager close and Escape destroy only the viewer, remove its
 Dyna listener/menu/timer, and permit reopening. Two deferred GTK turns finish
@@ -1102,7 +1102,8 @@ controls on the left and the existing `stmcontrol.glade` settings on the right.
 The Cairo canvas projects the native height or constant-current plane and
 uses bounded tessellation for interactive display. The native routines still
 read PARCHG and calculate planes, statistics, and smoothing. The
-`Electronic → STM Window` entry retains the standalone OpenGL renderer.
+standalone OpenGL `STM Window` applet is kept for old sessions but has no menu
+entry since 2026-12-11.
 The incremental charge reader uses the SWIG process's explicit `next()`
 method and releases its file and charge lock when it finishes.
 
@@ -1178,3 +1179,13 @@ is refused) and `sphere_size` in the new personal `general` resource
 Checks: `test/testGeneralSettings.py` (temporary store, synthetic library,
 never-shown window), `test/testPeriodicFitGtk.py` (shows the window),
 `test/testResourceData.py`, `test/testPersonalData.py`.
+
+## Analysis menu (2026-12-11)
+
+The Electronic, Convergence and Mechanics menus are merged into one grouped
+Analysis menu. Applets keep `menupath=['Analysis', label]`; `p4v.py`
+`ANALYSIS_ORDER` sets the order and separators (unknown Analysis applets go
+last). `STMWindowApplet.menupath` is None. `Graph.fitBottomMargin` raises
+`view_ymin` on short plots so the x tick labels and title fit; the template
+value returns when the page is tall enough. `test/testConvergenceGtk.py`
+covers the menu, the plots and the margin.

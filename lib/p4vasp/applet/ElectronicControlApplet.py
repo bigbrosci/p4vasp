@@ -54,7 +54,7 @@ class LDOSLineAttribute(AttributeProfile):
             obj.addLine(x)
 
 class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
-    menupath=["Electronic","Local DOS+bands control"]
+    menupath=["Analysis","Local DOS+bands control"]
     showmode=Applet.EXTERNAL_MODE
     def __init__(self):
         Applet.__init__(self)

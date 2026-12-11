@@ -64,6 +64,7 @@ done
 APT_PACKAGES=(
     build-essential
     ca-certificates
+    freeglut3-dev
     g++
     gir1.2-gtk-3.0
     libfltk1.3-dev

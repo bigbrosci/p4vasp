@@ -12,7 +12,7 @@ Last updated: 2026-12-11. This is a repository navigation and handoff document. 
 
 ## Analysis 修复（2026-12-11，云端）
 
-- Convergence Forces／Selected forces 改用 `setGraphData`；图形 applet 一律先 `viewAll()` 后 `update()`，`GraphWindowApplet` 有 `pending_view`；`gtk3/glade.py` 的 Paned 用 `pack1／pack2`（shrink=False）。测试 `test/testConvergenceGtk.py`。Analysis 菜单顶部加入 DOS + bands／Energy convergence／Forces convergence（`p4v.py` 的 `ANALYSIS_SHORTCUTS`，原菜单保留）。待用户决定：STM 菜单重复、x 轴标题裁切、freeglut 依赖。详见 [12-11](update_history/update_2026_12_11.md)。
+- Convergence Forces／Selected forces 改用 `setGraphData`；图形 applet 一律先 `viewAll()` 后 `update()`，`GraphWindowApplet` 有 `pending_view`；`gtk3/glade.py` 的 Paned 用 `pack1／pack2`（shrink=False）。测试 `test/testConvergenceGtk.py`。Electronic／Convergence／Mechanics 已并入分组的 Analysis 菜单（applet `menupath=['Analysis',…]`，顺序见 `p4v.py` 的 `ANALYSIS_ORDER`），旧 STM Window 无菜单项；`Graph.fitBottomMargin` 防止 x 轴标题被裁；Ubuntu 安装脚本含 `freeglut3-dev`。详见 [12-11](update_history/update_2026_12_11.md)。
 
 ## 版本号（2026-12-10，用户决定）
 

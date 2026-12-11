@@ -30,7 +30,7 @@ from p4vasp.applet.GraphWindowApplet import *
 from p4vasp import gtk3 as gtk
 
 class DielectricApplet(GraphWindowApplet):
-    menupath=["Electronic","Dielectric function"]
+    menupath=["Analysis","Dielectric function"]
     def __init__(self):
         GraphWindowApplet.__init__(self)
         self.gladefile="dielectric.glade"

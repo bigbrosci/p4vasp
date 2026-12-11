@@ -310,7 +310,7 @@ class Line:
         msg().status("OK")
 
 class ElectronicApplet(GraphWindowApplet):
-    menupath=["Electronic","DOS + bands"]
+    menupath=["Analysis","DOS + bands"]
     SHOW_DOS_X     =0
     SHOW_DOS_Y     =1
     SHOW_BANDS     =2

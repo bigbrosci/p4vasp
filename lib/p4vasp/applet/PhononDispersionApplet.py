@@ -39,7 +39,7 @@ def make_k_path(v_from, v_to, points):
     return [v_from + v_diff * n for n in np.linspace(0, 1, points).tolist()]
 
 class PhononDispersionApplet(GraphWindowApplet,DynaListener):
-    menupath=["Mechanics","Phonon dispersion"]
+    menupath=["Analysis","Phonon dispersion"]
     def __init__(self):
         GraphWindowApplet.__init__(self)
 #    self.gladefile="graphapplet.glade"

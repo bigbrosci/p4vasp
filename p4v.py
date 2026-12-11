@@ -429,32 +429,42 @@ class Frame(SystemListListener):
         m.add(self.createSubmenus(l))
         return self.getMenuItem(l,m)
 
-    # Analysis menu shortcuts to tools that also stay in their own menus
-    # (user request 2026-12-11); listed first, in this order, above Vibrations.
-    ANALYSIS_SHORTCUTS=[
-        ("DOS + bands","p4vasp.applet.ElectronicApplet.ElectronicApplet"),
-        ("Energy convergence","p4vasp.applet.EnergyConvergenceApplet.EnergyConvergenceApplet"),
-        ("Forces convergence","p4vasp.applet.ForcesConvergenceApplet.ForcesConvergenceApplet"),
+    # One Analysis menu for result analysis (user request 2026-12-11); it
+    # replaces the former Electronic, Convergence and Mechanics menus.
+    # Labels are the applets' menupath[-1]; None is a separator.  An Analysis
+    # applet missing from this list is appended at the end.
+    ANALYSIS_ORDER=[
+        "DOS + bands","Local DOS+bands control","Local potential","Dielectric function",None,
+        "Energy convergence","Forces convergence","Selected forces convergence",None,
+        "Vibrations","Phonon dispersion","VAC",None,
+        "STM",None,
+        "View k-points","Phonon k-points path",
     ]
 
-    def addAnalysisShortcuts(self):
-        import importlib
-        menu=self.getMenuItem(['Analysis']).get_submenu()
-        if menu is None:
-            menu=gtk.Menu()
-            self.getMenuItem(['Analysis']).set_submenu(menu)
-        for pos,(label,path) in enumerate(self.ANALYSIS_SHORTCUTS):
-            module,name=path.rsplit('.',1)
-            try:
-                cls=getattr(importlib.import_module(module),name)
-            except Exception as e:
-                msg().error("Analysis menu: cannot load %s (%s)"%(path,e))
+    def buildAnalysisMenu(self,entries):
+        """entries: {label: applet class} for menupath ['Analysis', label]."""
+        if not entries:
+            return
+        menu=gtk.Menu()
+        top=self.getMenuItem(['Analysis'])
+        top.set_submenu(menu)
+        labels=[l for l in self.ANALYSIS_ORDER if l is None or l in entries]
+        labels+=[l for l in entries if l not in self.ANALYSIS_ORDER]
+        previous=None
+        for label in labels:
+            if label is None:
+                if previous not in (None,'---'):
+                    menu.append(gtk.SeparatorMenuItem())
+                    previous='---'
                 continue
             item=gtk.MenuItem(label)
             item.set_name(label)
-            item.connect("activate",startApplet,cls,self)
-            menu.insert(item,pos)
-            item.show()
+            item.connect("activate",startApplet,entries[label],self)
+            menu.append(item)
+            previous=label
+        if previous=='---':
+            menu.remove(menu.get_children()[-1])
+        menu.show_all()
 
     def createHelpMenu(self):
         # Settings opens straight to the chosen page of the settings window.
@@ -1116,16 +1126,19 @@ def init():
     appletfactory().registerApplets()
     msg().status("Creating menu items")
     yield 1
+    analysis={}
     for x in appletfactory().sortedvalues:
         m=x.Class.menupath
-        if m is not None:
+        if m is not None and len(m)==2 and m[0]=="Analysis":
+            analysis[m[1]]=x.Class
+        elif m is not None:
             msg().message("Add menu "+join(m,"::"))
             item=frame.getMenuItem(m)
             if m in (["Structure", "Measure"], ["Edit", "Builder"]):
                 item.connect("activate",frame.openModelAction,x.Class.__module__+'.'+x.Class.__name__)
             else:
                 item.connect("activate",startApplet,x.Class,frame)
-    frame.addAnalysisShortcuts()
+    frame.buildAnalysisMenu(analysis)
 
     msg().status("Initializing toolbar buttons")
     yield 1

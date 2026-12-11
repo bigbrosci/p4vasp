@@ -31,7 +31,7 @@ from p4vasp.applet.GraphWindowApplet import *
 from functools import reduce
 
 class SelForcesConvergenceApplet(GraphWindowApplet):
-    menupath=["Convergence","Selected forces"]
+    menupath=["Analysis","Selected forces convergence"]
     def __init__(self):
         GraphWindowApplet.__init__(self)
 #    self.gladefile="graphapplet.glade"

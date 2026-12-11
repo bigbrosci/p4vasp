@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Headless regression for the Convergence / Mechanics plots.
+"""Headless regression for the Analysis menu and its plots.
 
 Boots the real p4v.py init on a synthetic 6-step relaxation and checks:
-  * Convergence > Forces and > Selected forces hand their curves to the
+  * Analysis > Forces / Selected forces convergence hand their curves to the
     canvas (they used to stay empty with template axes 0..95), with the
     average first and the maximum second, as the legend says;
-  * Convergence > Energy and > Forces still draw after another page
-    (Electronic > Local potential) was shown first: the axes must be fitted
+  * Energy and Forces convergence still draw after another page
+    (Analysis > Local potential) was shown first: the axes must be fitted
     before the redraw, not after;
-  * the left control panel of Mechanics > VAC is not cropped by the paned.
+  * the left control panel of Analysis > VAC is not cropped by the paned;
+  * one grouped Analysis menu replaces Electronic / Convergence / Mechanics.
 Run with DISPLAY pointing at an Xvfb server.
 """
 import os, sys, time, tempfile
@@ -87,7 +88,7 @@ def assert_fitted(applet, ylo, yhi):
 
 
 # 1. Forces right after start-up
-forces = open_menu('Convergence', 'Forces')
+forces = open_menu('Analysis', 'Forces convergence')
 (avg, mx), = curves(forces)
 assert len(avg) == len(mx) == 6, (len(avg), len(mx))
 assert abs(mx[0]-5) < 1e-6 and abs(avg[0]-3.5) < 1e-3, ('first step avg/max', avg[0], mx[0])
@@ -96,7 +97,7 @@ assert_fitted(forces, min(avg), max(mx))
 print('PASS Forces convergence draws avg/max with fitted axes')
 
 # 2. Selected forces
-sel = open_menu('Convergence', 'Selected forces')
+sel = open_menu('Analysis', 'Selected forces convergence')
 (savg, smx), = curves(sel)
 assert len(savg) == len(smx) == 6
 assert all(a <= m for a, m in zip(savg, smx))
@@ -104,19 +105,19 @@ assert smx[0] > 0
 print('PASS Selected forces convergence draws')
 
 # 3. Another page first, then Energy and Forces must still be drawn and fitted
-open_menu('Electronic', 'Local potential')
-energy = open_menu('Convergence', 'Energy')
+open_menu('Analysis', 'Local potential')
+energy = open_menu('Analysis', 'Energy convergence')
 ys = [y for g in curves(energy) for s in g for y in s]
 assert ys and min(ys) < -10, ys[:3]
 assert_fitted(energy, min(ys), max(ys))
-open_menu('Electronic', 'Local potential')
-forces = open_menu('Convergence', 'Forces')
+open_menu('Analysis', 'Local potential')
+forces = open_menu('Analysis', 'Forces convergence')
 (avg, mx), = curves(forces)
 assert_fitted(forces, min(avg), max(mx))
 print('PASS Energy/Forces redraw with fitted axes after Local potential')
 
 # 4. VAC control panel is not cropped by the paned
-vac = open_menu('Mechanics', 'VAC')
+vac = open_menu('Analysis', 'VAC')
 paned = vac.xml.get_widget('hpaned1')
 left = paned.get_child1()
 pump(1)
@@ -134,22 +135,38 @@ for child in left.get_children():
 assert paned.child_get_property(left, 'shrink') is False
 print('PASS VAC left panel keeps its minimum width')
 
-# 5. Analysis menu: DOS + bands, Energy and Forces convergence above Vibrations
+# 4b. x-axis titles ("Time (fs)", "Step") fit above the bottom edge
+def assert_title_fits(applet):
+    canvas = applet.canvas
+    for g in applet.world:
+        ax = g.xaxis
+        if not ax.label or ax.position != "down":
+            continue
+        below = g.view2screenY(0.0)-g.getScreenYmin()
+        need = canvas.fontHeight(ax.label_font)*1.1+canvas.fontHeight(ax.ticklabel_font)*1.3 \
+            + canvas.fontDescent(ax.label_font)
+        assert below >= need, ('x-axis title clipped', type(applet).__name__, ax.label, below, need)
+assert_title_fits(vac)
+assert_title_fits(open_menu('Analysis', 'Energy convergence'))
+print('PASS x-axis titles fit inside the plot')
+
+# 5. One Analysis menu replaces Electronic / Convergence / Mechanics
+names = [i.get_name() for i in frame.menubar.get_children()]
+for gone in ('Electronic', 'Convergence', 'Mechanics'):
+    assert gone not in names, names
 menu = frame.getMenuItem(['Analysis']).get_submenu()
-labels = [i.get_label() for i in menu.get_children()]
-assert labels[:4] == ['DOS + bands', 'Energy convergence', 'Forces convergence', 'Vibrations'], labels
-for label, cls in (('Energy convergence', 'EnergyConvergenceApplet'),
-                   ('Forces convergence', 'ForcesConvergenceApplet'),
-                   ('DOS + bands', 'ElectronicApplet')):
+labels = [i.get_label() or '---' for i in menu.get_children()]
+assert labels == ['DOS + bands', 'Local DOS+bands control', 'Local potential', 'Dielectric function', '---',
+                  'Energy convergence', 'Forces convergence', 'Selected forces convergence', '---',
+                  'Vibrations', 'Phonon dispersion', 'VAC', '---', 'STM', '---',
+                  'View k-points', 'Phonon k-points path'], labels
+assert 'STM Window' not in labels
+for label, cls in (('DOS + bands', 'ElectronicApplet'), ('STM', 'STMWindowControlApplet'),
+                   ('Vibrations', 'VibrationsApplet')):
     frame.getMenuItem(['Analysis', label]).activate()
     pump(2.5)
     assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
-    if cls != 'ElectronicApplet':
-        assert curves(frame.embedded_applet), label
-# the original entries are still there
-for path in (['Electronic', 'DOS + bands'], ['Convergence', 'Energy'], ['Convergence', 'Forces']):
-    assert frame.getMenuItem(path).get_label() == path[-1], path
-print('PASS Analysis menu shortcuts open DOS + bands and the convergence plots')
+print('PASS Analysis menu holds all analysis tools in groups')
 
 assert not [e for e in errors if 'Traceback' in e], errors
 print('PASS: convergence plots, fit-then-redraw, VAC panel and Analysis menu')

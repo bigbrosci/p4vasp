@@ -32,7 +32,7 @@ import p4vasp.cmatrix as cmatrix
 import p4vasp.Selection
 
 class STMWindowApplet(Applet,p4vasp.Selection.SelectionListener):
-    menupath=["Electronic","STM Window"]
+    menupath=None  # legacy native STM window; Analysis › STM is the current page
     showmode=Applet.EXTERNAL_ONLY_MODE
     CLAMP_OTHER=-1
     CLAMP_THRESHOLD=0

@@ -40,8 +40,10 @@ Planned as 1.0.0, the first numbered release of p4vasp-py3 (Python 3 / GTK3). Th
 - Settings menu lists General and Elements; Help is renamed About. Settings 菜单直接列 General／Elements；Help 改名 About。
 - Sidebar button **AI chat** (between STM and Models): a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat; replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
   左侧 **AI chat** 按钮（STM 与 Models 之间）：主窗口显示当前体系摘要，带 Copy 与 Refresh，粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
-- Analysis menu now starts with **DOS + bands**, **Energy convergence** and **Forces convergence** (above Vibrations); the same tools stay under Electronic and Convergence.
-  Analysis 菜单顶部新增 **DOS + bands**、**Energy convergence**、**Forces convergence**（在 Vibrations 之上）；Electronic、Convergence 菜单中的原入口保留。
+- One grouped **Analysis** menu replaces the Electronic, Convergence and Mechanics menus: DOS + bands, Local DOS+bands control, Local potential, Dielectric function | Energy, Forces and Selected forces convergence | Vibrations, Phonon dispersion, VAC | STM | View k-points, Phonon k-points path. The legacy native "STM Window" entry is removed (use the STM button).
+  统一的 **Analysis** 菜单取代 Electronic、Convergence、Mechanics 三个菜单，分组为：电子结构（DOS + bands 等）｜收敛（Energy／Forces／Selected forces convergence）｜振动与动力学（Vibrations、Phonon dispersion、VAC）｜STM｜独立窗口（View k-points、Phonon k-points path）。旧的原生 “STM Window” 菜单项移除，STM 用左侧按钮。
+- Plot x-axis titles (e.g. "Time (fs)", "Energy (eV)") are no longer cut off at the bottom of short plots. 图形底部 x 轴标题在窗口较矮时不再被裁掉。
+- Ubuntu installer installs `freeglut3-dev`, needed by View k-points and Phonon k-points path. Ubuntu 安装脚本加入 `freeglut3-dev`（k 点查看器需要）。
 - Fixed: Convergence › Forces and › Selected forces plotted nothing (empty template axes); average and maximum now match the legend. Convergence/phonon plots no longer come up blank after another page was shown (axes are fitted before the redraw). The left control panels of Mechanics › VAC and Dielectric (and other split panes) are no longer cut off.
   修复：Convergence › Forces 与 Selected forces 不画曲线（只有空坐标轴），平均值／最大值与图例对应；先看过其他页面后 Convergence／声子图不再空白（先定坐标范围再重画）；Mechanics › VAC、Dielectric 等左侧控制栏不再被截掉。
 - Version number in About, `p4v --version`, and Windows `VERSION.txt`. About、`p4v --version` 及 Windows 包显示版本号。

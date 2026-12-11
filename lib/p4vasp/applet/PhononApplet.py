@@ -106,7 +106,7 @@ class KPathTreeModel(gtk.GenericTreeModel):
         return None
 
 class PhononApplet(Applet):
-    menupath=["Mechanics","Phonons k-points path"]
+    menupath=["Analysis","Phonon k-points path"]
     def __init__(self):
         Applet.__init__(self)
         self.gladefile="phonons.glade"

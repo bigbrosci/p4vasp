@@ -35,7 +35,7 @@ from p4vasp.Dyna import DynaListener,dynaPublisher
 from p4vasp.gtk3 import GLib
 
 class KpointsViewerApplet(Applet,DynaListener):
-    menupath=["Electronic","View k-points"]
+    menupath=["Analysis","View k-points"]
     showmode=Applet.EXTERNAL_ONLY_MODE
     paint=None
     SUPERCELL=1

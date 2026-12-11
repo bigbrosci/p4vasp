@@ -31,7 +31,7 @@ import p4vasp.applet.STMWindowApplet
 import cp4vasp
 
 class STMWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
-    menupath=["Electronic","STM Control"]
+    menupath=["Analysis","STM"]
     def __init__(self):
         Applet.__init__(self)
         self.gladefile="stmcontrol.glade"

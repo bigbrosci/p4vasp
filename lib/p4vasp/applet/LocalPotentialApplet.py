@@ -29,7 +29,7 @@ from p4vasp.applet.GraphWindowApplet import *
 from p4vasp.cStructure import *
 
 class LocalPotentialApplet(GraphWindowApplet):
-    menupath=["Electronic","Local potential"]
+    menupath=["Analysis","Local potential"]
     def __init__(self):
         GraphWindowApplet.__init__(self)
 #    self.gladefile="graphapplet.glade"

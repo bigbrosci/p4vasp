@@ -29,7 +29,7 @@ from p4vasp.applet.Applet import *
 from p4vasp.applet.GraphWindowApplet import *
 
 class EnergyConvergenceApplet(GraphWindowApplet):
-    menupath=["Convergence","Energy"]
+    menupath=["Analysis","Energy convergence"]
     def __init__(self):
         GraphWindowApplet.__init__(self)
 #    self.gladefile="graphapplet.glade"
