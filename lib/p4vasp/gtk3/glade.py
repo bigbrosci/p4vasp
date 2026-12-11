@@ -522,10 +522,16 @@ class XML:
             parent.attach(child, left, right, top, bottom, x_options, y_options, x_padding, y_padding)
             return
         if isinstance(parent, Gtk.Paned):
+            # GTK2 panes let a child shrink below its content and GTK3 then
+            # crops it (VAC/Dielectric controls lost their left edge); keep the
+            # Glade "resize" choice but never shrink below the minimum width.
+            def flag(name, default):
+                value = packing.get(name)
+                return default if value is None else value.strip().lower() in ("true", "yes", "1")
             if parent.get_child1() is None:
-                parent.add1(child)
+                parent.pack1(child, flag("resize", False), False)
             else:
-                parent.add2(child)
+                parent.pack2(child, flag("resize", True), False)
             return
         if isinstance(parent, Gtk.Notebook):
             if packing.get("type") == "tab" or child_elem.attrib.get("type") == "tab":

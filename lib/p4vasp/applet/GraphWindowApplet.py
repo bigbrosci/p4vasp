@@ -104,15 +104,24 @@ class GraphWindowApplet(p4vasp.applet.Applet.Applet):
         if self.canvas is not None:
             self.canvas.updateGraph()
 
+    # A data update can finish before show() has created the canvas (for example
+    # right after switching from another applet); remember the requested fit
+    # and apply it once the canvas exists, otherwise the axes stay at 0..1.
     def viewAll(self):
         if self.canvas is not None:
             self.canvas.viewAll()
+        else:
+            self.pending_view='all'
     def viewAllX(self):
         if self.canvas is not None:
             self.canvas.viewAllX()
+        elif getattr(self,'pending_view',None)!='all':
+            self.pending_view='x' if getattr(self,'pending_view',None) in (None,'x') else 'all'
     def viewAllY(self):
         if self.canvas is not None:
             self.canvas.viewAllY()
+        elif getattr(self,'pending_view',None)!='all':
+            self.pending_view='y' if getattr(self,'pending_view',None) in (None,'y') else 'all'
 
     def setSystem(self,system):
         if not self.pin_status:
@@ -287,6 +296,10 @@ class GraphWindowApplet(p4vasp.applet.Applet.Applet):
             self.canvas.onOver = lambda *args: None
             self.canvas.onClick = lambda canvas, x, y, button: canvas.onClickCallback(canvas, x, y, button) if button in (4, 5) else None
             self.canvas.setGraphData(self.graphdata)
+            pending=getattr(self,'pending_view',None);self.pending_view=None
+            if pending:
+                {'all':self.canvas.viewAll,'x':self.canvas.viewAllX,'y':self.canvas.viewAllY}[pending]()
+                self.canvas.updateGraph()
         else:
             self.canvas=None
 #    self.updateSystem()

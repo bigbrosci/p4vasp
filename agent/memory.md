@@ -10,6 +10,10 @@ Last updated: 2026-12-11. This is a repository navigation and handoff document. 
 - 用户已在 Mac 上实测（12-10，含 Settings／About 菜单），反馈很好。未验证：Windows、原生 FLTK/OpenGL Show 窗口（未改）、Windows exe（需重建）。
 - 12-10 第三轮：云端 `.venv-science`（ase／pymatgen／rdkit，不提交），原 30 失败测试中 17 项通过、2 项因新外观更新、13 项旧代码同样失败（列表见更新记录）。用户要求：Settings 菜单直接列 General／Elements（同一窗口切页，`show_settings(page=)`），Help 改名 About（首项 About p4vasp）；提示文字与文档改为 “Settings › General／Elements”。
 
+## Analysis 修复（2026-12-11，云端）
+
+- Convergence Forces／Selected forces 改用 `setGraphData`；图形 applet 一律先 `viewAll()` 后 `update()`，`GraphWindowApplet` 有 `pending_view`；`gtk3/glade.py` 的 Paned 用 `pack1／pack2`（shrink=False）。测试 `test/testConvergenceGtk.py`。待用户决定：Analysis 菜单整理、STM 菜单重复、x 轴标题裁切、freeglut 依赖。详见 [12-11](update_history/update_2026_12_11.md)。
+
 ## 版本号（2026-12-10，用户决定）
 
 - 当前版本 **1.0.0-dev**（12-11 用户决定：先改进，改完再一起发布 1.0.0）。改动记在 `CHANGELOG.md` 的 [Unreleased]，不升版本、不打 tag，直到用户说发布；发布后按语义化版本每次更新都升（规则见 `AGENTS.md`、`CHANGELOG.md`）。版本号唯一来源 `lib/p4vasp/version.py`，About、`p4v --version`、Windows `VERSION.txt` 显示它。

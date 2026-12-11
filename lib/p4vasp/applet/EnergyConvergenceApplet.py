@@ -69,6 +69,7 @@ class EnergyConvergenceApplet(GraphWindowApplet):
                 self.setGraphData([[]])
         self.update()
         self.viewAll()
+        self.update()   # redraw with the fitted axes
         msg().step(0,1)
         msg().status("OK")
 

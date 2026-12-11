@@ -150,8 +150,8 @@ class PhononDispersionApplet(GraphWindowApplet,DynaListener):
                 else:
                     self.setGraphData([[]])
                     wg.graph_lines=[]
-        self.update()
         self.viewAll()
+        self.update()   # redraw with the fitted axes
         msg().step(0,1)
         msg().status("OK")
 

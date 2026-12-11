@@ -84,13 +84,16 @@ class ForcesConvergenceApplet(GraphWindowApplet):
             maxset.legend="maximal"
             self.world[0].append(avgset)
             self.world[0].append(maxset)
-            self.graphdata=[[maxf,avgf]]
-#      self.setGraphData([[maxf,avgf]])
+            # Hand the data to the canvas (set 0 = average, set 1 = maximal, as
+            # appended above); assigning self.graphdata alone left the canvas
+            # with an empty list, so no lines and template axes were drawn.
+            self.setGraphData([[avgf,maxf]])
             self.update()
         else:
             self.setGraphData([[]])
             self.update()
         self.viewAll()
+        self.update()   # redraw with the fitted axes
         msg().status("OK")
         msg().step(0,1)
 
