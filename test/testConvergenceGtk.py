@@ -134,6 +134,23 @@ for child in left.get_children():
 assert paned.child_get_property(left, 'shrink') is False
 print('PASS VAC left panel keeps its minimum width')
 
+# 5. Analysis menu: DOS + bands, Energy and Forces convergence above Vibrations
+menu = frame.getMenuItem(['Analysis']).get_submenu()
+labels = [i.get_label() for i in menu.get_children()]
+assert labels[:4] == ['DOS + bands', 'Energy convergence', 'Forces convergence', 'Vibrations'], labels
+for label, cls in (('Energy convergence', 'EnergyConvergenceApplet'),
+                   ('Forces convergence', 'ForcesConvergenceApplet'),
+                   ('DOS + bands', 'ElectronicApplet')):
+    frame.getMenuItem(['Analysis', label]).activate()
+    pump(2.5)
+    assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
+    if cls != 'ElectronicApplet':
+        assert curves(frame.embedded_applet), label
+# the original entries are still there
+for path in (['Electronic', 'DOS + bands'], ['Convergence', 'Energy'], ['Convergence', 'Forces']):
+    assert frame.getMenuItem(path).get_label() == path[-1], path
+print('PASS Analysis menu shortcuts open DOS + bands and the convergence plots')
+
 assert not [e for e in errors if 'Traceback' in e], errors
-print('PASS: convergence plots, fit-then-redraw and VAC panel')
+print('PASS: convergence plots, fit-then-redraw, VAC panel and Analysis menu')
 os._exit(0)

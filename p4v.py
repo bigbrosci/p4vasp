@@ -429,6 +429,33 @@ class Frame(SystemListListener):
         m.add(self.createSubmenus(l))
         return self.getMenuItem(l,m)
 
+    # Analysis menu shortcuts to tools that also stay in their own menus
+    # (user request 2026-12-11); listed first, in this order, above Vibrations.
+    ANALYSIS_SHORTCUTS=[
+        ("DOS + bands","p4vasp.applet.ElectronicApplet.ElectronicApplet"),
+        ("Energy convergence","p4vasp.applet.EnergyConvergenceApplet.EnergyConvergenceApplet"),
+        ("Forces convergence","p4vasp.applet.ForcesConvergenceApplet.ForcesConvergenceApplet"),
+    ]
+
+    def addAnalysisShortcuts(self):
+        import importlib
+        menu=self.getMenuItem(['Analysis']).get_submenu()
+        if menu is None:
+            menu=gtk.Menu()
+            self.getMenuItem(['Analysis']).set_submenu(menu)
+        for pos,(label,path) in enumerate(self.ANALYSIS_SHORTCUTS):
+            module,name=path.rsplit('.',1)
+            try:
+                cls=getattr(importlib.import_module(module),name)
+            except Exception as e:
+                msg().error("Analysis menu: cannot load %s (%s)"%(path,e))
+                continue
+            item=gtk.MenuItem(label)
+            item.set_name(label)
+            item.connect("activate",startApplet,cls,self)
+            menu.insert(item,pos)
+            item.show()
+
     def createHelpMenu(self):
         # Settings opens straight to the chosen page of the settings window.
         self.getMenuItem(['Settings','General']).connect('activate',lambda *_:self.show_settings(page='general'))
@@ -1098,6 +1125,7 @@ def init():
                 item.connect("activate",frame.openModelAction,x.Class.__module__+'.'+x.Class.__name__)
             else:
                 item.connect("activate",startApplet,x.Class,frame)
+    frame.addAnalysisShortcuts()
 
     msg().status("Initializing toolbar buttons")
     yield 1
