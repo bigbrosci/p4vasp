@@ -44,6 +44,7 @@ Planned as 1.0.0, the first numbered release of p4vasp-py3 (Python 3 / GTK3). Th
   统一的 **Analysis** 菜单取代 Electronic、Convergence、Mechanics 三个菜单，分组为：电子结构（DOS + bands 等）｜收敛（Energy／Forces／Selected forces convergence）｜振动与动力学（Vibrations、Phonon dispersion、VAC）｜STM｜独立窗口（View k-points、Phonon k-points path）。旧的原生 “STM Window” 菜单项移除，STM 用左侧按钮。
 - Plot tick labels on one axis share the same number of decimals, set by the tick step (-10.10, -10.12 instead of -10.1, -10.12; 1.0, 1.5, 2.0). 同一坐标轴的刻度数字小数位一致，由刻度间隔决定（-10.10 而不是 -10.1）。
 - The Step axis of the convergence plots shows whole numbers only (1, 2, 3 …, never 1.5). 收敛图 Step 轴只显示整数（1、2、3…，不再出现 1.5）。
+- Y-axis tick labels are less crowded: about 45 px apart, with the interval rounded up to 1, 2 or 5 × 10ⁿ (energy convergence over 0.5 eV: every 0.1 eV instead of every 0.02 eV). Y 轴刻度更疏：约 45 像素一个，间隔向上取 1、2、5×10ⁿ（0.5 eV 范围由每 0.02 eV 改为每 0.1 eV）。
 - Plot x-axis titles (e.g. "Time (fs)", "Energy (eV)") are no longer cut off at the bottom of short plots. 图形底部 x 轴标题在窗口较矮时不再被裁掉。
 - Ubuntu installer installs `freeglut3-dev`, needed by View k-points and Phonon k-points path. Ubuntu 安装脚本加入 `freeglut3-dev`（k 点查看器需要）。
 - Fixed: Convergence › Forces and › Selected forces plotted nothing (empty template axes); average and maximum now match the legend. Convergence/phonon plots no longer come up blank after another page was shown (axes are fitted before the redraw). The left control panels of Mechanics › VAC and Dielectric (and other split panes) are no longer cut off.

@@ -154,6 +154,12 @@ for label in ('Energy convergence', 'Forces convergence', 'Selected forces conve
     assert xa.major >= 1 and xa.major == int(xa.major) and not xa.minor, (label, xa.major, xa.minor)
     assert xa.formatTick(2.0) == '2', (label, xa.formatTick(2.0))
 print('PASS Step axes of the convergence plots show whole numbers')
+for label in ('Energy convergence', 'Forces convergence'):
+    g = open_menu('Analysis', label).world[0]
+    n = abs(g.world_ymax-g.world_ymin)/g.yaxis.major
+    px = abs(g.getScreenYmax()-g.getScreenYmin())/max(n, 1e-9)
+    assert 3 <= n <= 12 and px >= 40, ('Y ticks too dense or too sparse', label, g.yaxis.major, n, px)
+print('PASS Y tick labels at least 40 px apart')
 
 # 5. One Analysis menu replaces Electronic / Convergence / Mechanics
 names = [i.get_name() for i in frame.menubar.get_children()]

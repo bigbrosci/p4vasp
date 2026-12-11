@@ -1158,7 +1158,17 @@ class Axis(Cloneable):
             if d<1:
                 order/=10.0
                 d*=10.0
-            if d<4:
+            if self.round_ticks_up:
+                # never denser than the target spacing: 1, 2, 5 or 10 x order
+                if d<=1:
+                    major,minor=order,1
+                elif d<=2:
+                    major,minor=2*order,1
+                elif d<=5:
+                    major,minor=5*order,4
+                else:
+                    major,minor=10*order,1
+            elif d<4:
                 major=2*order
                 minor=1
             else:
@@ -1172,6 +1182,8 @@ class Axis(Cloneable):
                 self.major=major
             if self.minor or self.isIntegerAxis():
                 self.minor=minor
+
+    round_ticks_up=False
 
     def isIntegerAxis(self):
         """Axes counting steps (convergence plots: label "Step") take only
@@ -1520,8 +1532,12 @@ class YAxis(Axis):
 
     def getWorldSize(self):
         return abs(self.graph.world_ymin-self.graph.world_ymax)
+    # Y labels about 45 px apart, interval rounded up (2026-12-11: the old
+    # 30 px with rounding down gave a label every 0.02 eV on a 0.5 eV range)
+    round_ticks_up=True
+
     def estimateTicksCount(self):
-        return abs(self.graph.getScreenYmin()-self.graph.getScreenYmax())/30
+        return abs(self.graph.getScreenYmin()-self.graph.getScreenYmax())/45
 
     def render(self,canvas):
         self.setupFonts(canvas)

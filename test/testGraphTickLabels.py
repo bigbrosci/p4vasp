@@ -56,4 +56,12 @@ class TickLabelsTest(unittest.TestCase):
         # an energy axis keeps fractional ticks
         self.assertFalse(graph.yaxis.isIntegerAxis())
 
+    def test_y_interval_rounds_up(self):
+        graph=createGraph('econvergence')[0]
+        graph.world_ymin,graph.world_ymax=-10.5,-10.02
+        graph.yaxis.major=graph.yaxis.minor=1
+        graph.yaxis.estimateTicksCount=lambda:8.4
+        graph.yaxis.autotick()
+        self.assertAlmostEqual(graph.yaxis.major,.1)   # not 0.02 or 0.05
+
 if __name__=='__main__':unittest.main()
