@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-Last updated: 2026-12-10. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
+Last updated: 2026-12-11. This is a repository navigation and handoff document. Verify the current source and Git state before acting; historical test results are not current guarantees.
 
 ## 接手检查点：现代外观、深色模式、macOS 风格图标、3D 提速（2026-12-09～10，云端 Linux）
 
@@ -12,8 +12,8 @@ Last updated: 2026-12-10. This is a repository navigation and handoff document. 
 
 ## 版本号（2026-12-10，用户决定）
 
-- 当前版本 **1.1.0**（侧栏 AI chat；tag `v1.1.0`，与 `v1.0.0` 一样待用户在 Mac 上推送）。1.0.0 为首个编号版本（tag `v1.0.0`）。语义化版本，每次更新都升版本：改 `lib/p4vasp/version.py`、`CHANGELOG.md` 顶部加节、提交后打 tag `vX.Y.Z` 一起推送（规则见 `AGENTS.md`、`CHANGELOG.md`）。About 与 `p4v --version` 显示版本；Windows 成品写 `VERSION.txt`（未在 Windows 实跑）。
-- 云端会话推 tag 被代理拒绝（git 与 GitHub API 均 403），只能推分支。`v1.0.0` 应指向提交 `833c59f`，待用户在 Mac 上创建并推送：`git pull && git tag -a v1.0.0 833c59f -m "p4vasp 1.0.0 (2026-12-10)" && git push origin v1.0.0`。下次确认远端已有该 tag。
+- 当前版本 **1.0.0-dev**（12-11 用户决定：先改进，改完再一起发布 1.0.0）。改动记在 `CHANGELOG.md` 的 [Unreleased]，不升版本、不打 tag，直到用户说发布；发布后按语义化版本每次更新都升（规则见 `AGENTS.md`、`CHANGELOG.md`）。版本号唯一来源 `lib/p4vasp/version.py`，About、`p4v --version`、Windows `VERSION.txt` 显示它。
+- 云端会话推 tag 被代理拒绝（git 与 GitHub API 均 403），只能推分支；发布时 tag 由用户在 Mac 上推。12-10 的本地 tag 未推送且已删除，当时给用户的推 tag 命令作废。详见 [12-11](update_history/update_2026_12_11.md)。
 
 ## 维护模式（2026-12-08，用户决定）
 

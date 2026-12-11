@@ -8,6 +8,9 @@ p4vasp-py3 使用语义化版本号 `主.次.修订`。版本号只写在 `lib/p
 
 ## Rules / 规则
 
+Before 1.0.0 (user decision 2026-12-11): the version stays `1.0.0-dev`; every change is listed under [Unreleased] and nothing is tagged until the user says to release 1.0.0. From then on:
+1.0.0 发布前（用户 2026-12-11 决定）：版本保持 `1.0.0-dev`，改动都记在 [Unreleased]，用户说发布时才定为 1.0.0 并打 tag。发布之后：
+
 Every published update gets a new version. 每次发布更新都升一个版本号：
 
 | Change / 改动 | Bump / 升级 | Example / 例 |
@@ -27,19 +30,16 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
-## [1.1.0] - 2026-12-10
+## [Unreleased]
 
-- New sidebar button **AI chat** (between STM and Models): shows a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat. Replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
-  新增左侧 **AI chat** 按钮（STM 与 Models 之间）：主窗口显示当前体系摘要，带 Copy 与 Refresh，复制后粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
-
-## [1.0.0] - 2026-12-10
-
-First numbered release of p4vasp-py3 (Python 3 / GTK3), counting everything up to this date.
-p4vasp-py3（Python 3 / GTK3）第一个正式编号版本，包含截至今日的全部改动。
+Planned as 1.0.0, the first numbered release of p4vasp-py3 (Python 3 / GTK3). The user decides when to release.
+计划作为 1.0.0（p4vasp-py3 第一个正式编号版本）发布，发布时间由用户决定。
 
 - Modern look: gradient 3D view with cached sphere sprites, light/dark/follow-system theme, vector icons, macOS-style sidebar tiles, softer on-screen plots (exports unchanged).
   现代外观：渐变 3D 视图（球体缓存、流畅拖动）、浅色／深色／跟随系统主题、矢量图标、macOS 风格侧栏图标、屏幕图形柔和配色（导出不变）。
 - Settings menu lists General and Elements; Help is renamed About. Settings 菜单直接列 General／Elements；Help 改名 About。
+- Sidebar button **AI chat** (between STM and Models): a summary of the current model in the main window with Copy and Refresh, to paste into ChatGPT, Claude or another chat; replaces the Edit › Copy for ChatGPT... dialog (now Edit › AI chat). Nothing is uploaded.
+  左侧 **AI chat** 按钮（STM 与 Models 之间）：主窗口显示当前体系摘要，带 Copy 与 Refresh，粘贴到 ChatGPT、Claude 等对话；取代 Edit › Copy for ChatGPT... 对话框（菜单改为 Edit › AI chat）。不联网上传。
 - Version number in About, `p4v --version`, and Windows `VERSION.txt`. About、`p4v --version` 及 Windows 包显示版本号。
-- Earlier work in this release (see `agent/update_history/`): Python 3 port, GTK3 interface, Models (bulk, surface, gas phase, NEB, Materials Project import), DOS analysis, POTCAR generation, resource hub, command-line tools, Windows portable build.
+- Earlier work (see `agent/update_history/`): Python 3 port, GTK3 interface, Models (bulk, surface, gas phase, NEB, Materials Project import), DOS analysis, POTCAR generation, resource hub, command-line tools, Windows portable build.
   此前已有（见更新记录）：Python 3 移植、GTK3 界面、Models（体相、表面、气相、NEB、Materials Project 导入）、DOS 分析、POTCAR 生成、资源页、命令行工具、Windows 便携版。

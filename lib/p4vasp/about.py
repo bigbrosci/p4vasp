@@ -17,7 +17,8 @@ def about_markup(metadata):
         name, number, release, build = map(lambda value: escape(str(value)), version)
         title = '<big><b>%s <i>v%sr%s</i></b></big>\nBuild: %s' % (name, number, release, build)
     else:
-        title = '<big><b>p4vasp %s</b></big>\nReleased: %s' % (escape(VERSION), escape(RELEASE_DATE))
+        released = 'Released: '+RELEASE_DATE if RELEASE_DATE else 'Pre-release (not yet released)'
+        title = '<big><b>p4vasp %s</b></big>\n%s' % (escape(VERSION), escape(released))
     return title+'''\nA graphical user interface for VASP
 Homepage: <a href="%s">%s</a>
 

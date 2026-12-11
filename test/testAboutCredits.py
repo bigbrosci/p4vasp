@@ -14,7 +14,7 @@ class Credits(unittest.TestCase):
         self.assertIn('Copyright (C) 2026 Bigbrosci, for new contributions.',text)
         from p4vasp.version import VERSION, RELEASE_DATE
         self.assertIn('p4vasp '+VERSION,text)
-        self.assertIn('Released: '+RELEASE_DATE,text)
+        self.assertIn('Released: '+RELEASE_DATE if RELEASE_DATE else 'Pre-release',text)
         self.assertNotIn('development version',text)
         self.assertIn('About › License agreement',text)
         self.assertIn('Homepage: https://github.com/bigbrosci/p4vasp/tree/p4vasp-py3',text)
@@ -31,12 +31,18 @@ class Credits(unittest.TestCase):
         import re
         from pathlib import Path
         from p4vasp.version import VERSION, RELEASE_DATE, version_text
-        self.assertRegex(VERSION,r'^\d+\.\d+\.\d+$')
-        self.assertRegex(RELEASE_DATE,r'^\d{4}-\d{2}-\d{2}$')
-        self.assertEqual(version_text(),'p4vasp %s (%s)'%(VERSION,RELEASE_DATE))
+        self.assertRegex(VERSION,r'^\d+\.\d+\.\d+(-dev)?$')
         changelog=(Path(__file__).resolve().parents[1]/'CHANGELOG.md').read_text(encoding='utf-8')
-        # The newest release heading must match lib/p4vasp/version.py.
-        newest=re.search(r'^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})',changelog,re.M)
-        self.assertEqual(newest.groups(),(VERSION,RELEASE_DATE))
+        first=re.search(r'^## \[([^\]]+)\](?: - (\S+))?',changelog,re.M)
+        if VERSION.endswith('-dev'):
+            # Unreleased: no date, changes collect under [Unreleased] at the top.
+            self.assertIsNone(RELEASE_DATE)
+            self.assertEqual(version_text(),'p4vasp %s (pre-release)'%VERSION)
+            self.assertEqual(first.group(1),'Unreleased')
+        else:
+            # Released: the newest heading must match lib/p4vasp/version.py.
+            self.assertRegex(RELEASE_DATE,r'^\d{4}-\d{2}-\d{2}$')
+            self.assertEqual(version_text(),'p4vasp %s (%s)'%(VERSION,RELEASE_DATE))
+            self.assertEqual(first.groups(),(VERSION,RELEASE_DATE))
 
 if __name__=='__main__':unittest.main()
