@@ -177,3 +177,17 @@ class CommunityPage(Gtk.ScrolledWindow):
             button.set_label('群号已复制')
         except Exception:
             button.set_label('请复制群号：1131610080')
+
+
+def show_community(parent=None):
+    """About > Community: the QQ/WeChat cards in their own window."""
+    from p4vasp.gtk3.file_dialogs import fit_dialog
+    dialog = Gtk.Dialog(title='Community', transient_for=parent, use_header_bar=False)
+    dialog.add_button('Close', Gtk.ResponseType.CLOSE)
+    fit_dialog(dialog, parent, 820, 560)
+    box = dialog.get_content_area()
+    dialog.page = CommunityPage(lambda: dialog)
+    box.pack_start(dialog.page, True, True, 0)
+    dialog.connect('response', lambda widget, *_: widget.destroy())
+    dialog.show_all()
+    return dialog

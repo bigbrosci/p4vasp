@@ -114,7 +114,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | Help（左侧最下） | 使用说明：鼠标与键盘操作、从终端打开文件、命令行工具（p4v energy 等，可一键 Copy）、bin/ 与 install/ 脚本 |
 | Analysis（左侧按钮 / 顶部菜单） | 结果分析统一入口：DOS+bands、收敛、Vibrations、STM 等（见下） |
 | Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题（Light／Dark／Follow system）与强调色 Accent color（Blue、Pink、Purple、Green、Orange、Teal，改变按钮高亮、侧栏底色、工具栏图标、选中原子与 3D 背景色调；侧栏彩色方块图标不变）；Elements：周期表及个人元素／赝势默认设置 |
-| Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
+| Database → Databases／Useful tools／Useful links | 在线数据库导航、常用工具、常用链接（交流二维码见 About → Community） |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
 
 左侧 **Analysis** 按钮（2026-12-11 起取代左侧的 DOS+bands、Vibrations、STM 三个按钮）在主窗口显示分组卡片，每张卡片有简短说明和当前计算目录的文件提示（绿色 “✓ vasprun.xml found”，灰色 “Needs LOCPOT” 等），点卡片进入对应分析；缺文件的卡片仍可点击。顶部 **Analysis 菜单**列出同样的工具、同样的分组（2026-12-11 起取代原 Electronic、Convergence、Mechanics 三个菜单），熟练时可一步直达：
@@ -509,7 +509,7 @@ Top/Side 等视图与缩放围绕模型中心进行。手动旋转后，普通�
 
 ## 数据库导航与内部资料编辑
 
-左侧 **Models** 打开模型与元素资料；顶部菜单 **Database → Resources** 打开资源导航。两页均隐藏顶部 System／Selection，切回 Build 等结构编辑面板恢复。
+左侧 **Models** 打开模型与元素资料；顶部菜单 **Database** 下有 Databases、Useful tools、Useful links 三项，各自打开一页。两页均隐藏顶部 System／Selection，切回 Build 等结构编辑面板恢复。
 **Databases** 提供 23 个网站（包括 NIST-JANAF、剑桥团簇数据库、VTST Tools、ASE、Pymatgen 和 RDKit），按四列排列并自动换行，点击后在网格下方显示网址并自动复制到剪贴板，用户可粘贴到浏览器；剪贴板不可用时选中网址按 Ctrl+C 手动复制。悬停查看用途与网址；卡片只显示数据库名称，不重复显示缩写。
 顶部 **Settings** 菜单直接列出 **General** 和 **Elements** 两项，分别打开同一设置窗口（标题 Settings）的对应页。General 设置 POTCAR 库文件夹（留空或点 Auto 时自动在 `database/` 中查找，下方显示实际使用的库、版本和赝势数，不可用的文件夹不保存）和结构视图默认球大小（0.5–5×，默认 2.0×，新打开的预览、Show、Control 使用；Sphere 滑块仍调整当前视图），以及 Materials Project API key（供 Models → bulk 导入，见[体相指南](ase-bulk-zh.md)；key 单独存于仅本人可读的 `~/.p4vasp/mp_api_key`，Show 可显示明文）。个人设置存于 `~/.p4vasp/resources`，Git 更新不覆盖。Elements 页以周期表显示 H 到 Og 共 118 个元素，镧系/锕系分行显示。元素格颜色来自默认资料及已保存的个人覆盖；缺少颜色时仅用中性灰显示，不补写参考值。点击元素打开属性窗口：质量 (u)、显示半径 (Å)、RGB (0–255)、Magmom (μB)、U/J (eV)，元素符号及原子序数只读。可通过颜色选择器或RGB输入修改颜色，点击窗口中的 **Save** 保存并立即更新元素格颜色；Cancel或关闭窗口放弃本次修改。周期表随面板大小自动调整格子与字体，初次打开、缩放和最大化/还原时均完整显示；窗口很小时文字也会变小，可悬停查看元素信息。
 
@@ -521,9 +521,9 @@ Top/Side 等视图与缩放围绕模型中心进行。手动旋转后，普通�
 
 ### 模型库框架
 
-从左侧 **Models** 打开模型库。此页也隐藏 System／Selection，切回编辑面板恢复。顶部横向排列五个标签页，与 Resources 的标签页样式一致：
+从左侧 **Models** 打开模型库。此页也隐藏 System／Selection，切回编辑面板恢复。顶部横向排列五个标签页，与其他标签页样式一致：
 **single atom**、**gas phase**、**bulk**、**surface**、**adsorption**。点击切换，默认打开 single atom；gas phase 支持本地分子库与SMILES，bulk使用ASE生成体相，surface使用ASE生成金属模板或按输入晶胞切面。
-Models 独立为左侧按钮，Database 菜单只保留 Resources；元素资料表通过顶部 Settings → Elements 独立打开，Commit 快捷入口已移除。
+Models 独立为左侧按钮，Database 菜单为 Databases、Useful tools、Useful links（2026-12-11 起）；元素资料表通过顶部 Settings → Elements 独立打开，Commit 快捷入口已移除。
 首次打开Models只创建默认单原子页；气相、bulk、surface 和 adsorption 在首次点击对应标签时创建，之后复用，切换标签保留建模输入；元素资料改由 Settings 独立窗口编辑。气相页再次进入时仍刷新本地XYZ文件列表；首次进入不重复扫描。首次访问各页仍需完成该页自身加载，不代表全部计算在后台执行。
 
 ### 单原子输入生成
@@ -576,17 +576,17 @@ Build 3D 的计算Charge默认0，Multiplicity默认1；留空时也使用0/1，
 
 本机可选依赖已装入独立 `.venv-science`；其他设备需执行 `bash install/install-science.sh`，或设置 P4VASP_SMILES_PYTHON 指向装有 RDKit 的 Python。生成任务可取消、60 秒超时终止，不启动常驻计算进程。完整方法、支持范围、依赖与测试说明见 [SMILES 气相建模](smiles-gas-phase-zh.md)。
 
-### Useful tools and links
+### Useful tools／Useful links
 
-Database → Resources 的顶部标签为 Databases、Useful tools and links、Help and Support；General 和 Elements 设置位于顶部 Settings 菜单。Useful tools and links 包含 [VASPwiki](https://vasp.at/wiki/Main_page) 、[大师兄网站](https://www.bigbrosci.com/zh-cn/latest/)、[ASE](https://docs.ase-lib.org/)、[Pymatgen](https://pymatgen.org/)、[phonopy](https://phonopy.github.io/phonopy/) 和 [Cantera](https://cantera.org/)。点击卡片后，下方显示网址并自动复制到剪贴板，与 Databases 相同；剪贴板不可用时可选中网址按 Ctrl+C。
+顶部 **Database** 菜单有三项：Databases、Useful tools、Useful links，各自打开一页（不再是一个带标签页的 Resources 页）；General 和 Elements 设置位于顶部 Settings 菜单。Useful tools 包含 [ASE](https://docs.ase-lib.org/)、[Pymatgen](https://pymatgen.org/)、[phonopy](https://phonopy.github.io/phonopy/) 和 [Cantera](https://cantera.org/)；Useful links 包含 [VASPwiki](https://vasp.at/wiki/Main_page) 和[大师兄网站](https://www.bigbrosci.com/zh-cn/latest/)。点击卡片后，下方显示网址并自动复制到剪贴板，与 Databases 相同；剪贴板不可用时可选中网址按 Ctrl+C。
 
 ## 关于与贡献署名
 
 About → About p4vasp 分别列出原作者 Orest Dubay、Python 2→3 移植的主要贡献者 Bigbrosci／Whitehare2023，以及 p4vasp-py3 后续维护与新功能开发者 Bigbrosci。保留原版权、既有GPL许可及无担保声明；详见 [版权与贡献说明](../AUTHORS.md)。关于窗口内容可选中复制、滚动，较长路径也会折行。
 
-### Help and Support
+### Community（About 菜单）
 
-打开 **Database → Resources → Help and Support**，可查看p4vasp QQ群、大师兄科研群-V（群号1012023869）、微信和微信公众号二维码。点击二维码打开大图，可选择适应窗口、100%、缩放或查看原图；大图可滚动，关闭按钮在底部。QQ群号1131610080可直接复制，微信显示的是昵称BigBroSci。
+打开 **About → Community**（2026-12-11 前位于 Database → Resources → Help and Support），可查看p4vasp QQ群、大师兄科研群-V（群号1012023869）、微信和微信公众号二维码。点击二维码打开大图，可选择适应窗口、100%、缩放或查看原图；大图可滚动，关闭按钮在底部。QQ群号1131610080可直接复制，微信显示的是昵称BigBroSci。
 
 Linux/Windows 使用程序自带的开源中文字体，仅在本程序内加载；macOS 使用系统中文字体，避免调用不兼容的 Fontconfig 后端。无需手动安装字体。图片在 `figures/`，更换方法见该目录 README。图片来源为维护者提供，手机扫码及二维码有效期需实际确认。
 

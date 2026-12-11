@@ -234,5 +234,16 @@ class LegacyDBApplet(Applet):
 
 from p4vasp.applet.ResourceHubApplet import ResourceHubApplet
 
+# Three sibling classes (not subclasses of each other) so that each menu
+# item finds its own open page.
 class DBApplet(ResourceHubApplet):
-    menupath = ["Database", "Resources"]
+    menupath = ["Database", "Databases"]
+    section = 'databases'; title = 'Databases'
+
+class UsefulToolsApplet(ResourceHubApplet):
+    menupath = ["Database", "Useful tools"]
+    section = 'tools'; title = 'Useful tools'
+
+class UsefulLinksApplet(ResourceHubApplet):
+    menupath = ["Database", "Useful links"]
+    section = 'links'; title = 'Useful links'

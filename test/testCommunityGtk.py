@@ -54,4 +54,11 @@ loop.run()
 drain()
 assert page.get_allocated_width() <= 420
 window.destroy()
+# About > Community opens the same cards in their own window.
+from p4vasp.gtk3.community import show_community
+dialog = show_community(None)
+drain()
+assert dialog.get_title() == 'Community' and len(dialog.page.buttons) == 4
+dialog.response(Gtk.ResponseType.CLOSE)
+drain()
 print('Community GTK: Chinese glyphs, four QR images, crop bounds, clipboard, zoom/original and narrow layout passed')

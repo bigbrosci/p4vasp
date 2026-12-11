@@ -467,19 +467,25 @@ class Frame(SystemListListener):
         self.getMenuItem(['Settings','Elements']).connect('activate',lambda *_:self.show_settings(page='elements'))
         self.getMenuItem(['Settings']).set_right_justified(1)
         helpitem=gtk.MenuItem("About")
+        helpitem.set_name("About")   # so getMenuItem(['About', ...]) finds it
         helpitem.set_right_justified(1)
         helpmenu=gtk.Menu()
         about=gtk.MenuItem("About p4vasp")
         lic=gtk.MenuItem("License agreement")
         acknowledgment=gtk.MenuItem("Acknowledgment")
+        community=gtk.MenuItem("Community")   # QQ / WeChat; was Database › Resources › Help and Support
         self.menubar.add(helpitem)
         helpitem.set_submenu(helpmenu)
         helpmenu.add(about)
         helpmenu.add(lic)
         helpmenu.add(acknowledgment)
+        helpmenu.add(community)
+        for item in (about,lic,acknowledgment,community):
+            item.set_name(item.get_label())
         about.connect("activate",self.show_about_dialog)
         lic.connect("activate",self.show_license_dialog)
         acknowledgment.connect("activate",self.show_acknowledgment_dialog)
+        community.connect("activate",self.show_community_dialog)
         helpitem.show_all()
 
     def show_settings(self,*args,page='general'):
@@ -715,6 +721,10 @@ class Frame(SystemListListener):
         fit_dialog(about, None, 620, 520)
 
         about.show()
+    def show_community_dialog(self,*arg):
+        from p4vasp.gtk3.community import show_community
+        return show_community(self.root_window)
+
     def show_acknowledgment_dialog(self,*arg):
         from p4vasp.gtk3.acknowledgment import show_acknowledgment
         show_acknowledgment(self.root_window)

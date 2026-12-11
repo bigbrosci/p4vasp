@@ -78,66 +78,72 @@ class ResourceEditor(Gtk.Dialog):
             self.buffer.select_range(*match); self.text.scroll_to_iter(match[0], 0.1, False, 0, 0)
 
 
+# Database menu (user request 2026-12-11): Databases, Useful tools and
+# Useful links are separate pages; the community QR codes moved to
+# About > Community (p4vasp.gtk3.community.show_community).
+USEFUL_TOOLS = [
+    ('ASE', 'https://docs.ase-lib.org/'),
+    ('Pymatgen', 'https://pymatgen.org/'),
+    ('phonopy', 'https://phonopy.github.io/phonopy/'),
+    ('Cantera', 'https://cantera.org/'),
+]
+USEFUL_LINKS = [
+    ('VASPwiki', 'https://vasp.at/wiki/Main_page'),
+    ('大师兄网站', 'https://www.bigbrosci.com/zh-cn/latest/'),
+]
+
+
 class ResourceHubApplet(Applet):
+    """One page of the Database menu; section is 'databases', 'tools' or 'links'."""
     show_system_selection = False
+    section = 'databases'
+    title = 'Databases'
+
     def __init__(self):
         super().__init__()
-        self.name = 'Database resources'; self.gladefile = 'resources.glade'; self.gladename = 'applet_frame'
+        self.name = self.title; self.gladefile = 'resources.glade'; self.gladename = 'applet_frame'
         self.store = ResourceStore(); self.online_buttons = []
 
-    def initUI(self):
-        notebook = Gtk.Notebook()
-        self.online = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
-        self.online.set_border_width(8)
-        online_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    def url_page(self, what):
+        """A scrolled four-column card grid with a URL entry below it."""
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+        grid.set_border_width(8)
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-        scroll.add(self.online); online_page.pack_start(scroll, True, True, 0)
+        scroll.add(grid); page.pack_start(scroll, True, True, 0)
+        status = Gtk.Label(label='Click a %s to show and copy its URL.' % what, xalign=0)
+        status.set_line_wrap(True)
+        entry = Gtk.Entry(); entry.set_editable(False)
+        entry.set_placeholder_text('%s URL' % what.capitalize())
         footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         footer.set_border_width(8)
-        self.link_status = Gtk.Label(label='Click a database to show and copy its URL.', xalign=0)
-        self.link_status.set_line_wrap(True)
-        self.link_entry = Gtk.Entry(); self.link_entry.set_editable(False)
-        self.link_entry.set_placeholder_text('Database URL')
-        footer.pack_start(self.link_status, False, False, 0)
-        footer.pack_start(self.link_entry, False, False, 0)
-        online_page.pack_start(footer, False, False, 0)
-        notebook.append_page(online_page, Gtk.Label(label='Databases'))
-        self.useful_tools = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        tools_grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
-        tools_grid.set_border_width(8)
-        tools_scroll = Gtk.ScrolledWindow()
-        tools_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-        tools_scroll.add(tools_grid)
-        self.useful_tools.pack_start(tools_scroll, True, True, 0)
-        self.tool_status = Gtk.Label(label='Click a tool to show and copy its URL.', xalign=0)
-        self.tool_status.set_line_wrap(True)
-        self.tool_entry = Gtk.Entry()
-        self.tool_entry.set_editable(False)
-        self.tool_entry.set_placeholder_text('Tool URL')
-        tools_footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        tools_footer.set_border_width(8)
-        tools_footer.pack_start(self.tool_status, False, False, 0)
-        tools_footer.pack_start(self.tool_entry, False, False, 0)
-        self.useful_tools.pack_start(tools_footer, False, False, 0)
-        self.tool_buttons = []
-        for index, (name, url) in enumerate([
-                ('VASPwiki', 'https://vasp.at/wiki/Main_page'),
-                ('大师兄网站', 'https://www.bigbrosci.com/zh-cn/latest/'),
-                ('ASE', 'https://docs.ase-lib.org/'),
-                ('Pymatgen', 'https://pymatgen.org/'),
-                ('phonopy', 'https://phonopy.github.io/phonopy/'),
-                ('Cantera', 'https://cantera.org/')]):
+        footer.pack_start(status, False, False, 0)
+        footer.pack_start(entry, False, False, 0)
+        page.pack_start(footer, False, False, 0)
+        return page, grid, entry, status
+
+    def fixed_cards(self, grid, items, entry, status):
+        buttons = []
+        for index, (name, url) in enumerate(items):
             button = self.card(name, url)
-            button.connect('clicked', self.select_tool, name, url)
-            tools_grid.attach(button, index % 4, index // 4, 1, 1)
-            self.tool_buttons.append(button)
-        notebook.append_page(self.useful_tools, Gtk.Label(label='Useful tools and links'))
-        from p4vasp.gtk3.community import CommunityPage
-        self.community = CommunityPage(self.parent_window)
-        notebook.append_page(self.community, Gtk.Label(label='Help and Support'))
-        self.xml.get_widget('resource_host').pack_start(notebook, True, True, 0)
-        self.refresh(); self.panel.show_all()
+            button.connect('clicked', lambda _b, n=name, u=url: self.show_link(n, u, entry, status))
+            grid.attach(button, index % 4, index // 4, 1, 1)
+            buttons.append(button)
+        return buttons
+
+    def initUI(self):
+        if self.section == 'databases':
+            self.page, self.online, self.link_entry, self.link_status = self.url_page('database')
+            self.refresh()
+        elif self.section == 'tools':
+            self.page, grid, self.tool_entry, self.tool_status = self.url_page('tool')
+            self.tool_buttons = self.fixed_cards(grid, USEFUL_TOOLS, self.tool_entry, self.tool_status)
+        else:
+            self.page, grid, self.web_entry, self.web_status = self.url_page('link')
+            self.web_buttons = self.fixed_cards(grid, USEFUL_LINKS, self.web_entry, self.web_status)
+        self.xml.get_widget('resource_host').pack_start(self.page, True, True, 0)
+        self.panel.show_all()
 
     def card(self, title, description):
         button = Gtk.Button()
@@ -168,9 +174,6 @@ class ResourceHubApplet(Applet):
 
     def select_site(self, button, name, url):
         self.show_link(name, url, self.link_entry, self.link_status)
-
-    def select_tool(self, button, name, url):
-        self.show_link(name, url, self.tool_entry, self.tool_status)
 
     def show_link(self, name, url, entry, status):
         entry.set_text(url)

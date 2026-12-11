@@ -4,7 +4,7 @@ import shutil
 import tempfile
 from unittest.mock import patch
 from p4vasp.gtk3 import Gtk
-from p4vasp.applet.DBApplet import DBApplet
+from p4vasp.applet.DBApplet import DBApplet, UsefulToolsApplet, UsefulLinksApplet
 from p4vasp.applet.ModelsApplet import ModelsApplet
 from p4vasp.gtk3.element_table import ElementTable
 from p4vasp.resource_data import ResourceStore, FILES
@@ -25,8 +25,12 @@ with tempfile.TemporaryDirectory() as temporary:
     assert len(applet.online_buttons) == 24
     assert applet.online_buttons[19].get_child().get_text()=='periodic table'
     assert applet.online_buttons[20].get_child().get_text()=='VTST Tools'
-    resource_tabs=applet.useful_tools.get_parent()
-    assert [resource_tabs.get_tab_label_text(resource_tabs.get_nth_page(i)) for i in range(resource_tabs.get_n_pages())]==['Databases','Useful tools and links','Help and Support']
+    # Database menu: Databases, Useful tools, Useful links; no tabs and no community page.
+    assert DBApplet.menupath==['Database','Databases']
+    assert UsefulToolsApplet.menupath==['Database','Useful tools']
+    assert UsefulLinksApplet.menupath==['Database','Useful links']
+    assert not isinstance(applet.page.get_parent(), Gtk.Notebook)
+    assert not hasattr(applet, 'community')
     for i, button in enumerate(applet.online_buttons):
         assert applet.online.child_get_property(button, 'left-attach') == i % 4
         assert applet.online.child_get_property(button, 'top-attach') == i // 4
@@ -56,21 +60,31 @@ with tempfile.TemporaryDirectory() as temporary:
         time.sleep(0.01)
     assert applet.link_entry.get_allocation().height>20
     window.get_pixbuf().savev('/tmp/p4vasp-online-links.png','png',[],[])
-    resource_tabs.set_current_page(1)
-    assert len(applet.tool_buttons) == 6
-    for index, url in enumerate(['https://vasp.at/wiki/Main_page', 'https://www.bigbrosci.com/zh-cn/latest/', 'https://docs.ase-lib.org/', 'https://pymatgen.org/', 'https://phonopy.github.io/phonopy/', 'https://cantera.org/']):
-        applet.tool_buttons[index].clicked()
-        assert applet.tool_entry.get_text() == url
+    window.remove(applet.panel)
+    tools = UsefulToolsApplet()
+    window.add(tools.createPanel()); tools.initUI(); window.show_all()
+    assert [b.get_child().get_text() for b in tools.tool_buttons] == ['ASE', 'Pymatgen', 'phonopy', 'Cantera']
+    for index, url in enumerate(['https://docs.ase-lib.org/', 'https://pymatgen.org/', 'https://phonopy.github.io/phonopy/', 'https://cantera.org/']):
+        tools.tool_buttons[index].clicked()
+        assert tools.tool_entry.get_text() == url
         assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == url
     with patch('p4vasp.applet.ResourceHubApplet.Gtk.Clipboard.get', side_effect=RuntimeError('unavailable')):
-        applet.tool_buttons[1].clicked()
-        assert 'Ctrl+C' in applet.tool_status.get_text()
+        tools.tool_buttons[1].clicked()
+        assert 'Ctrl+C' in tools.tool_status.get_text()
+    window.remove(tools.panel)
+    links = UsefulLinksApplet()
+    window.add(links.createPanel()); links.initUI(); window.show_all()
+    assert [b.get_child().get_text() for b in links.web_buttons] == ['VASPwiki', '大师兄网站']
+    for index, url in enumerate(['https://vasp.at/wiki/Main_page', 'https://www.bigbrosci.com/zh-cn/latest/']):
+        links.web_buttons[index].clicked()
+        assert links.web_entry.get_text() == url
+        assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == url
     for _ in range(20):
         while Gtk.events_pending(): Gtk.main_iteration()
         time.sleep(0.01)
-    assert applet.tool_buttons[1].create_pango_layout('大师兄网站').get_unknown_glyphs_count() == 0
-    window.get_pixbuf().savev('/tmp/p4vasp-useful-tools.png', 'png', [], [])
-    window.remove(applet.panel)
+    assert links.web_buttons[1].create_pango_layout('大师兄网站').get_unknown_glyphs_count() == 0
+    window.get_pixbuf().savev('/tmp/p4vasp-useful-links.png', 'png', [], [])
+    window.remove(links.panel)
     models=ModelsApplet()
     window.add(models.createPanel());models.initUI();window.show_all()
     notebook=models.notebook

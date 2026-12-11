@@ -70,7 +70,7 @@ try:
   notebook.set_current_page(0)
  if name.endswith(('DBApplet.DBApplet', 'ModelsApplet.ModelsApplet')):
   database_paths=[entry.Class.menupath for entry in appletfactory().sortedvalues if entry.Class.menupath and entry.Class.menupath[0]=='Database']
-  assert database_paths==[['Database','Resources']]
+  assert database_paths==[['Database','Databases'],['Database','Useful tools'],['Database','Useful links']]
   controls=xml.get_widget('table1')
   assert not controls.get_visible(), 'Database must hide System/Selection'
   window.set_size_request(900,640)

@@ -11,7 +11,8 @@ Boots the real p4v.py init on a synthetic 6-step relaxation and checks:
   * the left control panel of Analysis > VAC is not cropped by the paned;
   * one grouped Analysis menu replaces Electronic / Convergence / Mechanics;
   * the sidebar Analysis page lists the same tools as cards and opens them;
-  * the sidebar Help page lists real tools and scripts and copies commands.
+  * the sidebar Help page lists real tools and scripts and copies commands;
+  * Database lists Databases / Useful tools / Useful links; About has Community.
 Run with DISPLAY pointing at an Xvfb server.
 """
 import os, sys, time, tempfile
@@ -223,5 +224,17 @@ assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == 'p4v energy
 print('PASS Help page: sections, every tool and script exists, Copy works')
 
 assert not [e for e in errors if 'Traceback' in e], errors
-print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Help page')
+# 8. Database menu: three pages; Community moved to About
+labels = [i.get_label() for i in frame.getMenuItem(['Database']).get_submenu().get_children()]
+assert labels == ['Databases', 'Useful tools', 'Useful links'], labels
+for label, cls in (('Databases', 'DBApplet'), ('Useful tools', 'UsefulToolsApplet'), ('Useful links', 'UsefulLinksApplet')):
+    frame.getMenuItem(['Database', label]).activate(); pump(1.5)
+    assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
+about = [i.get_label() for i in frame.getMenuItem(['About']).get_submenu().get_children()]
+assert about == ['About p4vasp', 'License agreement', 'Acknowledgment', 'Community'], about
+dialog = frame.show_community_dialog(); pump(1)
+assert dialog.get_title() == 'Community' and len(dialog.page.buttons) == 4
+dialog.response(Gtk.ResponseType.CLOSE); pump(.5)
+print('PASS Database menu (Databases, Useful tools, Useful links) and About > Community')
+print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Help page, Database and About menus')
 os._exit(0)

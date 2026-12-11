@@ -30,6 +30,13 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.1.0] - 2026-12-11
+
+- Database menu lists three pages: **Databases**, **Useful tools** (ASE, Pymatgen, phonopy, Cantera) and **Useful links** (VASPwiki, 大师兄网站); the tabbed Resources page is gone.
+  Database 菜单分为三项：**Databases**、**Useful tools**（ASE、Pymatgen、phonopy、Cantera）、**Useful links**（VASPwiki、大师兄网站）；原带标签页的 Resources 页取消。
+- The QQ / WeChat cards (formerly Help and Support) moved to **About › Community**, in their own window.
+  QQ／微信二维码（原 Help and Support）移到 **About › Community**，独立窗口显示。
+
 ## [1.0.0] - 2026-12-11
 
 The first numbered release of p4vasp-py3 (Python 3 / GTK3).

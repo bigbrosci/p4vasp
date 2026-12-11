@@ -1,6 +1,6 @@
 # Community and support figures
 
-Database → Resources → Help and Support 从本目录读取二维码。原始 JPG 按字节保留，显示时仅在内存中裁剪和缩放。
+About → Community 从本目录读取二维码。原始 JPG 按字节保留，显示时仅在内存中裁剪和缩放。
 
 - `QQ.jpg`：p4vasp QQ群，1131610080。
 - `QQgroup_V.jpg`：大师兄科研群-V，1012023869；用户于2026-11-11提供。
