@@ -1169,12 +1169,34 @@ class Axis(Cloneable):
             if self.minor:
                 self.minor=minor
 
+    def tickDecimals(self):
+        """Decimals of the major tick step (0.02 -> 2, 0.25 -> 2, 5 -> 0).
+
+        None for steps too small for fixed notation; such labels keep the
+        general format.
+        """
+        step=abs(self.major)
+        if not (isfinite(step) and step>=1e-6):
+            return None
+        for decimals in range(0,7):
+            scaled=step*10**decimals
+            if abs(scaled-round(scaled))<=1e-6*max(1.0,scaled):
+                return decimals
+        return None
+
     def formatTick(self,value):
-        """Suppress binary roundoff while resolving adjacent zoomed ticks."""
+        """Same number of decimals on every label of an axis (-10.10, -10.12),
+        with binary roundoff suppressed; very small steps or very large values
+        fall back to the general format so adjacent zoomed ticks stay apart."""
+        step=abs(self.major)
+        decimals=self.tickDecimals()
+        if decimals is not None and isfinite(value) and abs(value)<1e9:
+            if abs(value)<step*1e-6:
+                value=0.0
+            return format(value,".%df"%decimals)
         if value==0:
             return "0"
         precision=6
-        step=abs(self.major)
         if isfinite(value) and isfinite(step) and step>0:
             precision=max(precision, int(floor(log10(abs(value))))-
                           int(floor(log10(step)))+2)
