@@ -98,11 +98,12 @@ def main(args=None):
         logged([bash, 'install/package-windows.sh'], source, work/'package.log')
         destination = root/'dist/windows-releases'
         destination.mkdir(parents=True, exist_ok=True)
-        prefix = f'p4vasp-{datetime.now():%Y%m%d-%H%M%S}-{revision[:8]}-'
+        version = runpy.run_path(str(source/'lib/p4vasp/version.py'))
+        # The version leads the folder and ZIP name: p4vasp-1.0.0-<time>-<commit>-....zip
+        prefix = f"p4vasp-{version['VERSION']}-{datetime.now():%Y%m%d-%H%M%S}-{revision[:8]}-"
         release = Path(tempfile.mkdtemp(prefix=prefix, dir=destination))
         shutil.copytree(source/'dist/windows/p4vasp', release, dirs_exist_ok=True)
         (release/'SOURCE-COMMIT.txt').write_text(revision+'\n', encoding='utf-8')
-        version = runpy.run_path(str(source/'lib/p4vasp/version.py'))
         (release/'VERSION.txt').write_text(version['version_text']()+'\n', encoding='utf-8')
         (release/'BUILD-STATUS.txt').write_text('Verification pending\n')
         print('Checking portable runtime, GUI and bundled models (test windows will open briefly)...', flush=True)
