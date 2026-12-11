@@ -244,47 +244,14 @@
                 </packing>
               </child>
 
-	      <child>
-		<widget class="GtkToolButton" id="astart p4vasp.applet.ElectronicApplet.ElectronicApplet">
-		  <property name="visible">True</property>
-		  <property name="label" translatable="yes">DOS+bands</property>
-		  <property name="use_underline">True</property>
-		  <property name="icon">electron_i.png</property>
-		  <property name="visible_horizontal">True</property>
-		  <property name="visible_vertical">True</property>
-		  <property name="is_important">False</property>
-		</widget>
-		<packing>
-		  <property name="expand">False</property>
-		  <property name="homogeneous">True</property>
-		</packing>
-	      </child>
-
-	      <child>
-                <widget class="GtkToolButton" id="astart p4vasp.applet.VibrationsApplet.VibrationsApplet">
+              <child>
+                <widget class="GtkToolButton" id="astart p4vasp.applet.AnalysisApplet.AnalysisApplet">
                   <property name="visible">True</property>
-                  <property name="label">Vibrations</property>
-                  <property name="tooltip">Frequency modes, animation, thermochemistry and displaced POSCAR</property>
-                  <property name="icon">fwd_i.png</property>
-                  <property name="visible_horizontal">True</property>
-                  <property name="visible_vertical">True</property>
+                  <property name="label">Analysis</property>
+                  <property name="tooltip">DOS, convergence, vibrations, STM and the other analysis tools</property>
+                  <property name="icon">electron_i.png</property>
                 </widget>
               </child>
-              <child>
-		<widget class="GtkToolButton" id="astart p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet">
-		  <property name="visible">True</property>
-		  <property name="label" translatable="yes">STM</property>
-		  <property name="use_underline">True</property>
-		  <property name="icon">tip.png</property>
-		  <property name="visible_horizontal">True</property>
-		  <property name="visible_vertical">True</property>
-		  <property name="is_important">False</property>
-		</widget>
-		<packing>
-		  <property name="expand">False</property>
-		  <property name="homogeneous">True</property>
-		</packing>
-	      </child>
 
               <child>
                 <widget class="GtkToolButton" id="astart p4vasp.applet.ChatContextApplet.ChatContextApplet">

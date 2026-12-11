@@ -9,7 +9,8 @@ Boots the real p4v.py init on a synthetic 6-step relaxation and checks:
     (Analysis > Local potential) was shown first: the axes must be fitted
     before the redraw, not after;
   * the left control panel of Analysis > VAC is not cropped by the paned;
-  * one grouped Analysis menu replaces Electronic / Convergence / Mechanics.
+  * one grouped Analysis menu replaces Electronic / Convergence / Mechanics;
+  * the sidebar Analysis page lists the same tools as cards and opens them.
 Run with DISPLAY pointing at an Xvfb server.
 """
 import os, sys, time, tempfile
@@ -179,6 +180,26 @@ for label, cls in (('DOS + bands', 'ElectronicApplet'), ('STM', 'STMWindowContro
     assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
 print('PASS Analysis menu holds all analysis tools in groups')
 
+# 6. Sidebar Analysis page: grouped cards, file hints, cards open the tools
+labels = [i.get_label() for i in frame.toolbar.get_children() if isinstance(i, Gtk.ToolButton)]
+assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models'], labels
+frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked')
+pump(2)
+hub = frame.embedded_applet.hub
+from p4vasp.gtk3.analysis_hub import menu_order
+menu_labels = [i.get_label() or None for i in frame.getMenuItem(['Analysis']).get_submenu().get_children()]
+assert menu_labels == menu_order(), (menu_labels, menu_order())
+assert [c.label_text for c in hub.cards] == [l for l in menu_order() if l], 'page and menu differ'
+assert hub.folder == str(folder), hub.folder
+assert hub.card('Energy convergence').found and 'vasprun.xml' in hub.card('Energy convergence').status.get_text()
+assert not hub.card('Local potential').found and hub.card('Local potential').status.get_text() == 'Needs LOCPOT'
+assert not hub.card('STM').found and not hub.card('Vibrations').found
+for label, cls in (('Energy convergence', 'EnergyConvergenceApplet'), ('DOS + bands', 'ElectronicApplet')):
+    frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked'); pump(1.5)
+    frame.embedded_applet.hub.card(label).clicked(); pump(2.5)
+    assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
+print('PASS Analysis page: sidebar, grouped cards, file hints and opening tools')
+
 assert not [e for e in errors if 'Traceback' in e], errors
-print('PASS: convergence plots, fit-then-redraw, VAC panel and Analysis menu')
+print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page')
 os._exit(0)

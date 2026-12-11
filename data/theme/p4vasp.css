@@ -113,3 +113,22 @@ scrollbar slider {
 tooltip {
   border-radius: 8px;
 }
+
+/* Analysis page (sidebar Analysis): grouped tool cards */
+button.analysis-card {
+  border: 1px solid @p4v_border;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background-color: @p4v_chrome;
+}
+button.analysis-card:hover {
+  background-color: @p4v_hover;
+  border-color: @p4v_accent;
+}
+label.analysis-heading {
+  margin-top: 10px;
+  color: @p4v_text_soft;
+}
+label.analysis-status { font-size: 0.86em; }
+label.analysis-status.found { color: #1f9d55; }
+label.analysis-status.missing { color: @p4v_text_soft; }

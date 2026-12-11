@@ -69,7 +69,7 @@ bash install/install-science.sh
 仅扩展文件名识别，仍校验完整振动模式；普通优化OUTCAR不会被当作有效频率数据。
 
 
-左侧新增 **Vibrations**：可打开频率计算的 OUTCAR，左侧结构、右侧波数列表，点击模式播放；虚频可用 −1～1、步长 0.1 的无量纲 Scale 生成新 POSCAR，并通过 ASE 计算谐振子／气相热力学矫正。详细数据约定、固定标记与虚频处理见[频率分析操作指南](vibrations-zh.md)。本次为源码功能，未重新打包 Windows。
+左侧新增 **Vibrations**（2026-12-11 起在 **Analysis** 页）：可打开频率计算的 OUTCAR，左侧结构、右侧波数列表，点击模式播放；虚频可用 −1～1、步长 0.1 的无量纲 Scale 生成新 POSCAR，并通过 ASE 计算谐振子／气相热力学矫正。详细数据约定、固定标记与虚频处理见[频率分析操作指南](vibrations-zh.md)。本次为源码功能，未重新打包 Windows。
 
 
 #### 振动预览的鼠标导航（2026-11-17）
@@ -110,22 +110,20 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | Control | 调整模型视角、显示复制、球半径等 |
 | Build / Edit → Builder | 编辑晶格、原子坐标和选择性动力学标记 |
 | INCAR / Edit → INCAR generator | 按预设和自定义参数生成 INCAR |
-| DOS+bands | 查看态密度和能带；需要相应计算数据 |
-| STM | 左侧查看 STM，右侧调整原 STM 控件；需要计算目录下的 PARCHG |
 | Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
-| Analysis | 结果分析统一入口（见下） |
+| Analysis（左侧按钮 / 顶部菜单） | 结果分析统一入口：DOS+bands、收敛、Vibrations、STM 等（见下） |
 | Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、外观主题；Elements：周期表及个人元素／赝势默认设置 |
 | Database → Resources | 在线数据库导航、Useful tools and links 和交流二维码 |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
 
-**Analysis 菜单**（2026-12-11 起取代原 Electronic、Convergence、Mechanics 三个菜单），按组排列：
+左侧 **Analysis** 按钮（2026-12-11 起取代左侧的 DOS+bands、Vibrations、STM 三个按钮）在主窗口显示分组卡片，每张卡片有简短说明和当前计算目录的文件提示（绿色 “✓ vasprun.xml found”，灰色 “Needs LOCPOT” 等），点卡片进入对应分析；缺文件的卡片仍可点击。顶部 **Analysis 菜单**列出同样的工具、同样的分组（2026-12-11 起取代原 Electronic、Convergence、Mechanics 三个菜单），熟练时可一步直达：
 - 电子结构：DOS + bands、Local DOS+bands control、Local potential、Dielectric function
 - 收敛：Energy convergence、Forces convergence、Selected forces convergence
 - 振动与动力学：Vibrations、Phonon dispersion、VAC
-- STM（与左侧 STM 按钮相同）
+- STM
 - 独立窗口：View k-points、Phonon k-points path（需要系统 freeglut，Ubuntu 安装脚本已包含 `freeglut3-dev`）
 
-原生 FLTK 的旧 “STM Window” 已从菜单移除，STM 统一用左侧按钮或 Analysis → STM。
+原生 FLTK 的旧 “STM Window” 已从菜单移除，STM 用 Analysis → STM。
 
 顶部 **System** 用于识别／切换当前系统。打开多个结构时，编辑和保存前先核对当前系统。
 
@@ -146,7 +144,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 
 ### DOS与能带文件的打开和切换
 
-可通过 `p4v DOSCAR`、`p4v vasprun.xml`，或主界面Open／File → Load system载入文件，再点击DOS+bands。从其他面板切换回来会重新绘制图像；载入另一份文件后显示其当前数据。空参数启动优先读取当前目录实际存在的vasprun.xml，没有XML但有DOSCAR时读取DOSCAR；两者均无时正常建立空白建模系统。
+可通过 `p4v DOSCAR`、`p4v vasprun.xml`，或主界面Open／File → Load system载入文件，再点击 Analysis → DOS + bands。从其他面板切换回来会重新绘制图像；载入另一份文件后显示其当前数据。空参数启动优先读取当前目录实际存在的vasprun.xml，没有XML但有DOSCAR时读取DOSCAR；两者均无时正常建立空白建模系统。
 
 DOSCAR按独立总DOS文件读取，可没有POSCAR／INCAR；费米能从DOSCAR头部读取，图中能量按E−E_Fermi显示，自旋上下总DOS分别显示，下通道按现有约定绘为负值。只读取头部NEDOS指定的总DOS行，不将后续投影块混入总DOS。只有DOSCAR不等于有能带／投影DOS，能带显示仍需要相应的vasprun.xml本征值与k点数据。损坏或截断的DOSCAR仍报读取失败，不生成假曲线。
 
@@ -734,7 +732,7 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 **Perspective** 与 **Orthographic** 在当前结构区切换投影，保留视角、平移和缩放。常规结构视图、Measure 和启动预览均可直接切换。体数据等值面仍使用专用 FLTK/OpenGL 窗口，选择 None 后返回结构区。原生后端的旧 STM Window 已于 2026-12-11 从菜单移除。
 
-工具栏 **STM** 在主窗口左侧显示可旋转、缩放的 STM 表面，右侧保留原有的恒高／恒流、密度来源、颜色、重复、平滑及结构叠加设置。拖动分隔线调整两侧宽度。大网格在交互画布中采样显示，切面、统计和后处理仍由原有 PARCHG 实现生成。（旧的原生 STM Window 已于 2026-12-11 从菜单移除。）
+**Analysis → STM** 在主窗口左侧显示可旋转、缩放的 STM 表面，右侧保留原有的恒高／恒流、密度来源、颜色、重复、平滑及结构叠加设置。拖动分隔线调整两侧宽度。大网格在交互画布中采样显示，切面、统计和后处理仍由原有 PARCHG 实现生成。（旧的原生 STM Window 已于 2026-12-11 从菜单移除。）
 
 关闭独立结构窗口后可重新打开，主程序保持运行。
 

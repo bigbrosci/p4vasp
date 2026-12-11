@@ -1189,3 +1189,13 @@ last). `STMWindowApplet.menupath` is None. `Graph.fitBottomMargin` raises
 `view_ymin` on short plots so the x tick labels and title fit; the template
 value returns when the page is tall enough. `test/testConvergenceGtk.py`
 covers the menu, the plots and the margin.
+
+## Analysis page (2026-12-11)
+
+The sidebar buttons DOS+bands, Vibrations and STM are replaced by one
+Analysis button (`AnalysisApplet`, `data/glade2/analysis.glade`,
+`lib/p4vasp/gtk3/analysis_hub.py`). `analysis_hub.GROUPS` is the single list of
+groups, labels, descriptions and the files each tool reads; `p4v.py`
+`ANALYSIS_ORDER` comes from `menu_order()`. A card opens its tool by
+activating the Analysis menu item of the same label. File hints only check
+that a file exists in the calculation folder; cards stay clickable.

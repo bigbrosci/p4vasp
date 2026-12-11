@@ -433,13 +433,8 @@ class Frame(SystemListListener):
     # replaces the former Electronic, Convergence and Mechanics menus.
     # Labels are the applets' menupath[-1]; None is a separator.  An Analysis
     # applet missing from this list is appended at the end.
-    ANALYSIS_ORDER=[
-        "DOS + bands","Local DOS+bands control","Local potential","Dielectric function",None,
-        "Energy convergence","Forces convergence","Selected forces convergence",None,
-        "Vibrations","Phonon dispersion","VAC",None,
-        "STM",None,
-        "View k-points","Phonon k-points path",
-    ]
+    from p4vasp.gtk3.analysis_hub import menu_order as _analysis_menu_order
+    ANALYSIS_ORDER=_analysis_menu_order()   # same groups as the Analysis page
 
     def buildAnalysisMenu(self,entries):
         """entries: {label: applet class} for menupath ['Analysis', label]."""

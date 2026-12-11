@@ -49,7 +49,10 @@ with tempfile.TemporaryDirectory(prefix='embedded STM ') as folder:
     frame=getAppletFrame()
     window=frame.root_window
     window.resize(1000,720)
-    frame.xml.get_widget('astart p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet').emit('clicked')
+    # STM is on the Analysis page (sidebar Analysis > STM card).
+    frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked')
+    pump(lambda: getattr(frame.embedded_applet,'hub',None) is not None)
+    frame.embedded_applet.hub.card('STM').clicked()
     pump(lambda: isinstance(frame.embedded_applet,STMWindowControlApplet)
          and frame.embedded_applet.embedded_stm.view.plane is not None)
     control=frame.embedded_applet

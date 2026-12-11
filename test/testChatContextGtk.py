@@ -40,9 +40,9 @@ class System:
 system = System()
 before = system.INITIAL_STRUCTURE.toString()
 try:
-    # Sidebar: "AI chat" sits right after STM, before Models, with a vector tile icon.
+    # Sidebar: "AI chat" sits right after Analysis, before Models, with a vector tile icon.
     labels = [item.get_label() for item in frame.toolbar.get_children() if isinstance(item, Gtk.ToolButton)]
-    assert labels.index('AI chat') == labels.index('STM') + 1 == labels.index('Models') - 1, labels
+    assert labels.index('AI chat') == labels.index('Analysis') + 1 == labels.index('Models') - 1, labels
     edit = [item.get_label() for item in frame.getMenuItem(['Edit']).get_submenu().get_children()]
     assert 'AI chat' in edit and 'Copy for ChatGPT...' not in edit, edit
     button = frame.xml.get_widget('astart p4vasp.applet.ChatContextApplet.ChatContextApplet')

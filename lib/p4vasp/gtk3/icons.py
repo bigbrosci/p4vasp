@@ -152,6 +152,30 @@ def draw_ai(cr, c):
     cr.close_path(); _fill(cr, c['accent'])
 
 
+def draw_analysis(cr, c):
+    # Bar chart under a magnifier: the Analysis page.
+    for x, top in ((4, 14), (8.5, 9), (13, 12)):
+        cr.rectangle(x, top, 3, 20 - top); _fill(cr, c['soft']); cr.rectangle(x, top, 3, 20 - top); _stroke(cr, c['ink'])
+    cr.new_path(); cr.arc(16.5, 8.5, 4.5, 0, TAU); _stroke(cr, c['accent'])
+    _line(cr, (19.7, 11.7), (22, 14)); _stroke(cr, c['accent'])
+
+
+def draw_convergence(cr, c):
+    # A decaying curve settling onto a dashed target line.
+    _line(cr, (3, 3), (3, 21), (21, 21)); _stroke(cr, c['ink'])
+    cr.move_to(4.5, 5); cr.curve_to(8, 15, 11, 16.5, 20.5, 17); _stroke(cr, c['accent'])
+    cr.set_dash([1.5, 2.]); _line(cr, (4, 17.3), (21, 17.3)); _stroke(cr, c['ink']); cr.set_dash([])
+
+
+def draw_kpoints(cr, c):
+    # Hexagonal Brillouin zone with a path through high-symmetry points.
+    points = [(12 + 9 * math.cos(TAU * k / 6), 12 + 9 * math.sin(TAU * k / 6)) for k in range(6)]
+    _line(cr, *points); cr.close_path(); _stroke(cr, c['ink'])
+    _line(cr, (12, 12), points[0], (16.5, 19.8), (12, 12)); _stroke(cr, c['accent'])
+    for x, y in ((12, 12), points[0], (16.5, 19.8)):
+        _dot(cr, x, y, 1.6, c['accent'])
+
+
 def draw_front(cr, c):
     _axes(cr, c, 'X', 'Y')
 
@@ -309,7 +333,9 @@ DRAW = {name[5:]: function for name, function in globals().items() if name.start
 
 # Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
 SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
-           'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm', 'AI chat': 'ai', 'Models': 'models'}
+           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models',
+           # DOS+bands, Vibrations and STM moved into the Analysis page (2026-12-11)
+           'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm'}
 TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',
            'persp_button': 'persp', 'home_button': 'home', 'zoom_in_button': 'zoom_in',
            'zoom_out_button': 'zoom_out', 'zoom_11_button': 'zoom_11', 'cuc_button': 'center_cell',
@@ -333,6 +359,9 @@ TILE_COLORS = {
     'stm': ((.32, .85, .94), (.03, .59, .76)),          # cyan
     'models': ((.47, .58, 1.), (.22, .33, .95)),        # indigo
     'ai': ((.95, .49, .86), (.64, .22, .82)),           # magenta-purple
+    'analysis': ((1., .48, .55), (.90, .17, .33)),      # pink-red (where DOS+bands was)
+    'convergence': ((.40, .87, .78), (.05, .62, .58)),  # teal
+    'kpoints': ((.70, .76, .86), (.42, .50, .64)),      # slate
 }
 WHITE = dict(ink=(1., 1., 1.), accent=(1., 1., 1.), soft=(1., 1., 1., .30), warm=(1., 1., 1., .82))
 

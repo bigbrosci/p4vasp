@@ -107,7 +107,9 @@ with tempfile.TemporaryDirectory() as directory:
     assert abs(float(current.E_FERMI)) >= 0
     # Opening the DOS panel reads the dropped folder's DOSCAR.
     buttons = {item.get_name().rsplit(".", 1)[-1]: item for item in frame.toolbar.get_children()}
-    buttons["ElectronicApplet"].emit("clicked")
+    buttons["AnalysisApplet"].emit("clicked")
+    pump(1.5)
+    frame.embedded_applet.hub.card("DOS + bands").clicked()
     pump(1.5)
     assert frame.embedded_applet.system is current, frame.embedded_applet
 

@@ -50,11 +50,12 @@ def main():
         assert isinstance(systemlist()[0],VibrationSystemPM)
         assert systemlist()[0].VIBRATIONS['path']==str(path)
 
-        button=frame.xml.get_widget('astart p4vasp.applet.VibrationsApplet.VibrationsApplet')
-        button.emit('clicked');pump()
+        # Vibrations lives on the Analysis page (sidebar Analysis > Vibrations card).
+        frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked');pump()
+        frame.embedded_applet.hub.card('Vibrations').clicked();pump()
         page=frame.embedded_applet.page
         sidebar=[item for item in frame.toolbar.get_children() if isinstance(item,Gtk.ToolButton)]
-        assert len(sidebar)==10
+        assert len(sidebar)==8,[item.get_label() for item in sidebar]
         assert frame.toolbar.get_icon_size()==Gtk.IconSize.DND
         for _ in range(10):pump();time.sleep(.02)
         assert len({(item.get_allocated_width(),item.get_allocated_height()) for item in sidebar})==1
@@ -256,7 +257,8 @@ def main():
         page.play.set_active(True)
         namespace['startApplet'](None,'p4vasp.applet.InfoApplet.InfoApplet',frame);pump()
         assert page.timer is None
-        button.emit('clicked');pump();page=frame.embedded_applet.page
+        frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked');pump()
+        frame.embedded_applet.hub.card('Vibrations').clicked();pump();page=frame.embedded_applet.page
         assert len(page.store)==6
         gas=write_calculation(folder/'gas',imaginary=())
         page.load_path(gas);pump(lambda:page.job is None,30)
